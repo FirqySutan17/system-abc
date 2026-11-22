@@ -1,398 +1,175 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 
 require_once FCPATH . 'vendor/autoload.php';
 
-class ReportClosingPl extends MY_Controller {
-    
-
+class ReportClosingPl extends MY_Controller
+{
     public function __construct()
     {
         parent::__construct();
-        if (!has_permission('closing_pl')) {
-            show_404();
-        }
-        $this->load->model('ReportClosingPl_model');
-        $this->load->library('session');
-        $this->load->helper(['url','file']);
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
+        $this->load->model('ReportClosingPl_model', 'report_model');
     }
 
     public function index()
     {
-        $data = [
-            'plants'    => $this->ReportClosingPl_model->get_plant_list(),
-            'userPlant' => $this->session->userdata('plant')
-        ];
+        $data['title'] = 'Report Closing P/L';
+        $data['account_list'] = $this->report_model->get_account_list();
 
-        $this->load->view('templates/header', ['title' => 'Report Closing P/L']);
+        $this->load->view('templates/header', $data);
         $this->load->view('templates/sidebar');
         $this->load->view('admin/report_closing_pl/index', $data);
         $this->load->view('templates/footer');
     }
 
-    public function load_monthly_closing_pl()
+    private function get_filters()
     {
-        header('Content-Type: application/json');
+        $period_from = preg_replace('/[^0-9]/', '', (string) $this->input->get('period_from', TRUE));
+        $period_to   = preg_replace('/[^0-9]/', '', (string) $this->input->get('period_to', TRUE));
 
-        $page  = max((int)$this->input->get('page'),1);
-        $limit = max((int)$this->input->get('limit'),17);
+        if (strlen($period_from) !== 6) $period_from = '';
+        if (strlen($period_to) !== 6) $period_to = '';
 
-        $order = $this->input->get('order',TRUE) ?: 'ym';
-
-        $dirInput = $this->input->get('dir',TRUE);
-        $dir = strtoupper($dirInput ?? 'ASC') === 'DESC' ? 'DESC' : 'ASC';
-
-        /* ===== MULTI PLANT SECURITY ===== */
-
-        $sessionPlant = $this->session->userdata('plant');
-        $userPlants   = json_decode($sessionPlant,true);
-
-        if(!is_array($userPlants)){
-            $userPlants = [$sessionPlant];
-        }
-
-        $plantInput = $this->input->get('plant',TRUE);
-
-        if(!$plantInput){
-            $plantFilter = $userPlants;
-        }else{
-            if(!in_array($plantInput,$userPlants)){
-                echo json_encode(['rows'=>[],'total'=>0,'grand'=>['amount'=>0],'pagination'=>'']);
-                return;
-            }
-            $plantFilter = [$plantInput];
-        }
-
-        $filters = [
-            'plants' => [$this->input->get('plant', TRUE)],
-            'month'  => $this->input->get('month', TRUE)
+        return [
+            'period_from' => $period_from,
+            'period_to'   => $period_to,
+            'account'     => trim((string) $this->input->get('account', TRUE)),
+            'search'      => trim((string) $this->input->get('search', TRUE))
         ];
-
-        $start = ($page-1)*$limit;
-
-        $rows = $this->ReportClosingPl_model
-            ->get_monthly_closing_pl($limit,$start,$filters,$order,$dir);
-
-        $totalRows = $this->ReportClosingPl_model
-            ->count_monthly_closing_pl($filters);
-
-        $grandRow = $this->ReportClosingPl_model
-            ->get_monthly_closing_pl_grand($filters);
-
-        $pages = $limit ? ceil($totalRows/$limit) : 1;
-
-        $pagination = $this->build_pagination($pages,$page,'ajax');
-
-        echo json_encode([
-            'rows'       => $rows,
-            'total'      => $totalRows,
-            'grand'      => [
-                'amount'        => (float)($grandRow->amount ?? 0),
-                'total_account' => $totalRows
-            ],
-            'pagination' => $pagination,
-            'page'       => $page
-        ]);
     }
 
-    public function export_excel_monthly_closing_pl()
+    public function load_data()
     {
-        $filters = $this->buildMonthlyFilter();
+        $filters = $this->get_filters();
 
-        $rows = $this->ReportClosingPl_model
-            ->get_monthly_closing_pl(0,0,$filters,'ym','ASC');
+        $page  = max(1, (int) $this->input->get('page'));
+        $limit = (int) $this->input->get('limit');
+        $limit = ($limit > 0 && $limit <= 200) ? $limit : 20;
 
-        if(!$rows) show_error('No data');
+        $total = (int) $this->report_model->count_report($filters);
+        $pages = max(1, (int) ceil($total / $limit));
+        $page = min($page, $pages);
+        $offset = ($page - 1) * $limit;
 
-        $grand = $this->ReportClosingPl_model
-            ->get_monthly_closing_pl_grand($filters);
+        $response = [
+            'status'      => true,
+            'rows'        => $this->report_model->get_report($filters, $limit, $offset),
+            'total'       => $total,
+            'page'        => $page,
+            'pages'       => $pages,
+            'limit'       => $limit,
+            'grand_total' => (float) $this->report_model->get_grand_total($filters)
+        ];
+
+        return $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
+    }
+
+    public function export_excel()
+    {
+        $filters = $this->get_filters();
+        $rows = $this->report_model->get_report($filters);
+        $grand_total = (float) $this->report_model->get_grand_total($filters);
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('P&L Closing');
 
-        /* ===== TITLE ===== */
+        $lastColumn = 'G';
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->setCellValue('A1', 'PROFIT & LOSS CLOSING REPORT');
+        $sheet->mergeCells("A2:{$lastColumn}2");
+        $sheet->setCellValue('A2', 'Period: ' . ($filters['period_from'] ?: 'All') . ' - ' . ($filters['period_to'] ?: 'All'));
 
-        $sheet->setCellValue('A1','MONTHLY CLOSING PROFIT & LOSS');
-        $sheet->mergeCells('A1:E1');
-
-        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
-        $sheet->getStyle('A1')->getAlignment()->setHorizontal('center');
-
-        /* ===== HEADER ===== */
-
-        $headers = ['PLANT','MONTH','ACCOUNT','ACCOUNT NAME','AMOUNT'];
-
-        foreach($headers as $i=>$h){
-            $sheet->setCellValue(chr(65+$i).'3',$h);
+        $headers = ['Plant', 'Period', 'Account Code', 'Account Name', 'Item Code', 'Item Name', 'Amount'];
+        foreach ($headers as $index => $header) {
+            $sheet->setCellValueByColumnAndRow($index + 1, 4, $header);
         }
 
-        $sheet->getStyle('A3:E3')->getFont()->setBold(true);
-        $sheet->getStyle('A3:E3')->getAlignment()->setHorizontal('center');
-
-        /* ===== DATA ===== */
-
-        $row = 4;
-
-        foreach($rows as $r){
-
-            $formattedMonth = substr($r->ym,4,2).'/'.substr($r->ym,0,4);
-
-            $sheet->fromArray([
-                $r->plant_name,
-                $formattedMonth,
-                $r->account_cd,
-                $r->ACCOUNT_NAME,
-                (float)$r->amount
-            ],NULL,"A$row");
-
-            $row++;
+        $rowNumber = 5;
+        foreach ($rows as $row) {
+            $sheet->setCellValue('A' . $rowNumber, $row->plant);
+            $sheet->setCellValue('B' . $rowNumber, $row->ymd);
+            $sheet->setCellValue('C' . $rowNumber, $row->account_cd);
+            $sheet->setCellValue('D' . $rowNumber, $row->account_name);
+            $sheet->setCellValue('E' . $rowNumber, $row->item);
+            $sheet->setCellValue('F' . $rowNumber, $row->item_name);
+            $sheet->setCellValue('G' . $rowNumber, (float) $row->amount);
+            $rowNumber++;
         }
 
-        /* ===== GRAND TOTAL ===== */
+        $lastDataRow = max(4, $rowNumber - 1);
+        $totalRow = $rowNumber;
+        $sheet->mergeCells("A{$totalRow}:F{$totalRow}");
+        $sheet->setCellValue("A{$totalRow}", 'GRAND TOTAL');
+        $sheet->setCellValue("G{$totalRow}", $grand_total);
 
-        $sheet->setCellValue("A$row",'GRAND TOTAL');
-        $sheet->mergeCells("A$row:D$row");
+        $sheet->getStyle('A1:G1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 16, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '17365D']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER]
+        ]);
+        $sheet->getStyle('A2:G2')->applyFromArray([
+            'font' => ['italic' => true, 'color' => ['rgb' => '666666']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER]
+        ]);
+        $sheet->getStyle('A4:G4')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '4472C4']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D9E2F3']]]
+        ]);
 
-        $sheet->setCellValue("E$row",(float)($grand->amount ?? 0));
-
-        $sheet->getStyle("A$row:E$row")->getFont()->setBold(true);
-
-        /* ===== FORMAT ===== */
-
-        $sheet->getStyle("E4:E$row")
-            ->getNumberFormat()
-            ->setFormatCode('#,##0');
-
-        foreach(range('A','E') as $col){
-            $sheet->getColumnDimension($col)->setAutoSize(true);
+        if ($lastDataRow >= 5) {
+            $sheet->getStyle("A5:G{$lastDataRow}")->applyFromArray([
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'E5E7EB']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER]
+            ]);
+            $sheet->getStyle("G5:G{$lastDataRow}")->getNumberFormat()->setFormatCode('#,##0.00;[Red](#,##0.00);-');
+            for ($r = 5; $r <= $lastDataRow; $r++) {
+                if ($r % 2 === 0) {
+                    $sheet->getStyle("A{$r}:G{$r}")->getFill()->setFillType(Fill::FILL_SOLID);
+                    $sheet->getStyle("A{$r}:G{$r}")->getFill()->getStartColor()->setRGB('F4F7FB');
+                }
+            }
         }
 
-        $sheet->getStyle("A3:E$row")
-            ->getBorders()
-            ->getAllBorders()
-            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->getStyle("A{$totalRow}:G{$totalRow}")->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => '17365D']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'DCEAF7']],
+            'borders' => ['top' => ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => '4472C4']]],
+            'alignment' => ['vertical' => Alignment::VERTICAL_CENTER]
+        ]);
+        $sheet->getStyle("G{$totalRow}")->getNumberFormat()->setFormatCode('#,##0.00;[Red](#,##0.00);-');
+        $sheet->getStyle("G5:G{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
-        $sheet->freezePane('A4');
+        $widths = ['A' => 12, 'B' => 14, 'C' => 18, 'D' => 32, 'E' => 14, 'F' => 32, 'G' => 22];
+        foreach ($widths as $column => $width) $sheet->getColumnDimension($column)->setWidth($width);
 
-        $sheet->setAutoFilter("A3:E$row");
+        $sheet->getRowDimension(1)->setRowHeight(28);
+        $sheet->getRowDimension(4)->setRowHeight(25);
+        $sheet->setAutoFilter("A4:G{$lastDataRow}");
+        $sheet->freezePane('C5');
+        $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_LANDSCAPE);
+        $sheet->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4);
+        $sheet->getPageSetup()->setFitToWidth(1);
+        $sheet->getPageSetup()->setFitToHeight(0);
+        $sheet->getPageSetup()->setFitToPage(true);
 
+        $filename = 'Report_Closing_PL_' . date('Ymd_His') . '.xlsx';
+        if (ob_get_length()) ob_end_clean();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment; filename="monthly_closing_pl.xlsx"');
-
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
         (new Xlsx($spreadsheet))->save('php://output');
+        exit;
     }
-
-    public function export_pdf_monthly_closing_pl()
-    {
-        $filters = $this->buildMonthlyFilter();
-
-        $rows = $this->ReportClosingPl_model
-            ->get_monthly_closing_pl(0,0,$filters,'ym','ASC');
-
-        if(!$rows) show_error('No data');
-
-        $grand = $this->ReportClosingPl_model
-            ->get_monthly_closing_pl_grand($filters);
-
-        $html = '
-        <style>
-        table{border-collapse:collapse;width:100%;font-size:9px}
-        th,td{border:1px solid #000;padding:4px}
-        th{text-align:center;background:#eee}
-        .r{text-align:right}
-        .c{text-align:center}
-        </style>
-
-        <h3 style="text-align:center">MONTHLY CLOSING PROFIT & LOSS</h3>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>PLANT</th>
-                    <th>MONTH</th>
-                    <th>ACCOUNT</th>
-                    <th>ACCOUNT NAME</th>
-                    <th>AMOUNT</th>
-                </tr>
-            </thead>
-            <tbody>
-        ';
-
-        foreach($rows as $r){
-
-            $formattedMonth = substr($r->ym,4,2).'/'.substr($r->ym,0,4);
-
-            $html .= "
-            <tr>
-                <td class='c'><b>{$r->plant_name}</b></td>
-                <td class='c'>{$formattedMonth}</td>
-                <td class='c'>{$r->account_cd}</td>
-                <td>{$r->ACCOUNT_NAME}</td>
-                <td class='r'>".number_format($r->amount,0,',','.')."</td>
-            </tr>";
-        }
-
-        $html .= "
-            <tr style='font-weight:bold;background:#f2f2f2'>
-                <td colspan='4' class='c'>GRAND TOTAL</td>
-                <td class='r'>".number_format($grand->amount ?? 0,0,',','.')."</td>
-            </tr>
-        ";
-
-        $html .= '</tbody></table>';
-
-        $mpdf = new \Mpdf\Mpdf(['orientation'=>'L']);
-        $mpdf->WriteHTML($html);
-        $mpdf->Output('monthly_closing_pl.pdf','I');
-    }
-
-    private function build_pagination($totalPages, $currentPage, $mode = 'url')
-    {
-        if ($totalPages <= 1) return '';
-
-        $html = '<ul class="pagination pagination-sm mb-0">';
-
-        $range = 2; // tampilkan ±2 halaman dari current
-
-        $start = max(1, $currentPage - $range);
-        $end   = min($totalPages, $currentPage + $range);
-
-        // ================= PREV =================
-        if ($currentPage > 1) {
-            $prev = $currentPage - 1;
-
-            if ($mode === 'ajax') {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='#' class='page-link' data-page='$prev'>&laquo;</a>
-                    </li>
-                ";
-            } else {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='?page=$prev' class='page-link'>&laquo;</a>
-                    </li>
-                ";
-            }
-        }
-
-        // ================= FIRST PAGE =================
-        if ($start > 1) {
-            $html .= $this->page_link(1, $currentPage, $mode);
-            if ($start > 2) {
-                $html .= "<li class='page-item disabled'><span class='page-link'>...</span></li>";
-            }
-        }
-
-        // ================= MIDDLE PAGES =================
-        for ($i = $start; $i <= $end; $i++) {
-            $html .= $this->page_link($i, $currentPage, $mode);
-        }
-
-        // ================= LAST PAGE =================
-        if ($end < $totalPages) {
-            if ($end < $totalPages - 1) {
-                $html .= "<li class='page-item disabled'><span class='page-link'>...</span></li>";
-            }
-            $html .= $this->page_link($totalPages, $currentPage, $mode);
-        }
-
-        // ================= NEXT =================
-        if ($currentPage < $totalPages) {
-            $next = $currentPage + 1;
-
-            if ($mode === 'ajax') {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='#' class='page-link' data-page='$next'>&raquo;</a>
-                    </li>
-                ";
-            } else {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='?page=$next' class='page-link'>&raquo;</a>
-                    </li>
-                ";
-            }
-        }
-
-        $html .= '</ul>';
-
-        return $html;
-    }
-
-    private function page_link($page, $currentPage, $mode)
-    {
-        $active = $page == $currentPage ? 'active' : '';
-
-        if ($mode === 'ajax') {
-            return "
-                <li class='page-item $active'>
-                    <a href='#' class='page-link' data-page='$page'>$page</a>
-                </li>
-            ";
-        } else {
-            return "
-                <li class='page-item $active'>
-                    <a href='?page=$page' class='page-link'>$page</a>
-                </li>
-            ";
-        }
-    }
-
-    
-
-    private function buildMonthlyFilter()
-    {
-        /* ===== MULTI PLANT SECURITY ===== */
-
-        $sessionPlant = $this->session->userdata('plant');
-        $userPlants   = json_decode($sessionPlant, true);
-
-        if (!is_array($userPlants)) {
-            $userPlants = [$sessionPlant];
-        }
-
-        $plantInput = $this->input->get('plant', TRUE);
-
-        if (!$plantInput) {
-            $plantFilter = $userPlants;
-        } else {
-            if (!in_array($plantInput, $userPlants)) {
-                show_error('Invalid plant');
-            }
-            $plantFilter = [$plantInput];
-        }
-
-        /* ===== SINGLE MONTH ===== */
-
-        $month = $this->input->get('month', TRUE);
-        if (!$month) {
-            show_error('Month required');
-        }
-
-        return [
-            'plants' => $plantFilter,
-            'month'  => $month
-        ];
-    }
-
-    private function convert_date($date)
-    {
-        if (!$date) return null;
-
-        // support yyyy-mm-dd (dari input date)
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            return $date;
-        }
-
-        // support dd/mm/yyyy (kalau ada)
-        $d = DateTime::createFromFormat('d/m/Y', $date);
-        return $d ? $d->format('Y-m-d') : null;
-    }
-
 }

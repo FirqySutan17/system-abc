@@ -18,15 +18,15 @@
                         Report Receive
                     </a>
                 </li>
+
                 <li class="nav-item">
                     <a class="nav-link"
                     data-bs-toggle="tab"
                     href="#tab-culling">
-
                         Report Culling
-
                     </a>
                 </li>
+                
             </ul>
 
             <!-- TAB CONTENT -->
@@ -66,18 +66,10 @@ document.addEventListener('shown.bs.tab', function (event) {
         }
     }
 
-    if (
-        target === '#tab-culling'
-    ) {
-
-        if (
-            window.CullingReport
-        ) {
-
+    if (target === '#tab-culling') {
+        if (window.CullingReport) {
             CullingReport.init();
-
         }
-
     }
 });
 </script>

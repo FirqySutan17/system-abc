@@ -1,42 +1,50 @@
+
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
-require_once FCPATH . 'vendor/autoload.php';
-
-class ReportClosingProcess extends MY_Controller {
-    
+class ReportClosingProcess extends MY_Controller
+{
+    private $processes = [
+        'inventory_closing' => [
+            'label' => 'Inventory Closing',
+            'procedure' => 'abc_sp_cl_inv_price'
+        ],
+        'cost_closing' => [
+            'label' => 'Cost Closing',
+            'procedure' => 'abc_sp_cl_cost'
+        ],
+        'sales_pl_closing' => [
+            'label' => 'Sales P/L Closing',
+            'procedure' => 'abc_sp_cl_sales_pl'
+        ],
+        'pl_closing' => [
+            'label' => 'P/L Closing',
+            'procedure' => 'abc_sp_cl_pl'
+        ]
+    ];
 
     public function __construct()
     {
         parent::__construct();
+
         if (!has_permission('closing_process')) {
             show_404();
         }
-        $this->load->model('ReportClosingProcess_model');
+
+        $this->load->database();
         $this->load->library('session');
-        $this->load->helper(['url','file']);
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
+        $this->load->helper(['url']);
     }
 
     public function index()
     {
-        $plants = $this->ReportClosingProcess_model->get_plant_list();
-
-        $defaultPlant = '';
-
-        if (!empty($plants)) {
-            $defaultPlant = $plants[0]->CODE;
-        }
-
         $data = [
-            'plants'       => $plants,
-            'defaultPlant' => $defaultPlant
+            'plant' => '0001'
         ];
 
-        $this->load->view('templates/header', ['title' => 'Closing Process']);
+        $this->load->view('templates/header', [
+            'title' => 'Closing Process'
+        ]);
         $this->load->view('templates/sidebar');
         $this->load->view('admin/report_closing_process/index', $data);
         $this->load->view('templates/footer');
@@ -44,163 +52,198 @@ class ReportClosingProcess extends MY_Controller {
 
     public function run_process()
     {
-        $plant    = $this->input->post('plant', TRUE);
-        $month = $this->input->post('month', TRUE);
+        if (!$this->input->is_ajax_request()) {
+            show_404();
+            return;
+        }
+
+        $month = trim((string) $this->input->post('month', TRUE));
         $selected = $this->input->post('process');
 
-        $userPlantRaw = $this->session->userdata('plant');
-        $userPlants = json_decode($userPlantRaw, true);
-
-        if (!is_array($userPlants)) {
-            $userPlants = [$userPlantRaw];
-        }
-
-        // normalize ke string semua
-        $userPlants = array_map('strval', $userPlants);
-        $plant      = (string)$plant;
-
-        if (!in_array($plant, $userPlants)) {
-            echo json_encode([
+        // Validate month format: YYYY-MM
+        if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
+            return $this->json_response([
                 'status' => false,
-                'logs'   => [['message' => 'Unauthorized plant access.', 'status' => 'error']]
+                'message' => 'Invalid closing month format.',
+                'logs' => []
             ]);
-            return;
         }
 
-        if (!$plant || !$month || empty($selected) || !is_array($selected)) {
-            echo json_encode([
+        $ym = str_replace('-', '', $month);
+
+        if ($ym < '202610') {
+            return $this->json_response([
                 'status' => false,
-                'logs'   => [['message' => 'Parameter tidak lengkap.', 'status' => 'error']]
+                'message' => 'Closing period starts from October 2026.',
+                'logs' => []
             ]);
-            return;
         }
 
-        // Format tanggal jadi Ymd
-        try {
+        if (!is_array($selected) || empty($selected)) {
+            return $this->json_response([
+                'status' => false,
+                'message' => 'Please select at least one closing process.',
+                'logs' => []
+            ]);
+        }
 
-            $dt = DateTime::createFromFormat('Y-m', $month);
+        $selected = array_values(array_unique($selected));
+        $execution = [];
 
-            if (!$dt) {
-                throw new Exception();
+        // Preserve the defined execution order.
+        foreach ($this->processes as $key => $config) {
+            if (in_array($key, $selected, TRUE)) {
+                $execution[$key] = $config;
             }
-
-            $ym = $dt->format('Ym');
-
-        } catch (Exception $e) {
-
-            echo json_encode([
-                'status' => false,
-                'logs'   => [[
-                    'message' => 'Invalid month format.',
-                    'status'  => 'error'
-                ]]
-            ]);
-
-            return;
         }
 
-        $processOrder = [
-            'inventory_closing'   => 'sp_cl_inv_price',
-            'cost_closing'        => 'sp_cl_cost',
-            'sales_pl_closing'    => 'sp_cl_sales_pl',
-            'pl_closing'          => 'sp_cl_pl'
-        ];
+        if (empty($execution) || count($execution) !== count($selected)) {
+            return $this->json_response([
+                'status' => false,
+                'message' => 'Invalid closing process selection.',
+                'logs' => []
+            ]);
+        }
 
         $logs = [];
+        $success = true;
 
-        foreach ($processOrder as $key => $spName) {
-            if (in_array($key, $selected)) {
+        foreach ($execution as $key => $config) {
+
+            $startedAt = date('Y-m-d H:i:s');
+
+            $logs[] = [
+                'process' => $config['label'],
+                'message' => '[' . $ym . '] Starting ' . $config['label'] . '...',
+                'status' => 'process',
+                'started_at' => $startedAt
+            ];
+
+            $result = $this->execute_closing_procedure(
+                $config['procedure'],
+                $ym
+            );
+
+            if ($result['status']) {
 
                 $logs[] = [
-                    'message' => "[$ym] Start $key process...",
-                    'status'  => 'process'
+                    'process' => $config['label'],
+                    'message' => '[' . $ym . '] ' . $config['label'] . ' completed successfully.',
+                    'status' => 'success',
+                    'finished_at' => date('Y-m-d H:i:s')
                 ];
 
-                try {
-                    $query = $this->db->query("CALL $spName(?, ?)", [$plant, $ym]);
+            } else {
 
-                    if (!$query) {
-                        $error = $this->db->error();
-                        throw new Exception($error['message']);
-                    }
+                $logs[] = [
+                    'process' => $config['label'],
+                    'message' => '[' . $ym . '] ' . $config['label'] . ' failed: ' . $result['message'],
+                    'status' => 'error',
+                    'finished_at' => date('Y-m-d H:i:s')
+                ];
 
-                    // clear multi result
-                    while ($this->db->conn_id->more_results()) {
-                        $this->db->conn_id->next_result();
-                    }
-
-                    $logs[] = [
-                        'message' => "[$ym] $key success",
-                        'status'  => 'success'
-                    ];
-
-                } catch (Exception $e) {
-                    $logs[] = [
-                        'message' => "[$ym] $key failed: " . $e->getMessage(),
-                        'status'  => 'error'
-                    ];
-
-                    echo json_encode([
-                        'status' => false,
-                        'logs'   => $logs
-                    ]);
-                    return;
-                }
+                $success = false;
+                break;
             }
         }
 
-        echo json_encode([
-            'status' => true,
-            'logs'   => $logs
+        return $this->json_response([
+            'status' => $success,
+            'message' => $success
+                ? 'All selected closing processes completed successfully.'
+                : 'Closing process stopped because an error occurred.',
+            'month' => $ym,
+            'logs' => $logs
         ]);
     }
 
-    /* =========================
-     * PAGINATION BUILDER
-     * ========================= */
-
-    private function build_pagination($totalPages, $currentPage, $mode = 'url')
+    private function execute_closing_procedure($procedure, $ym)
     {
-        if ($totalPages <= 1) return '';
+        $allowed = [
+            'abc_sp_cl_inv_price',
+            'abc_sp_cl_cost',
+            'abc_sp_cl_sales_pl',
+            'abc_sp_cl_pl'
+        ];
 
-        $html = '<ul class="pagination pagination-sm mb-0">';
+        if (!in_array($procedure, $allowed, TRUE)) {
+            return [
+                'status'  => false,
+                'message' => 'Invalid stored procedure: ' . $procedure
+            ];
+        }
 
-        for ($i = 1; $i <= $totalPages; $i++) {
+        $oldDebug = $this->db->db_debug;
+        $this->db->db_debug = FALSE;
 
-            $active = $i == $currentPage ? 'active' : '';
+        // Cost Closing requires 2 parameters
+        if ($procedure === 'abc_sp_cl_cost') {
+            $query = $this->db->query(
+                "CALL {$procedure}(?, ?)",
+                ['0001', $ym]
+            );
+        } else {
+            $query = $this->db->query(
+                "CALL {$procedure}(?)",
+                [$ym]
+            );
+        }
 
-            if ($mode === 'ajax') {
-                $html .= "
-                    <li class='page-item $active'>
-                        <a href='#' class='page-link' data-page='$i'>$i</a>
-                    </li>
-                ";
-            } else {
-                $html .= "
-                    <li class='page-item $active'>
-                        <a href='?page=$i' class='page-link'>$i</a>
-                    </li>
-                ";
+        $error = $this->db->error();
+
+        if ($query !== FALSE && is_object($query)) {
+            $query->free_result();
+        }
+
+        $this->clear_procedure_results();
+
+        $this->db->db_debug = $oldDebug;
+
+        if ($query === FALSE || !empty($error['code'])) {
+            log_message(
+                'error',
+                'Closing Process Error [' . $procedure . '] Period: ' .
+                $ym . ' | DB Error: ' . json_encode($error)
+            );
+
+            return [
+                'status'  => false,
+                'message' => '[' . $procedure . '] ' .
+                    (!empty($error['message'])
+                        ? $error['message']
+                        : 'Stored procedure execution failed.')
+            ];
+        }
+
+        return [
+            'status'  => true,
+            'message' => 'Process completed successfully.'
+        ];
+    }
+
+    private function clear_procedure_results()
+    {
+        $connection = $this->db->conn_id;
+
+        if (!$connection instanceof mysqli) {
+            return;
+        }
+
+        while (mysqli_more_results($connection)) {
+            mysqli_next_result($connection);
+
+            $result = mysqli_store_result($connection);
+
+            if ($result instanceof mysqli_result) {
+                mysqli_free_result($result);
             }
         }
-
-        $html .= '</ul>';
-
-        return $html;
     }
 
-    private function convert_date($date)
+    private function json_response($data)
     {
-        if (!$date) return null;
-
-        // support yyyy-mm-dd (dari input date)
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            return $date;
-        }
-
-        // support dd/mm/yyyy (kalau ada)
-        $d = DateTime::createFromFormat('d/m/Y', $date);
-        return $d ? $d->format('Y-m-d') : null;
+        return $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($data));
     }
-
 }

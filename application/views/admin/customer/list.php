@@ -93,6 +93,28 @@
                         <input name="mobile_phone" class="form-control" placeholder="Input disini..">
                     </div>
 
+                    <div class="col-md-3">
+                        <label class="form-label">NIK</label>
+                        <input
+                            type="text"
+                            name="nik"
+                            class="form-control"
+                            maxlength="30"
+                            placeholder="Input NIK (opsional)"
+                            autocomplete="off">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">NPWP</label>
+                        <input
+                            type="text"
+                            name="npwp"
+                            class="form-control"
+                            maxlength="30"
+                            placeholder="Input NPWP (opsional)"
+                            autocomplete="off">
+                    </div>
+
                     <div class="col-md-12">
                         <label class="form-label">Alamat</label>
                         <input name="address1" class="form-control" placeholder="Input disini..">
@@ -183,6 +205,28 @@
                     <div class="col-md-3">
                         <label class="form-label">Phone</label>
                         <input name="mobile_phone_edit" class="form-control" placeholder="Input disini..">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">NIK</label>
+                        <input
+                            type="text"
+                            name="nik_edit"
+                            class="form-control"
+                            maxlength="30"
+                            placeholder="Input NIK (opsional)"
+                            autocomplete="off">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">NPWP</label>
+                        <input
+                            type="text"
+                            name="npwp_edit"
+                            class="form-control"
+                            maxlength="30"
+                            placeholder="Input NPWP (opsional)"
+                            autocomplete="off">
                     </div>
 
                     <div class="col-md-12">
@@ -345,6 +389,8 @@ $(function(){
             cust_class: $('#classAdd').select2('data')[0] ? $('#classAdd').select2('data')[0].text : '',
             chief_name: $('input[name="chief_name"]').val(),
             mobile_phone: $('input[name="mobile_phone"]').val(),
+            nik: $('input[name="nik"]').val(),
+            npwp: $('input[name="npwp"]').val(),
             address1: $('input[name="address1"]').val(),
             bank_code: $('#bankAdd').select2('data')[0] ? $('#bankAdd').select2('data')[0].text : '',
             bank_account: $('input[name="bank_account"]').val(),
@@ -460,7 +506,9 @@ $(function(){
             cust_class_edit: $('#hiddenclassEdit').val(),
             chief_name_edit: $('input[name="chief_name_edit"]').val(),
             mobile_phone_edit: $('input[name="mobile_phone_edit"]').val(),
-            address1_edit: $('input[name="address1_edit"]').val(),       // FIX
+            nik_edit: $('input[name="nik_edit"]').val(),
+            npwp_edit: $('input[name="npwp_edit"]').val(),
+            address1_edit: $('input[name="address1_edit"]').val(),
             bank_code_edit: $('#hiddenbankEdit').val(),
             bank_account_edit: $('input[name="bank_account_edit"]').val(),
             owner_picture_edit: $('input[name="owner_picture_edit"]').val(),
@@ -577,6 +625,8 @@ function showEdit(cust){
         f.find('input[name="full_name_edit"]').val(d.FULL_NAME);
         f.find('input[name="chief_name_edit"]').val(d.CHIEF_NAME);
         f.find('input[name="mobile_phone_edit"]').val(d.MOBILE_PHONE);
+        f.find('input[name="nik_edit"]').val(d.NIK || '');
+        f.find('input[name="npwp_edit"]').val(d.NPWP || '');
         f.find('input[name="address1_edit"]').val(d.ADDRESS1);
         f.find('input[name="bank_account_edit"]').val(d.BANK_ACCOUNT);
         f.find('input[name="owner_picture_edit"]').val(d.OWNER_PICTURE);

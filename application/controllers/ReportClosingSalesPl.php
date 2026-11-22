@@ -1,544 +1,371 @@
+
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 require_once FCPATH . 'vendor/autoload.php';
 
-class ReportClosingSalesPl extends MY_Controller {
-    
-
+class ReportClosingSalesPl extends MY_Controller
+{
     public function __construct()
     {
         parent::__construct();
-        if (!has_permission('closing_sales_pl')) {
-            show_404();
-        }
-        $this->load->model('ReportClosingSalesPl_model');
-        $this->load->library('session');
-        $this->load->helper(['url','file']);
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
+
+        // Sesuaikan permission key jika nama permission di project berbeda.
+        // $this->check_permission('report_closing_sales_pl');
+
+        $this->load->model('ReportClosingSalesPl_model', 'report_model');
     }
 
     public function index()
     {
-        $data = [
-            'plants'     => $this->ReportClosingSalesPl_model->get_plant_list(),
-            'suppliers'  => $this->ReportClosingSalesPl_model->get_supplier_list(),
-            'customers'  => $this->ReportClosingSalesPl_model->get_customer_list(),
-            'userPlant'  => $this->session->userdata('plant')
-        ];
+        $data['title'] = 'Report Closing Sales P/L';
+        $data['material_list'] = $this->report_model->get_material_list();
 
-        $this->load->view('templates/header', ['title' => 'Report Closing Sales P/L']);
+        $this->load->view('templates/header', $data);
         $this->load->view('templates/sidebar');
         $this->load->view('admin/report_closing_sales_pl/index', $data);
         $this->load->view('templates/footer');
     }
 
-    public function load_monthly_sales_pl()
+    private function get_filters()
     {
-        header('Content-Type: application/json');
+        $period_from = $this->input->get('period_from', TRUE);
+        $period_to   = $this->input->get('period_to', TRUE);
+        $item        = $this->input->get('item', TRUE);
+        $search      = $this->input->get('search', TRUE);
 
-        $page  = max((int)$this->input->get('page'),1);
-        $limit = max((int)$this->input->get('limit'),1);
+        $period_from = preg_replace('/[^0-9]/', '', (string) $period_from);
+        $period_to   = preg_replace('/[^0-9]/', '', (string) $period_to);
 
-        $plantInput = $this->input->get('plant', TRUE);
-
-        if (!$plantInput) {
-
-            echo json_encode([
-                'rows'       => [],
-                'total'      => 0,
-                'grand'      => [],
-                'pagination' => ''
-            ]);
-            return;
+        if (strlen($period_from) !== 6) {
+            $period_from = '';
         }
 
-        $plantFilter = [$plantInput];
-
-        $month = $this->input->get('month',TRUE);
-
-        if(!$month){
-            echo json_encode(['rows'=>[],'total'=>0,'grand'=>[],'pagination'=>'']);
-            return;
+        if (strlen($period_to) !== 6) {
+            $period_to = '';
         }
 
-        $filters=[
-            'plants'=>$plantFilter,
-            'item'=>$this->input->get('item',TRUE),
-            'month'=>$month
+        return [
+            'period_from' => $period_from,
+            'period_to'   => $period_to,
+            'item'        => trim((string) $item),
+            'search'      => trim((string) $search)
         ];
-
-        $start = ($page-1)*$limit;
-
-        $rows = $this->ReportClosingSalesPl_model
-            ->get_monthly_sales_pl($limit,$start,$filters);
-
-        $totalRows = $this->ReportClosingSalesPl_model
-            ->count_monthly_sales_pl($filters);
-
-        $grandRow = $this->ReportClosingSalesPl_model
-            ->get_monthly_sales_pl_grand($filters);
-
-        $pages = $limit ? ceil($totalRows/$limit) : 1;
-
-        $pagination = $this->build_pagination($pages,$page,'ajax');
-
-        echo json_encode([
-            'rows'=>$rows,
-            'total'=>$totalRows,
-            'grand'=>$grandRow ?: (object)[],
-            'pagination'=>$pagination,
-            'page'=>$page
-        ]);
     }
 
-    public function export_excel_monthly_sales_pl()
+    public function load_data()
     {
-        $plantInput = $this->input->get('plant');
-        $month      = $this->input->get('month');
-        $item       = $this->input->get('item');
+        $filters = $this->get_filters();
 
-        if(!$month) show_error('Month required');
+        $page = (int) $this->input->get('page');
+        $limit = (int) $this->input->get('limit');
 
-        if (!$plantInput) {
-            show_error('Plant required');
+        $page = max(1, $page);
+        $limit = ($limit > 0 && $limit <= 200) ? $limit : 20;
+
+        $total = $this->report_model->count_report($filters);
+        $pages = max(1, (int) ceil($total / $limit));
+
+        if ($page > $pages) {
+            $page = $pages;
         }
 
-        $plantFilter = [$plantInput];
+        $offset = ($page - 1) * $limit;
 
-        $filters=[
-            'plants'=>$plantFilter,
-            'item'=>$item,
-            'month'=>$month
+        $rows = $this->report_model->get_report($filters, $limit, $offset);
+
+        $response = [
+            'status' => true,
+            'rows' => $rows,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'limit' => $limit
         ];
 
-        $rows = $this->ReportClosingSalesPl_model
-            ->get_monthly_sales_pl(0,0,$filters);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
+    }
 
-        $grand = $this->ReportClosingSalesPl_model
-            ->get_monthly_sales_pl_grand($filters);
+    public function export_excel()
+    {
+        $filters = $this->get_filters();
+
+        // Ambil semua data sesuai filter tanpa pagination.
+        $rows = $this->report_model->get_report($filters);
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Sales P&L Closing');
 
-        /* ================= TITLE ================= */
+        $lastColumn = 'S';
 
-        $sheet->setCellValue('A1','MONTHLY SALES PROFIT & LOSS');
-        $sheet->mergeCells('A1:W1');
-        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
-        $sheet->getStyle('A1')->getAlignment()->setHorizontal('center');
+        // Title
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->setCellValue('A1', 'SALES P/L CLOSING REPORT');
 
-        /* ================= HEADER ================= */
+        $sheet->mergeCells("A2:{$lastColumn}2");
+        $sheet->setCellValue(
+            'A2',
+            'Period: ' .
+            ($filters['period_from'] ?: 'All') .
+            ' - ' .
+            ($filters['period_to'] ?: 'All')
+        );
 
-        $sheet->fromArray([
-            'PLANT','MONTH','ITEM','ITEM NAME','CLASS',
-            'BEGINNING','','',
-            'PRODUCTION','','',
-            'PURCHASE','','',
-            'ADJUST','','',
-            'COGS','','',
-            'ENDING','NET SALES','PROFIT'
-        ],NULL,'A3');
+        // Sales Reversal note
+        $sheet->mergeCells("A3:{$lastColumn}3");
+        $sheet->setCellValue(
+            'A3',
+            'Note: Ending includes Sales Reversal IN. Sales Reversal is excluded from Receive and Sales Cost.'
+        );
 
-        $sheet->fromArray([
-            '','','','','',
-            'BW','UP','AMT',
-            'BW','UP','AMT',
-            'BW','UP','AMT',
-            'BW','UP','AMT',
-            'BW','UP','AMT',
-            '','',''
-        ],NULL,'A4');
+        // Group headers
+        $sheet->mergeCells('A5:A6');
+        $sheet->mergeCells('B5:B6');
+        $sheet->mergeCells('C5:C6');
+        $sheet->mergeCells('D5:D6');
 
-        /* MERGE */
+        $sheet->mergeCells('E5:G5');
+        $sheet->mergeCells('H5:J5');
+        $sheet->mergeCells('K5:M5');
+        $sheet->mergeCells('N5:P5');
+        $sheet->mergeCells('Q5:S5');
 
-        $sheet->mergeCells('F3:H3');
-        $sheet->mergeCells('I3:K3');
-        $sheet->mergeCells('L3:N3');
-        $sheet->mergeCells('O3:Q3');
-        $sheet->mergeCells('R3:T3');
+        $sheet->setCellValue('A5', 'Plant');
+        $sheet->setCellValue('B5', 'Period');
+        $sheet->setCellValue('C5', 'Item');
+        $sheet->setCellValue('D5', 'Item Name');
 
-        $sheet->mergeCells('A3:A4');
-        $sheet->mergeCells('B3:B4');
-        $sheet->mergeCells('C3:C4');
-        $sheet->mergeCells('D3:D4');
-        $sheet->mergeCells('E3:E4');
+        $sheet->setCellValue('E5', 'Beginning');
+        $sheet->setCellValue('H5', 'Receive');
+        $sheet->setCellValue('K5', 'Sales Cost');
+        $sheet->setCellValue('N5', 'Ending');
+        $sheet->setCellValue('Q5', 'Sales Performance');
 
-        $sheet->mergeCells('U3:U4');
-        $sheet->mergeCells('V3:V4');
-        $sheet->mergeCells('W3:W4');
+        $subHeaders = [
+            'E6' => 'Qty',
+            'F6' => 'BW',
+            'G6' => 'Amount',
 
-        $sheet->getStyle('A3:W4')->getFont()->setBold(true);
-        $sheet->getStyle('A3:W4')->getAlignment()->setHorizontal('center');
-        $sheet->getStyle('A3:W4')->getAlignment()->setVertical('center');
+            'H6' => 'Qty',
+            'I6' => 'BW',
+            'J6' => 'Amount',
 
-        /* ================= DATA ================= */
+            'K6' => 'Qty',
+            'L6' => 'BW',
+            'M6' => 'Amount',
 
-        $row = 5;
+            'N6' => 'Qty',
+            'O6' => 'BW',
+            'P6' => 'Amount',
 
-        foreach($rows as $r){
-
-            $formattedMonth = substr($r->ym,4,2).'/'.substr($r->ym,0,4);
-
-            $sheet->fromArray([
-                $r->plant_name,
-                $formattedMonth,
-                $r->item,
-                $r->item_name,
-                $r->class_name,
-
-                (float)$r->bg_bw,
-                (float)$r->bg_up,
-                (float)$r->begin_amt,
-
-                (float)$r->production_bw,
-                (float)$r->production_up,
-                (float)$r->production_amt,
-
-                (float)$r->purchase_bw,
-                (float)$r->purchase_up,
-                (float)$r->purchase_amt,
-
-                (float)$r->adjust_bw,
-                (float)$r->adjust_up,
-                (float)$r->adjust_amt,
-
-                (float)$r->cogs_bw,
-                (float)$r->cogs_up,
-                (float)$r->cogs_amt,
-
-                (float)$r->ending_amt,
-                (float)$r->sales_net_amt,
-                (float)$r->sales_profit_amt
-            ],NULL,"A$row");
-
-            $row++;
-        }
-
-        /* ================= GRAND TOTAL ================= */
-
-        $sheet->setCellValue("A$row",'GRAND TOTAL');
-        $sheet->mergeCells("A$row:E$row");
-
-        $sheet->fromArray([
-            $grand->bg_bw,
-            $grand->bg_up,
-            $grand->begin_amt,
-
-            $grand->production_bw,
-            $grand->production_up,
-            $grand->production_amt,
-
-            $grand->purchase_bw,
-            $grand->purchase_up,
-            $grand->purchase_amt,
-
-            $grand->adjust_bw,
-            $grand->adjust_up,
-            $grand->adjust_amt,
-
-            $grand->cogs_bw,
-            $grand->cogs_up,
-            $grand->cogs_amt,
-
-            $grand->ending_amt,
-            $grand->sales_net_amt,
-            $grand->sales_profit_amt
-        ],NULL,"F$row");
-
-        $sheet->getStyle("A$row:W$row")->getFont()->setBold(true);
-
-        /* ================= NUMBER FORMAT ================= */
-
-        $sheet->getStyle("F5:W$row")
-            ->getNumberFormat()
-            ->setFormatCode('#,##0.00');
-
-        /* ================= AUTO WIDTH ================= */
-
-        foreach(range('A','W') as $col){
-            $sheet->getColumnDimension($col)->setAutoSize(true);
-        }
-
-        /* ================= BORDER ================= */
-
-        $sheet->getStyle("A3:W$row")
-            ->getBorders()
-            ->getAllBorders()
-            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-
-        /* ================= FREEZE ================= */
-
-        $sheet->freezePane('A5');
-
-        /* ================= FILTER ================= */
-
-        $sheet->setAutoFilter("A4:W$row");
-
-        /* ================= OUTPUT ================= */
-
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment; filename="monthly_sales_pl.xlsx"');
-
-        (new Xlsx($spreadsheet))->save('php://output');
-    }
-
-    public function export_pdf_monthly_sales_pl()
-    {
-        $plantInput = $this->input->get('plant');
-        $month      = $this->input->get('month');
-        $item       = $this->input->get('item');
-
-        if (!$month) show_error('Month required');
-
-        if (!$plantInput) {
-            show_error('Plant required');
-        }
-
-        $plantFilter = [$plantInput];
-
-        $filters = [
-            'plants' => $plantFilter,
-            'item'   => $item,
-            'month'  => $month
+            'Q6' => 'Sales Net Amount',
+            'R6' => 'Culling Amount',
+            'S6' => 'Sales Profit'
         ];
 
-        $rows = $this->ReportClosingSalesPl_model
-            ->get_monthly_sales_pl(0, 0, $filters);
-
-        if (!$rows) show_error('No data');
-
-        $grand = $this->ReportClosingSalesPl_model
-            ->get_monthly_sales_pl_grand($filters);
-
-        $html = '
-        <style>
-        table{border-collapse:collapse;width:100%;font-size:8px}
-        th,td{border:1px solid #000;padding:3px}
-        th{text-align:center;background:#eee}
-        .r{text-align:right}
-        .c{text-align:center}
-        </style>
-
-        <h3 style="text-align:center">MONTHLY SALES PROFIT & LOSS</h3>
-
-        <table>
-
-        <tr>
-        <th rowspan="2">PLANT</th>
-        <th rowspan="2">MONTH</th>
-        <th rowspan="2">ITEM</th>
-        <th rowspan="2">ITEM NAME</th>
-        <th rowspan="2">CLASS</th>
-
-        <th colspan="3">BEGINNING</th>
-        <th colspan="3">PRODUCTION</th>
-        <th colspan="3">PURCHASE</th>
-        <th colspan="3">ADJUST</th>
-        <th colspan="3">COGS</th>
-
-        <th rowspan="2">ENDING</th>
-        <th rowspan="2">NET SALES</th>
-        <th rowspan="2">PROFIT</th>
-        </tr>
-
-        <tr>
-        <th>BW</th><th>UP</th><th>AMT</th>
-        <th>BW</th><th>UP</th><th>AMT</th>
-        <th>BW</th><th>UP</th><th>AMT</th>
-        <th>BW</th><th>UP</th><th>AMT</th>
-        <th>BW</th><th>UP</th><th>AMT</th>
-        </tr>
-        ';
-
-        foreach ($rows as $r) {
-
-        $formattedMonth = substr($r->ym,4,2).'/'.substr($r->ym,0,4);
-
-        $html .= "<tr>
-
-        <td class='c'>{$r->plant_name}</td>
-        <td class='c'>{$formattedMonth}</td>
-        <td class='c'>{$r->item}</td>
-        <td>{$r->item_name}</td>
-        <td class='c'>{$r->class_name}</td>
-
-        <td class='r'>".number_format((float)($r->bg_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->bg_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($r->begin_amt ?? 0),0,',','.')."</td>
-
-        <td class='r'>".number_format((float)($r->production_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->production_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($r->production_amt ?? 0),0,',','.')."</td>
-
-        <td class='r'>".number_format((float)($r->purchase_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->purchase_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($r->purchase_amt ?? 0),0,',','.')."</td>
-
-        <td class='r'>".number_format((float)($r->adjust_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->adjust_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($r->adjust_amt ?? 0),0,',','.')."</td>
-
-        <td class='r'>".number_format((float)($r->cogs_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->cogs_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($r->cogs_amt ?? 0),0,',','.')."</td>
-
-        <td class='r'>".number_format((float)($r->ending_amt ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->sales_net_amt ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($r->sales_profit_amt ?? 0),0,',','.')."</td>
-
-        </tr>";
+        foreach ($subHeaders as $cell => $value) {
+            $sheet->setCellValue($cell, $value);
         }
 
-        /* ===== GRAND TOTAL ===== */
+        // Data
+        $rowNumber = 7;
 
-        $html .= "
-        <tr style='font-weight:bold;background:#f2f2f2'>
+        foreach ($rows as $row) {
+            $sheet->setCellValue('A' . $rowNumber, $row->PLANT);
+            $sheet->setCellValue('B' . $rowNumber, $row->YMD);
+            $sheet->setCellValue('C' . $rowNumber, $row->ITEM);
+            $sheet->setCellValue('D' . $rowNumber, $row->ITEM_NAME);
 
-        <td colspan='5' class='c'>GRAND TOTAL</td>
+            $sheet->setCellValue('E' . $rowNumber, (float) $row->BG_QTY);
+            $sheet->setCellValue('F' . $rowNumber, (float) $row->BG_BW);
+            $sheet->setCellValue('G' . $rowNumber, (float) $row->BG_AMOUNT);
 
-        <td class='r'>".number_format((float)($grand->bg_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->bg_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->begin_amt ?? 0),0,',','.')."</td>
+            $sheet->setCellValue('H' . $rowNumber, (float) $row->PR_QTY);
+            $sheet->setCellValue('I' . $rowNumber, (float) $row->PR_BW);
+            $sheet->setCellValue('J' . $rowNumber, (float) $row->PR_AMOUNT);
 
-        <td class='r'>".number_format((float)($grand->production_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->production_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->production_amt ?? 0),0,',','.')."</td>
+            $sheet->setCellValue('K' . $rowNumber, (float) $row->SL_COST_QTY);
+            $sheet->setCellValue('L' . $rowNumber, (float) $row->SL_COST_BW);
+            $sheet->setCellValue('M' . $rowNumber, (float) $row->SL_COST_AMOUNT);
 
-        <td class='r'>".number_format((float)($grand->purchase_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->purchase_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->purchase_amt ?? 0),0,',','.')."</td>
+            $sheet->setCellValue('N' . $rowNumber, (float) $row->END_QTY);
+            $sheet->setCellValue('O' . $rowNumber, (float) $row->END_BW);
+            $sheet->setCellValue('P' . $rowNumber, (float) $row->END_AMOUNT);
 
-        <td class='r'>".number_format((float)($grand->adjust_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->adjust_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->adjust_amt ?? 0),0,',','.')."</td>
+            $sheet->setCellValue('Q' . $rowNumber, (float) $row->SL_NET_AMOUNT);
+            $sheet->setCellValue('R' . $rowNumber, (float) $row->CULLING_AMOUNT);
+            $sheet->setCellValue('S' . $rowNumber, (float) $row->SL_PROFIT);
 
-        <td class='r'>".number_format((float)($grand->cogs_bw ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->cogs_up ?? 0),2,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->cogs_amt ?? 0),0,',','.')."</td>
+            $rowNumber++;
+        }
 
-        <td class='r'>".number_format((float)($grand->ending_amt ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->sales_net_amt ?? 0),0,',','.')."</td>
-        <td class='r'>".number_format((float)($grand->sales_profit_amt ?? 0),0,',','.')."</td>
+        $lastRow = max(6, $rowNumber - 1);
 
-        </tr>";
+        // Title styling
+        $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'size' => 16,
+                'color' => ['rgb' => 'FFFFFF']
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '17365D']
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER
+            ]
+        ]);
 
-        $html .= '</table>';
+        $sheet->getStyle("A2:{$lastColumn}2")->applyFromArray([
+            'font' => [
+                'italic' => true,
+                'color' => ['rgb' => '666666']
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER
+            ]
+        ]);
 
-        $mpdf = new \Mpdf\Mpdf(['orientation'=>'L']);
-        $mpdf->WriteHTML($html);
-        $mpdf->Output('monthly_sales_pl.pdf','I');
+        $sheet->getStyle("A3:{$lastColumn}3")->applyFromArray([
+            'font' => [
+                'italic' => true,
+                'size' => 9,
+                'color' => ['rgb' => '9C6500']
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'FFF2CC']
+            ],
+            'alignment' => [
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true
+            ]
+        ]);
+
+        // Header styling
+        $sheet->getStyle("A5:{$lastColumn}6")->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'color' => ['rgb' => 'FFFFFF']
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '4472C4']
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => 'D9E2F3']
+                ]
+            ]
+        ]);
+
+        // Data styling
+        if ($lastRow >= 7) {
+            $sheet->getStyle("A7:{$lastColumn}{$lastRow}")->applyFromArray([
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        'color' => ['rgb' => 'E5E7EB']
+                    ]
+                ],
+                'alignment' => [
+                    'vertical' => Alignment::VERTICAL_CENTER
+                ]
+            ]);
+
+            $sheet->getStyle("E7:S{$lastRow}")
+                ->getNumberFormat()
+                ->setFormatCode('#,##0.00;[Red](#,##0.00);-');
+
+            $sheet->getStyle("A7:C{$lastRow}")
+                ->getAlignment()
+                ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $sheet->getStyle("E7:S{$lastRow}")
+                ->getAlignment()
+                ->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            // Alternating row colors
+            for ($r = 7; $r <= $lastRow; $r++) {
+                if ($r % 2 === 0) {
+                    $sheet->getStyle("A{$r}:S{$r}")
+                        ->getFill()
+                        ->setFillType(Fill::FILL_SOLID);
+
+                    $sheet->getStyle("A{$r}:S{$r}")
+                        ->getFill()
+                        ->getStartColor()
+                        ->setRGB('F4F7FB');
+                }
+            }
+        }
+
+        // Column widths
+        $widths = [
+            'A' => 12, 'B' => 12, 'C' => 14, 'D' => 24,
+            'E' => 14, 'F' => 14, 'G' => 18,
+            'H' => 14, 'I' => 14, 'J' => 18,
+            'K' => 14, 'L' => 14, 'M' => 18,
+            'N' => 14, 'O' => 14, 'P' => 18,
+            'Q' => 20, 'R' => 18, 'S' => 18
+        ];
+
+        foreach ($widths as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        $sheet->getRowDimension(1)->setRowHeight(28);
+        $sheet->getRowDimension(3)->setRowHeight(30);
+        $sheet->getRowDimension(5)->setRowHeight(24);
+        $sheet->getRowDimension(6)->setRowHeight(30);
+
+        // Filter only on the actual column header row.
+        if ($lastRow >= 7) {
+            $sheet->setAutoFilter("A6:S{$lastRow}");
+        }
+
+        $sheet->freezePane('E7');
+
+        // Page setup
+        $sheet->getPageSetup()
+            ->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+
+        $sheet->getPageSetup()
+            ->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A3);
+
+        $sheet->getPageSetup()->setFitToWidth(1);
+        $sheet->getPageSetup()->setFitToHeight(0);
+        $sheet->getPageSetup()->setFitToPage(true);
+
+        $filename = 'Report_Closing_Sales_PL_' . date('Ymd_His') . '.xlsx';
+
+        if (ob_get_length()) {
+            ob_end_clean();
+        }
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        exit;
     }
-
-    private function build_pagination($totalPages, $currentPage, $mode = 'url')
-    {
-        if ($totalPages <= 1) return '';
-
-        $html = '<ul class="pagination pagination-sm mb-0">';
-
-        $range = 2; // tampilkan ±2 halaman dari current
-
-        $start = max(1, $currentPage - $range);
-        $end   = min($totalPages, $currentPage + $range);
-
-        // ================= PREV =================
-        if ($currentPage > 1) {
-            $prev = $currentPage - 1;
-
-            if ($mode === 'ajax') {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='#' class='page-link' data-page='$prev'>&laquo;</a>
-                    </li>
-                ";
-            } else {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='?page=$prev' class='page-link'>&laquo;</a>
-                    </li>
-                ";
-            }
-        }
-
-        // ================= FIRST PAGE =================
-        if ($start > 1) {
-            $html .= $this->page_link(1, $currentPage, $mode);
-            if ($start > 2) {
-                $html .= "<li class='page-item disabled'><span class='page-link'>...</span></li>";
-            }
-        }
-
-        // ================= MIDDLE PAGES =================
-        for ($i = $start; $i <= $end; $i++) {
-            $html .= $this->page_link($i, $currentPage, $mode);
-        }
-
-        // ================= LAST PAGE =================
-        if ($end < $totalPages) {
-            if ($end < $totalPages - 1) {
-                $html .= "<li class='page-item disabled'><span class='page-link'>...</span></li>";
-            }
-            $html .= $this->page_link($totalPages, $currentPage, $mode);
-        }
-
-        // ================= NEXT =================
-        if ($currentPage < $totalPages) {
-            $next = $currentPage + 1;
-
-            if ($mode === 'ajax') {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='#' class='page-link' data-page='$next'>&raquo;</a>
-                    </li>
-                ";
-            } else {
-                $html .= "
-                    <li class='page-item'>
-                        <a href='?page=$next' class='page-link'>&raquo;</a>
-                    </li>
-                ";
-            }
-        }
-
-        $html .= '</ul>';
-
-        return $html;
-    }
-
-    private function page_link($page, $currentPage, $mode)
-    {
-        $active = $page == $currentPage ? 'active' : '';
-
-        if ($mode === 'ajax') {
-            return "
-                <li class='page-item $active'>
-                    <a href='#' class='page-link' data-page='$page'>$page</a>
-                </li>
-            ";
-        } else {
-            return "
-                <li class='page-item $active'>
-                    <a href='?page=$page' class='page-link'>$page</a>
-                </li>
-            ";
-        }
-    } 
-
-    private function convert_date($date)
-    {
-        if (!$date) return null;
-
-        // support yyyy-mm-dd (dari input date)
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            return $date;
-        }
-
-        // support dd/mm/yyyy (kalau ada)
-        $d = DateTime::createFromFormat('d/m/Y', $date);
-        return $d ? $d->format('Y-m-d') : null;
-    }
-
 }

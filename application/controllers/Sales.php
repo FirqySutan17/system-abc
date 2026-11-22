@@ -38,8 +38,12 @@ class Sales extends MY_Controller {
 
         $limit = (int)$this->input->get('limit') ?: 10;
 
-        $order = $this->input->get('order', true)
-            ?: 'SALES_DATE';
+        $order =
+            $this->input->get(
+                'order',
+                true
+            )
+            ?: 'CREATED_AT';
 
         $dirInput = $this->input->get('dir', true);
 
@@ -92,16 +96,16 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $role_id = (int)$this->session
-            ->userdata('role_id');
+        // $role_id = (int)$this->session
+        //     ->userdata('role_id');
 
-        $username = $this->session
-            ->userdata('username');
+        // $username = $this->session
+        //     ->userdata('username');
 
-        $plants = ($role_id === 1)
-            ? []
-            : $this->Sales_model
-                ->get_user_plants($username);
+        // $plants = ($role_id === 1)
+        //     ? []
+        //     : $this->Sales_model
+        //         ->get_user_plants($username);
 
         $start = ($page - 1) * $limit;
 
@@ -114,16 +118,12 @@ class Sales extends MY_Controller {
         $rows = $this->Sales_model->get_data(
             $limit,
             $start,
-            $role_id,
-            $plants,
             $filters,
             $order,
             $dir
         );
 
         $total = $this->Sales_model->count_data(
-            $role_id,
-            $plants,
             $filters
         );
 
@@ -212,6 +212,339 @@ class Sales extends MY_Controller {
         return $html;
     }
 
+    public function flag_sales()
+    {
+        ob_clean();
+
+        header('Content-Type: application/json');
+
+        $sales =
+            trim(
+                $this->input->post(
+                    'sales',
+                    true
+                )
+            );
+
+        $plant =
+            trim(
+                $this->input->post(
+                    'plant',
+                    true
+                )
+            );
+
+        $reason =
+            trim(
+                $this->input->post(
+                    'reason',
+                    true
+                )
+            );
+
+        $username =
+            $this->session->userdata(
+                'username'
+            );
+
+        if (
+            $sales === '' ||
+            $plant === ''
+        ) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Sales dan Plant wajib diisi'
+            ]);
+
+            return;
+        }
+
+        if ($reason === '') {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Alasan flag wajib diisi'
+            ]);
+
+            return;
+        }
+
+        $role_id =
+            (int) $this->session
+                ->userdata('role_id');
+
+        /*
+        |--------------------------------------------------------------------------
+        | AUTHORIZATION PLANT
+        |--------------------------------------------------------------------------
+        */
+
+        if ($role_id !== 1) {
+
+            $plants =
+                $this->Sales_model
+                    ->get_user_plants(
+                        $username
+                    );
+
+            if (
+                empty($plants)
+                ||
+                !in_array(
+                    $plant,
+                    $plants,
+                    true
+                )
+            ) {
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Anda tidak memiliki akses ke Plant ini'
+                ]);
+
+                return;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK SALES
+        |--------------------------------------------------------------------------
+        */
+
+        $salesRow =
+            $this->db
+                ->select(
+                    'SALES, PLANT, FLAG'
+                )
+                ->from(
+                    'abc_mst_sales'
+                )
+                ->where(
+                    'SALES',
+                    $sales
+                )
+                ->where(
+                    'PLANT',
+                    $plant
+                )
+                ->where(
+                    'DELETED IS NULL',
+                    null,
+                    false
+                )
+                ->get()
+                ->row();
+
+        if (!$salesRow) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Data Sales tidak ditemukan'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE FLAG
+        |--------------------------------------------------------------------------
+        */
+
+        $updated =
+            $this->db
+                ->where(
+                    'SALES',
+                    $sales
+                )
+                ->where(
+                    'PLANT',
+                    $plant
+                )
+                ->update(
+                    'abc_mst_sales',
+                    [
+
+                        'FLAG' =>
+                            1,
+
+                        'FLAG_REASON' =>
+                            $reason,
+
+                        'FLAGGED_AT' =>
+                            date(
+                                'Y-m-d H:i:s'
+                            ),
+
+                        'FLAGGED_BY' =>
+                            $username,
+
+                        'UPDATED_AT' =>
+                            date(
+                                'Y-m-d H:i:s'
+                            ),
+
+                        'UPDATED_BY' =>
+                            $username
+                    ]
+                );
+
+        if (!$updated) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal melakukan Flag Sales'
+            ]);
+
+            return;
+        }
+
+        echo json_encode([
+            'status'  => true,
+            'message' =>
+                'Sales berhasil di-Flag'
+        ]);
+    }
+
+    public function unflag_sales()
+    {
+        ob_clean();
+
+        header('Content-Type: application/json');
+
+        $sales =
+            trim(
+                $this->input->post(
+                    'sales',
+                    true
+                )
+            );
+
+        $plant =
+            trim(
+                $this->input->post(
+                    'plant',
+                    true
+                )
+            );
+
+        $username =
+            $this->session->userdata(
+                'username'
+            );
+
+        if (
+            $sales === '' ||
+            $plant === ''
+        ) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Sales dan Plant wajib diisi'
+            ]);
+
+            return;
+        }
+
+        $role_id =
+            (int) $this->session
+                ->userdata('role_id');
+
+        if ($role_id !== 1) {
+
+            $plants =
+                $this->Sales_model
+                    ->get_user_plants(
+                        $username
+                    );
+
+            if (
+                empty($plants)
+                ||
+                !in_array(
+                    $plant,
+                    $plants,
+                    true
+                )
+            ) {
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Anda tidak memiliki akses ke Plant ini'
+                ]);
+
+                return;
+            }
+        }
+
+        $updated =
+            $this->db
+                ->where(
+                    'SALES',
+                    $sales
+                )
+                ->where(
+                    'PLANT',
+                    $plant
+                )
+                ->where(
+                    'DELETED IS NULL',
+                    null,
+                    false
+                )
+                ->update(
+                    'abc_mst_sales',
+                    [
+
+                        'FLAG' =>
+                            0,
+
+                        'FLAG_REASON' =>
+                            null,
+
+                        'FLAGGED_AT' =>
+                            null,
+
+                        'FLAGGED_BY' =>
+                            null,
+
+                        'UPDATED_AT' =>
+                            date(
+                                'Y-m-d H:i:s'
+                            ),
+
+                        'UPDATED_BY' =>
+                            $username
+                    ]
+                );
+
+        if (!$updated) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menghapus Flag Sales'
+            ]);
+
+            return;
+        }
+
+        echo json_encode([
+            'status'  => true,
+            'message' =>
+                'Flag Sales berhasil dihapus'
+        ]);
+    }
+
     public function get_customer()
     {
         $term = $this->input->get('q');
@@ -284,9 +617,16 @@ class Sales extends MY_Controller {
 
         header('Content-Type: application/json');
 
-        $data = $this->input->post(NULL, TRUE);
+        $data =
+            $this->input->post(
+                NULL,
+                TRUE
+            );
 
-        $username = $this->session->userdata('username');
+        $username =
+            $this->session->userdata(
+                'username'
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -302,7 +642,8 @@ class Sales extends MY_Controller {
 
             echo json_encode([
                 'status'  => false,
-                'message' => 'Plant, Customer dan Tanggal wajib diisi'
+                'message' =>
+                    'Plant, Customer dan Tanggal wajib diisi'
             ]);
 
             return;
@@ -314,16 +655,122 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $detailRows = json_decode(
-            $data['DETAIL'] ?? '[]',
-            true
-        );
+        $detailRows =
+            json_decode(
+                $data['DETAIL'] ?? '[]',
+                true
+            );
 
-        if (empty($detailRows)) {
+        if (
+            !is_array($detailRows) ||
+            empty($detailRows)
+        ) {
 
             echo json_encode([
                 'status'  => false,
-                'message' => 'Detail item tidak boleh kosong'
+                'message' =>
+                    'Detail item tidak boleh kosong'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | BASIC HEADER VALUES
+        |--------------------------------------------------------------------------
+        */
+
+        $plant =
+            trim(
+                $data['PLANT']
+            );
+
+        $customer =
+            trim(
+                $data['CUSTOMER']
+            );
+
+        $jenisPay =
+            strtoupper(
+                trim(
+                    $data['JENIS_PAY']
+                    ?? 'LUNAS'
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | PARSE FINANCIAL INPUT
+        |--------------------------------------------------------------------------
+        */
+
+        $modal = 0;
+
+        $biaya =
+            round(
+                (float) str_replace(
+                    ',',
+                    '',
+                    $data['BIAYA'] ?? 0
+                ),
+                2
+            );
+
+        $discount =
+            round(
+                (float) str_replace(
+                    ',',
+                    '',
+                    $data['DISCOUNT'] ?? 0
+                ),
+                2
+            );
+
+        $rounding =
+            round(
+                (float) str_replace(
+                    ',',
+                    '',
+                    $data['ROUNDING'] ?? 0
+                ),
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION FINANCIAL INPUT
+        |--------------------------------------------------------------------------
+        */
+
+        if ($biaya < 0) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Biaya tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+        if ($discount < 0) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Discount tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+        if ($rounding < 0) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Pembulatan tidak boleh negatif'
             ]);
 
             return;
@@ -339,14 +786,15 @@ class Sales extends MY_Controller {
 
         /*
         |--------------------------------------------------------------------------
-        | GENERATE SALES
+        | GENERATE SALES NUMBER
         |--------------------------------------------------------------------------
         */
 
-        $plant = trim($data['PLANT']);
-
-        $salesNo = $this->Sales_model
-            ->generate_sales_no($plant);
+        $salesNo =
+            $this->Sales_model
+                ->generate_sales_no(
+                    $plant
+                );
 
         /*
         |--------------------------------------------------------------------------
@@ -354,112 +802,348 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $rows  = [];
+        $rows =
+            [];
 
-        $stockTransactions = [];
+        $stockTransactions =
+            [];
 
-        $seq   = 1;
+        $seq =
+            1;
 
-        $grand = 0;
+        $baseSales   = 0;
+        $totalQty    = 0;
+        $totalWeight = 0;
 
-        foreach ($detailRows as $row) {
+        foreach (
+            $detailRows
+            as $row
+        ) {
 
-            $material = trim(
-                $row['MATERIAL'] ?? ''
-            );
+            /*
+            |--------------------------------------------------------------------------
+            | MATERIAL
+            |--------------------------------------------------------------------------
+            */
 
-            if ($material == '') {
-                continue;
-            }
+            $material =
+                trim(
+                    $row['MATERIAL']
+                    ?? ''
+                );
 
-            $jumlah = (float) str_replace(
-                ',',
-                '',
-                $row['JUMLAH'] ?? 0
-            );
-
-            $berat = (float) str_replace(
-                ',',
-                '',
-                $row['BERAT'] ?? 0
-            );
-
-            $harga = (float) str_replace(
-                ',',
-                '',
-                $row['HARGA'] ?? 0
-            );
-
-            if ($berat <= 0) {
+            if ($material === '') {
                 continue;
             }
 
             /*
             |--------------------------------------------------------------------------
-            | TOTAL
+            | NUMERIC VALUES
             |--------------------------------------------------------------------------
             */
-            
-            // CREATE 
 
-            $amount = $berat * $harga;
+            $jumlah =
+                (float) str_replace(
+                    ',',
+                    '',
+                    $row['JUMLAH']
+                    ?? 0
+                );
 
-            $grand += $amount;
+            $berat =
+                (float) str_replace(
+                    ',',
+                    '',
+                    $row['BERAT']
+                    ?? 0
+                );
 
-            $stock = $this->Sales_model->get_company_stock($plant, $material);
+            $harga =
+                (float) str_replace(
+                    ',',
+                    '',
+                    $row['HARGA']
+                    ?? 0
+                );
 
-            $availableQty = (float)($stock['QTY'] ?? 0);
-            $availableBw  = (float)($stock['BW'] ?? 0);
+            /*
+            |--------------------------------------------------------------------------
+            | CALCULATION BASIS
+            |--------------------------------------------------------------------------
+            */
+
+            $calcBasis =
+                strtoupper(
+                    trim(
+                        $row['CALC_BASIS']
+                        ?? ''
+                    )
+                );
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION BASIS
+            |--------------------------------------------------------------------------
+            */
 
             if (
-                ($stock['STATUS'] ?? '') === 'NOT_FOUND' ||
-                $availableQty < $jumlah ||
-                $availableBw < $berat
+                !in_array(
+                    $calcBasis,
+                    [
+                        'EKOR',
+                        'BERAT'
+                    ],
+                    true
+                )
             ) {
+
                 $this->db->trans_rollback();
 
                 echo json_encode([
-                    'status' => false,
-                    'message' => 'Stok tidak mencukupi untuk material ' . $material
+                    'status'  => false,
+                    'message' =>
+                        'Basis perhitungan detail material ' .
+                        $material .
+                        ' harus EKOR atau BERAT'
                 ]);
 
                 return;
             }
 
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION QTY / WEIGHT / PRICE
+            |--------------------------------------------------------------------------
+            */
+
+            if ($jumlah <= 0) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Jumlah/Ekor harus lebih dari 0 untuk material ' .
+                        $material
+                ]);
+
+                return;
+            }
+
+            if ($berat <= 0) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Berat harus lebih dari 0 untuk material ' .
+                        $material
+                ]);
+
+                return;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | TOTAL QTY & TOTAL WEIGHT
+            |--------------------------------------------------------------------------
+            */
+
+            $totalQty += $jumlah;
+
+            $totalWeight += $berat;
+
+            if ($harga < 0) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Harga tidak boleh negatif untuk material ' .
+                        $material
+                ]);
+
+                return;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | CALCULATE DETAIL TOTAL
+            |--------------------------------------------------------------------------
+            */
+
+            if ($calcBasis === 'EKOR') {
+
+                $amount =
+                    round(
+                        $jumlah * $harga,
+                        2
+                    );
+
+            } else {
+
+                $amount =
+                    round(
+                        $berat * $harga,
+                        2
+                    );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | BASE SALES TOTAL
+            |--------------------------------------------------------------------------
+            */
+
+            $baseSales +=
+                $amount;
+
+            /*
+            |--------------------------------------------------------------------------
+            | GET COMPANY STOCK
+            |--------------------------------------------------------------------------
+            */
+
+            $stock =
+                $this->Sales_model
+                    ->get_company_stock(
+                        $plant,
+                        $material
+                    );
+
+            $availableQty =
+                (float) (
+                    $stock['QTY']
+                    ?? 0
+                );
+
+            $availableBw =
+                (float) (
+                    $stock['BW']
+                    ?? 0
+                );
+
+            /*
+            |--------------------------------------------------------------------------
+            | STOCK VALIDATION
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                ($stock['STATUS'] ?? '')
+                    === 'NOT_FOUND'
+                ||
+                $availableQty < $jumlah
+                ||
+                $availableBw < $berat
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Stok tidak mencukupi untuk material ' .
+                        $material
+                ]);
+
+                return;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | STOCK TRANSACTION
+            |--------------------------------------------------------------------------
+            */
+
             $stockTransactions[] = [
-                'PLANT' => $plant,
-                'MATERIAL' => $material,
-                'QTY_OUT' => $jumlah,
-                'BW_OUT' => $berat,
-                'CREATED_AT' => date('Y-m-d H:i:s'),
-                'CREATED_BY' => $username
+
+                'PLANT' =>
+                    $plant,
+
+                'MATERIAL' =>
+                    $material,
+
+                'QTY_OUT' =>
+                    $jumlah,
+
+                'BW_OUT' =>
+                    $berat,
+
+                'CREATED_AT' =>
+                    date(
+                        'Y-m-d H:i:s'
+                    ),
+
+                'CREATED_BY' =>
+                    $username
             ];
+
+            /*
+            |--------------------------------------------------------------------------
+            | DETAIL ROW
+            |--------------------------------------------------------------------------
+            */
 
             $rows[] = [
 
-                'PLANT'      => $plant,
+                'PLANT' =>
+                    $plant,
 
-                'SALES'      => $salesNo,
+                'SALES' =>
+                    $salesNo,
 
-                'SEQ_NO'     => $seq++,
+                'SEQ_NO' =>
+                    $seq++,
 
-                'CUSTOMER'   => trim($data['CUSTOMER']),
+                'CUSTOMER' =>
+                    $customer,
 
-                'MATERIAL'   => $material,
+                'MATERIAL' =>
+                    $material,
 
-                'JUMLAH'     => $jumlah,
+                /*
+                | Legacy METHOD
+                | Tidak digunakan untuk calculation baru
+                */
+                'METHOD' =>
+                    null,
 
-                'BERAT'      => $berat,
+                /*
+                | New calculation basis
+                */
+                'CALC_BASIS' =>
+                    $calcBasis,
 
-                'HARGA'      => $harga,
+                'JUMLAH' =>
+                    $jumlah,
 
-                'TOTAL'      => $amount,
+                'BERAT' =>
+                    $berat,
 
-                'CREATED_AT' => date('Y-m-d H:i:s'),
+                'HARGA' =>
+                    $harga,
 
-                'CREATED_BY' => $username
+                'TOTAL' =>
+                    $amount,
+
+                'CREATED_AT' =>
+                    date(
+                        'Y-m-d H:i:s'
+                    ),
+
+                'CREATED_BY' =>
+                    $username
             ];
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | DETAIL VALIDATION
+        |--------------------------------------------------------------------------
+        */
 
         if (empty($rows)) {
 
@@ -467,90 +1151,309 @@ class Sales extends MY_Controller {
 
             echo json_encode([
                 'status'  => false,
-                'message' => 'Detail sales tidak valid'
+                'message' =>
+                    'Detail sales tidak valid'
             ]);
 
             return;
         }
 
-        $jenisPay = strtoupper(
-            trim($data['JENIS_PAY'] ?? 'LUNAS')
-        );
+        /*
+        |--------------------------------------------------------------------------
+        | CALCULATE MODAL / EKOR
+        |--------------------------------------------------------------------------
+        |
+        | Modal = Base Sales / Total Ekor
+        |
+        */
 
-        if ($jenisPay === 'TEMPO') {
+        if ($totalQty > 0) {
 
-            $status = 'OPEN';
-
-            $dp = 0;
-
-            $remain = $grand;
+            $modal =
+                round(
+                    $baseSales /
+                    $totalQty,
+                    2
+                );
 
         } else {
 
-            // LUNAS
-
-            $status = 'PAID';
-
-            $dp = $grand;
-
-            $remain = 0;
+            $modal = 0;
         }
 
         /*
         |--------------------------------------------------------------------------
-        | HEADER
+        | PARSE SAVING
         |--------------------------------------------------------------------------
+        |
+        | Saving dihitung berdasarkan:
+        | - Total Ekor jika basis EKOR
+        | - Total Berat jika basis BERAT
+        |
         */
 
-        $grand = $grand + $data['TOTAL_SAVING'];
-        $header = [
+        try {
 
-            'PLANT'      => $plant,
+            $savings =
+                $this->parseSavingPayload(
+                    $data['SAVINGS'] ?? '[]',
+                    $customer,
+                    $totalQty,
+                    $totalWeight
+                );
 
-            'SALES'      => $salesNo,
+            if (!is_array($savings)) {
+                $savings = [];
+            }
 
-            'CUSTOMER'   => trim($data['CUSTOMER']),
+        } catch (Exception $e) {
 
-            'SALES_DATE' => date(
-                'Y-m-d H:i:s',
-                strtotime($data['SALES_DATE'])
-            ),
-
-            'PEMBAYARAN' => trim(
-                $data['PEMBAYARAN']
-            ),
-
-            'JENIS_PAY'  => $jenisPay,
-
-            'NOTA'       => trim(
-                $data['NOTA'] ?? ''
-            ),
-
-            'REMARK'     => trim(
-                $data['REMARK'] ?? ''
-            ),
-
-            'AMOUNT'     => $grand,
-
-            'DISCOUNT'  => $data['DISCOUNT'] ?? 0,
-
-            'DP_AMOUNT'  => $dp,
-
-            'REMAIN'     => $remain,
-
-            'STATUS'     => $status,
-
-            'CREATED_AT' => date('Y-m-d H:i:s'),
-
-            'CREATED_BY' => $username
-        ];
-
-        if (!$this->Sales_model->insert_sales_header($header)) {
             $this->db->trans_rollback();
 
             echo json_encode([
-                'status' => false,
-                'message' => 'Gagal menyimpan header sales'
+                'status'  => false,
+                'message' =>
+                    $e->getMessage()
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $totalSaving = 0;
+
+        foreach ($savings as $saving) {
+
+            $totalSaving +=
+                (float) (
+                    $saving['SAVING_AMOUNT']
+                    ?? 0
+                );
+        }
+
+        $totalSaving =
+            round(
+                $totalSaving,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALES COMPONENT
+        |--------------------------------------------------------------------------
+        |
+        | Base Sales
+        | + Biaya
+        | - Discount
+        | + Rounding
+        |--------------------------------------------------------------------------
+        */
+
+        $salesComponent =
+            round(
+                $baseSales
+                +
+                $biaya
+                -
+                $discount
+                +
+                $rounding,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATE SALES COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        if ($salesComponent < 0) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Total Sales setelah Discount tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND AMOUNT
+        |--------------------------------------------------------------------------
+        |
+        | Sales Component
+        | +
+        | Saving
+        |--------------------------------------------------------------------------
+        */
+
+        $grandAmount =
+            round(
+                $salesComponent
+                +
+                $totalSaving,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAYMENT STATUS
+        |--------------------------------------------------------------------------
+        |
+        | DP TIDAK DIGUNAKAN.
+        |
+        | Untuk TEMPO:
+        | REMAIN = Sales Component
+        |
+        | Saving memiliki REMAIN sendiri.
+        |
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $jenisPay === 'TEMPO'
+        ) {
+
+            $status =
+                'OPEN';
+
+            $remain =
+                $salesComponent;
+
+        } else {
+
+            /*
+            | LUNAS
+            */
+
+            $status =
+                'PAID';
+
+            $remain =
+                0;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALES HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        $header = [
+
+            'PLANT' =>
+                $plant,
+
+            'SALES' =>
+                $salesNo,
+
+            'CUSTOMER' =>
+                $customer,
+
+            'SALES_DATE' =>
+                date(
+                    'Y-m-d H:i:s',
+                    strtotime(
+                        $data['SALES_DATE']
+                    )
+                ),
+
+            'PEMBAYARAN' =>
+                trim(
+                    $data['PEMBAYARAN']
+                    ?? ''
+                ),
+
+            'JENIS_PAY' =>
+                $jenisPay,
+
+            'NOTA' =>
+                trim(
+                    $data['NOTA']
+                    ?? ''
+                ),
+
+            'REMARK' =>
+                trim(
+                    $data['REMARK']
+                    ?? ''
+                ),
+
+            /*
+            | Final Sales + Saving
+            */
+            'AMOUNT' =>
+                $grandAmount,
+
+            /*
+            | Internal / financial fields
+            */
+            'MODAL' =>
+                $modal,
+
+            'BIAYA' =>
+                $biaya,
+
+            'DISCOUNT' =>
+                $discount,
+
+            'ROUNDING' =>
+                $rounding,
+
+            /*
+            | Legacy DP
+            | Tidak digunakan
+            */
+            'DP_AMOUNT' =>
+                0,
+
+            /*
+            | Sales component only
+            | Saving has own REMAIN
+            */
+            'REMAIN' =>
+                $remain,
+
+            'STATUS' =>
+                $status,
+
+            'CREATED_AT' =>
+                date(
+                    'Y-m-d H:i:s'
+                ),
+
+            'CREATED_BY' =>
+                $username
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | INSERT HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !$this->Sales_model
+                ->insert_sales_header(
+                    $header
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menyimpan header sales'
             ]);
 
             return;
@@ -563,14 +1466,20 @@ class Sales extends MY_Controller {
         */
 
         if (
-            isset($_FILES['ATTACHMENT']) &&
-            !empty($_FILES['ATTACHMENT']['name'])
+            isset(
+                $_FILES['ATTACHMENT']
+            )
+            &&
+            !empty(
+                $_FILES['ATTACHMENT']['name']
+            )
         ) {
 
             $uploadPath =
                 FCPATH .
                 'uploads/sales/' .
-                date('Y') . '/' .
+                date('Y') .
+                '/' .
                 $plant;
 
             if (!is_dir($uploadPath)) {
@@ -584,17 +1493,22 @@ class Sales extends MY_Controller {
 
             $config = [
 
-                'upload_path' => $uploadPath,
+                'upload_path' =>
+                    $uploadPath,
 
                 'allowed_types' =>
                     'jpg|jpeg|png|pdf|doc|docx|xls|xlsx',
 
-                'max_size' => 5120,
+                'max_size' =>
+                    5120,
 
                 'file_name' =>
-                    $salesNo . '_' . time(),
+                    $salesNo .
+                    '_' .
+                    time(),
 
-                'overwrite' => false
+                'overwrite' =>
+                    false
             ];
 
             $this->load->library(
@@ -604,24 +1518,30 @@ class Sales extends MY_Controller {
 
             if (
                 !$this->upload
-                    ->do_upload('ATTACHMENT')
+                    ->do_upload(
+                        'ATTACHMENT'
+                    )
             ) {
 
                 $this->db->trans_rollback();
 
                 echo json_encode([
+                    'status' =>
+                        false,
 
-                    'status' => false,
-
-                    'message' => strip_tags(
-                        $this->upload->display_errors()
-                    )
+                    'message' =>
+                        strip_tags(
+                            $this->upload
+                                ->display_errors()
+                        )
                 ]);
 
                 return;
             }
 
-            $file = $this->upload->data();
+            $file =
+                $this->upload
+                    ->data();
 
             $this->Sales_model
                 ->update_sales_header(
@@ -630,16 +1550,24 @@ class Sales extends MY_Controller {
                     [
 
                         'ATTACHMENT_NAME' =>
-                            $file['client_name'],
+                            $file[
+                                'client_name'
+                            ],
 
                         'ATTACHMENT_PATH' =>
                             'uploads/sales/' .
-                            date('Y') . '/' .
-                            $plant . '/' .
-                            $file['file_name'],
+                            date('Y') .
+                            '/' .
+                            $plant .
+                            '/' .
+                            $file[
+                                'file_name'
+                            ],
 
                         'ATTACHMENT_TYPE' =>
-                            $file['file_type']
+                            $file[
+                                'file_type'
+                            ]
                     ]
                 );
         }
@@ -650,45 +1578,72 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        if (!$this->Sales_model->insert_sales_detail_batch($rows)) {
+        if (
+            !$this->Sales_model
+                ->insert_sales_detail_batch(
+                    $rows
+                )
+        ) {
+
             $this->db->trans_rollback();
 
             echo json_encode([
-                'status' => false,
-                'message' => 'Gagal menyimpan detail sales'
+                'status'  => false,
+                'message' =>
+                    'Gagal menyimpan detail sales'
             ]);
 
             return;
         }
 
-        // if (!$this->Sales_model->insert_company_stock_transaction($stockTransactions)) {
-        //     $this->db->trans_rollback();
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE COMPANY STOCK
+        |--------------------------------------------------------------------------
+        */
 
-        //     echo json_encode([
-        //         'status' => false,
-        //         'message' => 'Gagal mencatat transaksi stock perusahaan'
-        //     ]);
+        if (
+            !$this->Sales_model
+                ->update_company_stock_for_sales(
+                    $stockTransactions,
+                    $username
+                )
+        ) {
 
-        //     return;
-        // }
-
-        if (!$this->Sales_model->update_company_stock_for_sales($stockTransactions, $username)) {
             $this->db->trans_rollback();
 
             echo json_encode([
-                'status' => false,
-                'message' => 'Gagal mengurangi stok perusahaan'
+                'status'  => false,
+                'message' =>
+                    'Gagal mengurangi stok perusahaan'
             ]);
 
             return;
         }
 
-        if (!$this->Sales_model->insert_company_stock_card($stockTransactions, $salesNo, 'SALES', $header['SALES_DATE'], $username)) {
+        /*
+        |--------------------------------------------------------------------------
+        | INSERT COMPANY STOCK CARD
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !$this->Sales_model
+                ->insert_company_stock_card(
+                    $stockTransactions,
+                    $salesNo,
+                    'SALES',
+                    $header['SALES_DATE'],
+                    $username
+                )
+        ) {
+
             $this->db->trans_rollback();
 
             echo json_encode([
-                'status' => false,
-                'message' => 'Gagal mencatat kartu stock perusahaan'
+                'status'  => false,
+                'message' =>
+                    'Gagal mencatat kartu stock perusahaan'
             ]);
 
             return;
@@ -702,25 +1657,30 @@ class Sales extends MY_Controller {
 
         try {
 
-            $savings = $this->parseSavingPayload(
-                $data['SAVINGS'] ?? '[]',
-                trim($data['CUSTOMER'])
-            );
-
-            $savingRows = $this->buildSavingRecords(
-                $salesNo,
-                $plant,
-                trim($data['CUSTOMER']),
-                $header['SALES_DATE'],
-                $savings,
-                $username
-            );
+            $savingRows =
+                $this->buildSavingRecords(
+                    $salesNo,
+                    $plant,
+                    $customer,
+                    $header['SALES_DATE'],
+                    $savings,
+                    $totalQty,
+                    $totalWeight,
+                    $username
+                );
 
             if (
-                !empty($savingRows) &&
-                !$this->Sales_model->insert_saving_batch($savingRows)
+                !empty($savingRows)
+                &&
+                !$this->Sales_model
+                    ->insert_saving_batch(
+                        $savingRows
+                    )
             ) {
-                throw new Exception('Gagal menyimpan data Saving');
+
+                throw new Exception(
+                    'Gagal menyimpan data Saving'
+                );
             }
 
         } catch (Exception $e) {
@@ -729,7 +1689,30 @@ class Sales extends MY_Controller {
 
             echo json_encode([
                 'status'  => false,
-                'message' => $e->getMessage()
+                'message' =>
+                    $e->getMessage()
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TRANSACTION STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $this->db->trans_status()
+            === FALSE
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menyimpan sales'
             ]);
 
             return;
@@ -741,196 +1724,407 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        if (
-            $this->db->trans_status() === FALSE
-        ) {
-
-            $this->db->trans_rollback();
-
-            echo json_encode([
-
-                'status'  => false,
-
-                'message' => 'Gagal menyimpan sales'
-            ]);
-
-            return;
-        }
-
         $this->db->trans_commit();
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE
+        |--------------------------------------------------------------------------
+        */
 
         echo json_encode([
 
-            'status'  => true,
+            'status' =>
+                true,
 
-            'message' => 'Sales berhasil dibuat',
+            'message' =>
+                'Sales berhasil dibuat',
 
-            'sales'   => $salesNo
+            'sales' =>
+                $salesNo
         ]);
     }
 
-    private function parseSavingPayload($raw, $customer)
+    
+    private function parseSavingPayload(
+        $raw,
+        $customer,
+        $totalQty = 0,
+        $totalWeight = 0
+    )
     {
-        $rows = json_decode($raw ?? '[]', true);
-
+        $rows =
+            json_decode(
+                $raw ?? '[]',
+                true
+            );
+    
         if (!is_array($rows)) {
             return [];
         }
-
+    
         $result = [];
-
+    
         foreach ($rows as $row) {
-
-            $cust = trim($row['CUSTOMER'] ?? '');
-
-            if ($cust === '' || $cust !== $customer) {
+    
+            $cust =
+                trim(
+                    $row['CUSTOMER']
+                    ?? ''
+                );
+    
+            if (
+                $cust === ''
+                ||
+                $cust !== $customer
+            ) {
                 continue;
             }
-
-            $amount = round(
-                $this->parseDecimalID($row['SAVING_AMOUNT'] ?? 0),
-                2
-            );
-
-            if ($amount < 0) {
-                throw new Exception('Saving tidak boleh negatif');
+    
+            /*
+            |--------------------------------------------------------------------------
+            | SAVING BASIS
+            |--------------------------------------------------------------------------
+            */
+    
+            $basis =
+                strtoupper(
+                    trim(
+                        $row['BASIS']
+                        ?? ''
+                    )
+                );
+    
+            if (
+                !in_array(
+                    $basis,
+                    [
+                        'EKOR',
+                        'BERAT',
+                        'BON'
+                    ],
+                    true
+                )
+            ) {
+    
+                throw new Exception(
+                    'Basis Saving harus EKOR, BERAT, atau BON'
+                );
             }
-
-            if ($amount <= 0) {
-                continue;
+    
+            /*
+            |--------------------------------------------------------------------------
+            | SAVING RATE / NOMINAL BON
+            |--------------------------------------------------------------------------
+            */
+    
+            if ($basis === 'BON') {
+    
+                // BON menggunakan nominal Saving langsung.
+                $amount =
+                    round(
+                        $this->parseDecimalID(
+                            $row['SAVING_AMOUNT']
+                            ?? $row['SAVING']
+                            ?? 0
+                        ),
+                        2
+                    );
+    
+                if ($amount < 0) {
+    
+                    throw new Exception(
+                        'Nominal Saving BON tidak boleh negatif'
+                    );
+                }
+    
+                if ($amount <= 0) {
+                    continue;
+                }
+    
+            } else {
+    
+                // EKOR dan BERAT menggunakan rate.
+                $rate =
+                    round(
+                        $this->parseDecimalID(
+                            $row['SAVING_RATE']
+                            ?? 0
+                        ),
+                        2
+                    );
+    
+                if ($rate < 0) {
+    
+                    throw new Exception(
+                        'Saving rate tidak boleh negatif'
+                    );
+                }
+    
+                if ($rate <= 0) {
+                    continue;
+                }
+    
+                /*
+                |--------------------------------------------------------------------------
+                | CALCULATE SAVING AMOUNT
+                |--------------------------------------------------------------------------
+                */
+    
+                if ($basis === 'EKOR') {
+    
+                    $amount =
+                        round(
+                            $totalQty * $rate,
+                            2
+                        );
+    
+                } else {
+    
+                    // BERAT
+                    $amount =
+                        round(
+                            $totalWeight * $rate,
+                            2
+                        );
+                }
+    
+                if ($amount <= 0) {
+                    continue;
+                }
             }
-
+    
+            /*
+            |--------------------------------------------------------------------------
+            | RESULT
+            |--------------------------------------------------------------------------
+            */
+    
             $result[] = [
-                'CUSTOMER'      => $cust,
-                'SAVING_AMOUNT' => $amount,
-                'REMARK'        => trim($row['REMARK'] ?? '')
+    
+                'CUSTOMER' =>
+                    $cust,
+    
+                'SAVING_AMOUNT' =>
+                    $amount,
+    
+                'BASIS' =>
+                    $basis,
+    
+                'REMARK' =>
+                    trim(
+                        $row['REMARK']
+                        ?? ''
+                    )
             ];
         }
-
+    
         return $result;
     }
 
+
+    
+    
     private function buildSavingRecords(
         $salesNo,
         $plant,
         $customer,
         $salesDate,
         array $savings,
+        $totalQty,
+        $totalWeight,
         $username
-    )
-    {
+    ) {
         if (empty($savings)) {
             return [];
         }
-
+    
         /*
         |--------------------------------------------------------------------------
-        | TOTAL SAVING
+        | TOTAL QTY / WEIGHT
         |--------------------------------------------------------------------------
         */
-
-        $amount = round(
-            array_sum(
-                array_column(
-                    $savings,
-                    'SAVING_AMOUNT'
-                )
-            ),
-            2
-        );
-
-        if ($amount <= 0) {
-            return [];
-        }
-
+    
+        $totalQty = round((float) $totalQty, 2);
+        $totalWeight = round((float) $totalWeight, 2);
+    
         /*
         |--------------------------------------------------------------------------
-        | USER REMARK
+        | SAVING RECORDS
         |--------------------------------------------------------------------------
+        |
+        | Setiap Saving menghasilkan record sendiri.
+        | BASIS setiap Saving boleh berbeda.
+        |
         */
-
-        $remarks = array_filter(
-            array_column(
-                $savings,
-                'REMARK'
-            )
-        );
-
-        $userRemark = !empty($remarks)
-            ? implode('; ', $remarks)
-            : '';
-
+    
+        $records = [];
+        
         /*
         |--------------------------------------------------------------------------
-        | SYSTEM REMARK
+        | GENERATE SAVING NUMBER SEKALI
         |--------------------------------------------------------------------------
+        | Nomor berikutnya diambil dari Model.
+        | Nomor selanjutnya dinaikkan di dalam loop.
         */
-
-        $systemRemark =
-            'AUTO FROM SALES ' . $salesNo;
-
-        $finalRemark =
-            $userRemark !== ''
+        
+        $nextSvNo = $this->Sales_model->generate_saving_no();
+        
+        $svPrefix = substr($nextSvNo, 0, -4);
+        $svSequence = (int) substr($nextSvNo, -4);
+    
+        foreach ($savings as $saving) {
+    
+            /*
+            |--------------------------------------------------------------------------
+            | SAVING AMOUNT
+            |--------------------------------------------------------------------------
+            */
+    
+            $amount = round(
+                (float) ($saving['SAVING_AMOUNT'] ?? 0),
+                2
+            );
+    
+            // Lewati Saving dengan nominal nol atau negatif.
+            if ($amount <= 0) {
+                continue;
+            }
+    
+            /*
+            |--------------------------------------------------------------------------
+            | BASIS SAVING
+            |--------------------------------------------------------------------------
+            */
+    
+            $basis = strtoupper(
+                trim($saving['BASIS'] ?? '')
+            );
+    
+            if (!in_array($basis, ['EKOR', 'BERAT', 'BON'], true)) {
+                throw new Exception(
+                    'Basis Saving harus EKOR, BERAT, atau BON'
+                );
+            }
+    
+            /*
+            |--------------------------------------------------------------------------
+            | RATE PER SAVING
+            |--------------------------------------------------------------------------
+            */
+    
+            if ($basis === 'EKOR') {
+    
+                if ($totalQty <= 0) {
+                    throw new Exception(
+                        'Total ekor tidak valid untuk perhitungan Saving'
+                    );
+                }
+    
+                $rate = round($amount / $totalQty, 2);
+    
+            } elseif ($basis === 'BERAT') {
+    
+                if ($totalWeight <= 0) {
+                    throw new Exception(
+                        'Total berat tidak valid untuk perhitungan Saving'
+                    );
+                }
+    
+                $rate = round($amount / $totalWeight, 2);
+    
+            } else {
+    
+                // BASIS BON menggunakan nominal langsung.
+                $rate = 0;
+            }
+    
+            /*
+            |--------------------------------------------------------------------------
+            | REMARK
+            |--------------------------------------------------------------------------
+            */
+    
+            $userRemark = trim(
+                (string) ($saving['REMARK'] ?? '')
+            );
+    
+            $systemRemark = 'AUTO FROM SALES ' . $salesNo;
+    
+            $finalRemark = $userRemark !== ''
                 ? $userRemark . ' | ' . $systemRemark
                 : $systemRemark;
-
-        /*
-        |--------------------------------------------------------------------------
-        | SAVING
-        |--------------------------------------------------------------------------
-        |
-        | AMOUNT = nilai Saving asli
-        | REMAIN = seluruh Saving masih tersedia
-        | SALES  = invoice asal Saving
-        |
-        */
-
-        return [[
-
-            'SV_NO' =>
-                $this->Sales_model
-                    ->generate_saving_no(),
-
-            'PLANT' =>
-                $plant,
-
-            'SV_DATE' =>
-                date(
-                    'Y-m-d',
-                    strtotime($salesDate)
-                ),
-
-            'CUSTOMER' =>
-                $customer,
-
-            'RELATED' =>
-                'SALES',
-
-            'RECEIVE' =>
-                null,
-
-            'SALES' =>
-                $salesNo,
-
-            'AMOUNT' =>
-                $amount,
-
-            'REMAIN' =>
-                $amount,
-
-            'REMARK' =>
-                $finalRemark,
-
-            'STATUS' =>
-                'OPEN',
-
-            'CREATED_AT' =>
-                date('Y-m-d H:i:s'),
-
-            'CREATED_BY' =>
-                $username
-
-        ]];
+    
+            /*
+            |--------------------------------------------------------------------------
+            | CREATE SAVING RECORD
+            |--------------------------------------------------------------------------
+            */
+    
+            $records[] = [
+    
+                'SV_NO' => $svPrefix . str_pad(
+                        (string) $svSequence++,
+                        4,
+                        '0',
+                        STR_PAD_LEFT
+                    ),
+    
+                'PLANT' =>
+                    $plant,
+    
+                'SV_DATE' =>
+                    date('Y-m-d', strtotime($salesDate)),
+    
+                'CUSTOMER' =>
+                    $customer,
+    
+                'RELATED' =>
+                    'SALES',
+    
+                'RECEIVE' =>
+                    null,
+    
+                'SALES' =>
+                    $salesNo,
+    
+                // Nominal untuk Saving ini saja.
+                'AMOUNT' =>
+                    $amount,
+    
+                // BASIS setiap Saving.
+                'BASIS' =>
+                    $basis,
+    
+                // RATE sesuai BASIS masing-masing.
+                'RATE' =>
+                    $rate,
+    
+                'TOTAL_QTY' =>
+                    $totalQty,
+    
+                'TOTAL_WEIGHT' =>
+                    $totalWeight,
+    
+                // Outstanding awal mengikuti nominal Saving.
+                'REMAIN' =>
+                    $amount,
+    
+                'REMARK' =>
+                    $finalRemark,
+    
+                'STATUS' =>
+                    'OPEN',
+    
+                'CREATED_AT' =>
+                    date('Y-m-d H:i:s'),
+    
+                'CREATED_BY' =>
+                    $username
+            ];
+        }
+    
+        return $records;
     }
 
     private function parseDecimalID($value)
@@ -1108,26 +2302,26 @@ class Sales extends MY_Controller {
         $username = $this->session
             ->userdata('username');
 
+
         /*
         |--------------------------------------------------------------------------
-        | VALIDATION
+        | VALIDATION SALES / PLANT
         |--------------------------------------------------------------------------
         */
 
         if (
-            $sales == '' ||
-            $plant == ''
+            $sales === '' ||
+            $plant === ''
         ) {
 
             echo json_encode([
-
                 'status' => false,
-
                 'message' => 'Sales / Plant tidak valid'
             ]);
 
             return;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1141,14 +2335,14 @@ class Sales extends MY_Controller {
         ) {
 
             echo json_encode([
-
                 'status' => false,
-
-                'message' => 'Customer dan Tanggal wajib diisi'
+                'message' =>
+                    'Customer dan Tanggal wajib diisi'
             ]);
 
             return;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1156,23 +2350,24 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $header = $this->Sales_model
-            ->get_sales_header(
-                $sales,
-                $plant
-            );
+        $header =
+            $this->Sales_model
+                ->get_sales_header(
+                    $sales,
+                    $plant
+                );
 
         if (!$header) {
 
             echo json_encode([
-
                 'status' => false,
-
-                'message' => 'Data sales tidak ditemukan'
+                'message' =>
+                    'Data sales tidak ditemukan'
             ]);
 
             return;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1180,144 +2375,453 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $detailRows = json_decode(
-            $data['DETAIL'] ?? '[]',
-            true
-        );
+        $detailRows =
+            json_decode(
+                $data['DETAIL'] ?? '[]',
+                true
+            );
 
-        if (empty($detailRows)) {
+        if (
+            !is_array($detailRows) ||
+            empty($detailRows)
+        ) {
 
             echo json_encode([
-
                 'status' => false,
-
-                'message' => 'Detail item tidak boleh kosong'
+                'message' =>
+                    'Detail item tidak boleh kosong'
             ]);
 
             return;
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | REVERSE OLD STOCK
+        | FINANCIAL INPUT
         |--------------------------------------------------------------------------
         */
 
-        $oldDetailRows = $this->Sales_model
-            ->get_sales_detail_rows($plant, $sales);
+        $biaya =
+            round(
+                (float) str_replace(
+                    ',',
+                    '',
+                    $data['BIAYA'] ?? 0
+                ),
+                2
+            );
+
+        $discount =
+            round(
+                (float) str_replace(
+                    ',',
+                    '',
+                    $data['DISCOUNT'] ?? 0
+                ),
+                2
+            );
+
+        $rounding =
+            round(
+                (float) str_replace(
+                    ',',
+                    '',
+                    $data['ROUNDING'] ?? 0
+                ),
+                2
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION FINANCIAL INPUT
+        |--------------------------------------------------------------------------
+        */
+
+        if ($biaya < 0) {
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Biaya tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+
+        if ($discount < 0) {
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Discount tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+
+        if ($rounding < 0) {
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Pembulatan tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAYMENT TYPE
+        |--------------------------------------------------------------------------
+        */
+
+        $jenisPay =
+            strtoupper(
+                trim(
+                    $data['JENIS_PAY_EDIT']
+                    ?? $data['JENIS_PAY']
+                    ?? 'LUNAS'
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET OLD DETAIL
+        |--------------------------------------------------------------------------
+        */
+
+        $oldDetailRows =
+            $this->Sales_model
+                ->get_sales_detail_rows(
+                    $plant,
+                    $sales
+                );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | REVERSE OLD STOCK ROWS
+        |--------------------------------------------------------------------------
+        */
 
         $reverseStockRows = [];
 
-        foreach ($oldDetailRows as $oldRow) {
+        foreach (
+            $oldDetailRows
+            as $oldRow
+        ) {
+
             $reverseStockRows[] = [
-                'PLANT' => $plant,
-                'MATERIAL' => $oldRow['MATERIAL'],
-                'QTY_OUT' => (float)($oldRow['JUMLAH'] ?? 0),
-                'BW_OUT' => (float)($oldRow['BERAT'] ?? 0)
+
+                'PLANT' =>
+                    $plant,
+
+                'MATERIAL' =>
+                    $oldRow['MATERIAL'],
+
+                'QTY_OUT' =>
+                    (float) (
+                        $oldRow['JUMLAH']
+                        ?? 0
+                    ),
+
+                'BW_OUT' =>
+                    (float) (
+                        $oldRow['BERAT']
+                        ?? 0
+                    )
             ];
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | TRANSACTION
-        |--------------------------------------------------------------------------
-        */
-
-        $this->db->trans_start();
 
         /*
         |--------------------------------------------------------------------------
-        | DETAIL LOOP
+        | DETAIL CALCULATION
         |--------------------------------------------------------------------------
         */
 
-        $rows  = [];
+        $rows = [];
 
-        $seq   = 1;
+        $seq = 1;
 
-        $grand = 0;
+        $baseSales = 0;
 
-        foreach ($detailRows as $row) {
+        $totalQty = 0;
 
-            $material = trim(
-                $row['MATERIAL'] ?? ''
-            );
+        $totalWeight = 0;
 
-            if ($material == '') {
-                continue;
-            }
 
-            $jumlah = (float) str_replace(
-                ',',
-                '',
-                $row['JUMLAH'] ?? 0
-            );
-
-            $berat = (float) str_replace(
-                ',',
-                '',
-                $row['BERAT'] ?? 0
-            );
-
-            $harga = (float) str_replace(
-                ',',
-                '',
-                $row['HARGA'] ?? 0
-            );
+        foreach (
+            $detailRows
+            as $row
+        ) {
 
             /*
             |--------------------------------------------------------------------------
-            | VALIDATION DETAIL
+            | MATERIAL
+            |--------------------------------------------------------------------------
+            */
+
+            $material =
+                trim(
+                    $row['MATERIAL']
+                    ?? ''
+                );
+
+
+            if ($material === '') {
+                continue;
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | NUMERIC VALUES
+            |--------------------------------------------------------------------------
+            */
+
+            $jumlah =
+                (float) str_replace(
+                    ',',
+                    '',
+                    $row['JUMLAH']
+                    ?? 0
+                );
+
+            $berat =
+                (float) str_replace(
+                    ',',
+                    '',
+                    $row['BERAT']
+                    ?? 0
+                );
+
+            $harga =
+                (float) str_replace(
+                    ',',
+                    '',
+                    $row['HARGA']
+                    ?? 0
+                );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CALCULATION BASIS
+            |--------------------------------------------------------------------------
+            */
+
+            $calcBasis =
+                strtoupper(
+                    trim(
+                        $row['CALC_BASIS']
+                        ?? ''
+                    )
+                );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION BASIS
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                !in_array(
+                    $calcBasis,
+                    [
+                        'EKOR',
+                        'BERAT'
+                    ],
+                    true
+                )
+            ) {
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Basis perhitungan detail material ' .
+                        $material .
+                        ' harus EKOR atau BERAT'
+                ]);
+
+                return;
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION JUMLAH
+            |--------------------------------------------------------------------------
+            */
+
+            if ($jumlah <= 0) {
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Jumlah/Ekor harus lebih dari 0 untuk material ' .
+                        $material
+                ]);
+
+                return;
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION BERAT
             |--------------------------------------------------------------------------
             */
 
             if ($berat <= 0) {
-                continue;
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Berat harus lebih dari 0 untuk material ' .
+                        $material
+                ]);
+
+                return;
             }
+
 
             /*
             |--------------------------------------------------------------------------
-            | TOTAL
+            | VALIDATION HARGA
             |--------------------------------------------------------------------------
             */
 
-            $total = $berat * $harga;
+            if ($harga < 0) {
 
-            $grand += $total;
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Harga tidak boleh negatif untuk material ' .
+                        $material
+                ]);
+
+                return;
+            }
+
 
             /*
             |--------------------------------------------------------------------------
-            | DETAIL ARRAY
+            | TOTAL QTY / WEIGHT
+            |--------------------------------------------------------------------------
+            */
+
+            $totalQty +=
+                $jumlah;
+
+            $totalWeight +=
+                $berat;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CALCULATE DETAIL TOTAL
+            |--------------------------------------------------------------------------
+            */
+
+            if ($calcBasis === 'EKOR') {
+
+                $total =
+                    round(
+                        $jumlah * $harga,
+                        2
+                    );
+
+            } else {
+
+                $total =
+                    round(
+                        $berat * $harga,
+                        2
+                    );
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | BASE SALES
+            |--------------------------------------------------------------------------
+            */
+
+            $baseSales +=
+                $total;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | DETAIL ROW
             |--------------------------------------------------------------------------
             */
 
             $rows[] = [
 
-                'PLANT'      => $plant,
+                'PLANT' =>
+                    $plant,
 
-                'SALES'      => $sales,
+                'SALES' =>
+                    $sales,
 
-                'SEQ_NO'     => $seq++,
+                'SEQ_NO' =>
+                    $seq++,
 
-                'CUSTOMER'   => trim(
-                    $data['CUSTOMER']
-                ),
+                'CUSTOMER' =>
+                    trim(
+                        $data['CUSTOMER']
+                    ),
 
-                'MATERIAL'   => $material,
+                'MATERIAL' =>
+                    $material,
 
-                'JUMLAH'     => $jumlah,
+                /*
+                | Legacy METHOD
+                | Tidak digunakan
+                */
 
-                'BERAT'      => $berat,
+                'METHOD' =>
+                    null,
 
-                'HARGA'      => $harga,
+                /*
+                | Calculation basis
+                */
 
-                'TOTAL'      => $total,
+                'CALC_BASIS' =>
+                    $calcBasis,
 
-                'CREATED_AT' => date('Y-m-d H:i:s'),
+                'JUMLAH' =>
+                    $jumlah,
 
-                'CREATED_BY' => $username
+                'BERAT' =>
+                    $berat,
+
+                'HARGA' =>
+                    $harga,
+
+                'TOTAL' =>
+                    $total,
+
+                'CREATED_AT' =>
+                    date(
+                        'Y-m-d H:i:s'
+                    ),
+
+                'CREATED_BY' =>
+                    $username
             ];
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1327,52 +2831,226 @@ class Sales extends MY_Controller {
 
         if (empty($rows)) {
 
-            $this->db->trans_rollback();
-
             echo json_encode([
-
                 'status' => false,
-
-                'message' => 'Detail sales tidak valid'
+                'message' =>
+                    'Detail sales tidak valid'
             ]);
 
             return;
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | PAYMENT
+        | NEW STOCK ROWS
         |--------------------------------------------------------------------------
         */
 
-        $jenisPay = strtoupper(
-            trim(
-                $data['JENIS_PAY_EDIT'] ?? 'LUNAS'
-            )
-        );
+        $newStockRows = [];
 
-        if ($jenisPay === 'TEMPO') {
+        foreach (
+            $rows
+            as $row
+        ) {
 
-            $status = 'OPEN';
+            $newStockRows[] = [
 
-            $dp = 0;
+                'PLANT' =>
+                    $row['PLANT'],
 
-            $remain = $grand;
+                'MATERIAL' =>
+                    $row['MATERIAL'],
+
+                'QTY_OUT' =>
+                    (float) (
+                        $row['JUMLAH']
+                        ?? 0
+                    ),
+
+                'BW_OUT' =>
+                    (float) (
+                        $row['BERAT']
+                        ?? 0
+                    )
+            ];
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CALCULATE MODAL / EKOR
+        |--------------------------------------------------------------------------
+        */
+
+        if ($totalQty > 0) {
+
+            $modal =
+                round(
+                    $baseSales /
+                    $totalQty,
+                    2
+                );
 
         } else {
 
-            /*
-            |--------------------------------------------------------------------------
-            | LUNAS
-            |--------------------------------------------------------------------------
-            */
-
-            $status = 'PAID';
-
-            $dp = $grand;
-
-            $remain = 0;
+            $modal = 0;
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PARSE SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        try {
+
+            $savings =
+                $this->parseSavingPayload(
+                    $data['SAVINGS'] ?? '[]',
+                    trim(
+                        $data['CUSTOMER']
+                    ),
+                    $totalQty,
+                    $totalWeight
+                );
+
+            if (!is_array($savings)) {
+                $savings = [];
+            }
+
+        } catch (Exception $e) {
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    $e->getMessage()
+            ]);
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $totalSaving = 0;
+
+        foreach (
+            $savings
+            as $saving
+        ) {
+
+            $totalSaving +=
+                (float) (
+                    $saving['SAVING_AMOUNT']
+                    ?? 0
+                );
+        }
+
+        $totalSaving =
+            round(
+                $totalSaving,
+                2
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALES COMPONENT
+        |--------------------------------------------------------------------------
+        |
+        | Base Sales
+        | + Biaya
+        | - Discount
+        | + Rounding
+        |
+        */
+
+        $salesComponent =
+            round(
+                $baseSales
+                +
+                $biaya
+                -
+                $discount
+                +
+                $rounding,
+                2
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATE SALES COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        if ($salesComponent < 0) {
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Total Sales setelah Discount tidak boleh negatif'
+            ]);
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND AMOUNT
+        |--------------------------------------------------------------------------
+        */
+
+        $grandAmount =
+            round(
+                $salesComponent
+                +
+                $totalSaving,
+                2
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PAYMENT STATUS
+        |--------------------------------------------------------------------------
+        |
+        | TEMPO:
+        | REMAIN = Sales Component
+        |
+        | LUNAS:
+        | REMAIN = 0
+        |
+        | Saving memiliki REMAIN sendiri.
+        |
+        */
+
+        if (
+            $jenisPay === 'TEMPO'
+        ) {
+
+            $status =
+                'OPEN';
+
+            $remain =
+                $salesComponent;
+
+        } else {
+
+            $status =
+                'PAID';
+
+            $remain =
+                0;
+        }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1380,49 +3058,109 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $grand = $grand + $data['TOTAL_SAVING_EDIT'];
-
         $headerUpdate = [
 
-            'CUSTOMER' => trim(
-                $data['CUSTOMER']
-            ),
+            'CUSTOMER' =>
+                trim(
+                    $data['CUSTOMER']
+                ),
 
-            'SALES_DATE' => date(
-                'Y-m-d H:i:s',
-                strtotime(
-                    $data['SALES_DATE']
-                )
-            ),
+            'SALES_DATE' =>
+                date(
+                    'Y-m-d H:i:s',
+                    strtotime(
+                        $data['SALES_DATE']
+                    )
+                ),
 
-            'PEMBAYARAN' => trim(
-                $data['PEMBAYARAN_EDIT']
-            ),
+            'PEMBAYARAN' =>
+                trim(
+                    $data['PEMBAYARAN_EDIT']
+                    ?? $data['PEMBAYARAN']
+                    ?? ''
+                ),
 
-            'JENIS_PAY' => $jenisPay,
+            'JENIS_PAY' =>
+                $jenisPay,
 
-            'NOTA' => trim(
-                $data['NOTA'] ?? ''
-            ),
+            'NOTA' =>
+                trim(
+                    $data['NOTA']
+                    ?? ''
+                ),
 
-            'REMARK' => trim(
-                $data['REMARK'] ?? ''
-            ),
+            'REMARK' =>
+                trim(
+                    $data['REMARK']
+                    ?? ''
+                ),
 
-            'AMOUNT' => $grand,
+            /*
+            |--------------------------------------------------------------------------
+            | FINAL AMOUNT
+            |--------------------------------------------------------------------------
+            */
 
-            'DISCOUNT' => $data['DISCOUNT'] ?? 0,
+            'AMOUNT' =>
+                $grandAmount,
 
-            'DP_AMOUNT' => $dp,
+            /*
+            |--------------------------------------------------------------------------
+            | INTERNAL FINANCIAL
+            |--------------------------------------------------------------------------
+            */
 
-            'REMAIN' => $remain,
+            'MODAL' =>
+                $modal,
 
-            'STATUS' => $status,
+            'BIAYA' =>
+                $biaya,
 
-            'UPDATED_AT' => date('Y-m-d H:i:s'),
+            'DISCOUNT' =>
+                $discount,
 
-            'UPDATED_BY' => $username
+            'ROUNDING' =>
+                $rounding,
+
+            /*
+            |--------------------------------------------------------------------------
+            | LEGACY DP
+            |--------------------------------------------------------------------------
+            */
+
+            'DP_AMOUNT' =>
+                0,
+
+            /*
+            |--------------------------------------------------------------------------
+            | SALES COMPONENT ONLY
+            |--------------------------------------------------------------------------
+            */
+
+            'REMAIN' =>
+                $remain,
+
+            'STATUS' =>
+                $status,
+
+            'UPDATED_AT' =>
+                date(
+                    'Y-m-d H:i:s'
+                ),
+
+            'UPDATED_BY' =>
+                $username
         ];
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TRANSACTION
+        |--------------------------------------------------------------------------
+        */
+
+        $this->db->trans_start();
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1432,13 +3170,16 @@ class Sales extends MY_Controller {
 
         if (
             isset($_FILES['ATTACHMENT']) &&
-            !empty($_FILES['ATTACHMENT']['name'])
+            !empty(
+                $_FILES['ATTACHMENT']['name']
+            )
         ) {
 
             $uploadPath =
                 FCPATH .
                 'uploads/sales/' .
-                date('Y') . '/' .
+                date('Y') .
+                '/' .
                 $plant;
 
             if (!is_dir($uploadPath)) {
@@ -1452,42 +3193,52 @@ class Sales extends MY_Controller {
 
             $config = [
 
-                'upload_path' => $uploadPath,
+                'upload_path' =>
+                    $uploadPath,
 
                 'allowed_types' =>
                     'jpg|jpeg|png|pdf|doc|docx|xls|xlsx',
 
-                'max_size' => 5120,
+                'max_size' =>
+                    5120,
 
                 'file_name' =>
-                    $sales . '_' . time(),
+                    $sales .
+                    '_' .
+                    time(),
 
-                'overwrite' => false
+                'overwrite' =>
+                    false
             ];
+
 
             $this->load->library(
                 'upload',
                 $config
             );
 
+
             if (
                 !$this->upload
-                    ->do_upload('ATTACHMENT')
+                    ->do_upload(
+                        'ATTACHMENT'
+                    )
             ) {
 
                 $this->db->trans_rollback();
 
                 echo json_encode([
-
                     'status' => false,
-
-                    'message' => strip_tags(
-                        $this->upload->display_errors()
-                    )
+                    'message' =>
+                        strip_tags(
+                            $this->upload
+                                ->display_errors()
+                        )
                 ]);
 
                 return;
             }
+
 
             /*
             |--------------------------------------------------------------------------
@@ -1506,27 +3257,45 @@ class Sales extends MY_Controller {
                     $header['ATTACHMENT_PATH'];
 
                 if (
-                    file_exists($oldFile)
+                    file_exists(
+                        $oldFile
+                    )
                 ) {
 
-                    unlink($oldFile);
+                    unlink(
+                        $oldFile
+                    );
                 }
             }
 
-            $file = $this->upload->data();
 
-            $headerUpdate['ATTACHMENT_NAME']
-                = $file['client_name'];
+            $file =
+                $this->upload->data();
 
-            $headerUpdate['ATTACHMENT_PATH']
-                = 'uploads/sales/' .
-                date('Y') . '/' .
-                $plant . '/' .
+
+            $headerUpdate[
+                'ATTACHMENT_NAME'
+            ] =
+                $file['client_name'];
+
+
+            $headerUpdate[
+                'ATTACHMENT_PATH'
+            ] =
+                'uploads/sales/' .
+                date('Y') .
+                '/' .
+                $plant .
+                '/' .
                 $file['file_name'];
 
-            $headerUpdate['ATTACHMENT_TYPE']
-                = $file['file_type'];
+
+            $headerUpdate[
+                'ATTACHMENT_TYPE'
+            ] =
+                $file['file_type'];
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1534,12 +3303,26 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $this->Sales_model
-            ->update_sales_header(
-                $plant,
-                $sales,
-                $headerUpdate
-            );
+        if (
+            !$this->Sales_model
+                ->update_sales_header(
+                    $plant,
+                    $sales,
+                    $headerUpdate
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Gagal update header sales'
+            ]);
+
+            return;
+        }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1548,10 +3331,82 @@ class Sales extends MY_Controller {
         */
 
         if (!empty($reverseStockRows)) {
-            $this->Sales_model->delete_company_stock_card_by_reference($sales, 'SALES');
-            $this->Sales_model->restore_company_stock_for_sales($reverseStockRows, $username);
-            $this->Sales_model->insert_company_stock_card_reversal($reverseStockRows, $sales, 'SALES', $header['SALES_DATE'], $username);
+
+            /*
+            | Soft delete old stock card
+            */
+
+            if (
+                !$this->Sales_model
+                    ->delete_company_stock_card_by_reference(
+                        $sales,
+                        'SALES'
+                    )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Gagal membatalkan kartu stock Sales'
+                ]);
+
+                return;
+            }
+
+
+            /*
+            | Restore company stock
+            */
+
+            if (
+                !$this->Sales_model
+                    ->restore_company_stock_for_sales(
+                        $reverseStockRows,
+                        $username
+                    )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Gagal mengembalikan stock Sales'
+                ]);
+
+                return;
+            }
+
+
+            /*
+            | Insert reversal stock card
+            */
+
+            if (
+                !$this->Sales_model
+                    ->insert_company_stock_card_reversal(
+                        $reverseStockRows,
+                        $sales,
+                        'SALES',
+                        $header['SALES_DATE'],
+                        $username
+                    )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Gagal mencatat reversal kartu stock'
+                ]);
+
+                return;
+            }
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1559,57 +3414,98 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $this->Sales_model
-            ->delete_sales_detail(
-                $plant,
-                $sales
-            );
+        if (
+            !$this->Sales_model
+                ->delete_sales_detail(
+                    $plant,
+                    $sales
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Gagal menghapus detail Sales lama'
+            ]);
+
+            return;
+        }
+
 
         /*
         |--------------------------------------------------------------------------
-        | NEW STOCK VALIDATION
+        | VALIDATE NEW STOCK
         |--------------------------------------------------------------------------
         */
 
-        $newStockRows = [];
+        foreach (
+            $newStockRows
+            as $stockRow
+        ) {
 
-        foreach ($rows as $row) {
-            $newStockRows[] = [
-                'PLANT' => $row['PLANT'],
-                'MATERIAL' => $row['MATERIAL'],
-                'QTY_OUT' => (float)($row['JUMLAH'] ?? 0),
-                'BW_OUT' => (float)($row['BERAT'] ?? 0)
-            ];
-        }
+            $stock =
+                $this->Sales_model
+                    ->get_company_stock(
+                        $stockRow['PLANT'],
+                        $stockRow['MATERIAL']
+                    );
 
-        foreach ($newStockRows as $stockRow) {
-            $stock = $this->Sales_model->get_company_stock($stockRow['PLANT'], $stockRow['MATERIAL']);
-
-            if (($stock['STATUS'] ?? '') === 'NOT_FOUND') {
-                $this->db->trans_rollback();
-
-                echo json_encode([
-                    'status' => false,
-                    'message' => 'Stok tidak ditemukan untuk material ' . $stockRow['MATERIAL']
-                ]);
-
-                return;
-            }
 
             if (
-                (float)($stock['QTY'] ?? 0) < (float)($stockRow['QTY_OUT'] ?? 0) ||
-                (float)($stock['BW'] ?? 0) < (float)($stockRow['BW_OUT'] ?? 0)
+                ($stock['STATUS'] ?? '')
+                === 'NOT_FOUND'
             ) {
+
                 $this->db->trans_rollback();
 
                 echo json_encode([
                     'status' => false,
-                    'message' => 'Stok tidak mencukupi untuk material ' . $stockRow['MATERIAL']
+                    'message' =>
+                        'Stok tidak ditemukan untuk material ' .
+                        $stockRow['MATERIAL']
+                ]);
+
+                return;
+            }
+
+
+            if (
+                (float) (
+                    $stock['QTY']
+                    ?? 0
+                )
+                <
+                (float) (
+                    $stockRow['QTY_OUT']
+                    ?? 0
+                )
+                ||
+                (float) (
+                    $stock['BW']
+                    ?? 0
+                )
+                <
+                (float) (
+                    $stockRow['BW_OUT']
+                    ?? 0
+                )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status' => false,
+                    'message' =>
+                        'Stok tidak mencukupi untuk material ' .
+                        $stockRow['MATERIAL']
                 ]);
 
                 return;
             }
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1617,10 +3513,24 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $this->Sales_model
-            ->insert_sales_detail_batch(
-                $rows
-            );
+        if (
+            !$this->Sales_model
+                ->insert_sales_detail_batch(
+                    $rows
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Gagal menyimpan detail Sales'
+            ]);
+
+            return;
+        }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1628,8 +3538,54 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $this->Sales_model->update_company_stock_for_sales($newStockRows, $username);
-        $this->Sales_model->insert_company_stock_card($newStockRows, $sales, 'SALES', $header['SALES_DATE'], $username);
+        if (
+            !$this->Sales_model
+                ->update_company_stock_for_sales(
+                    $newStockRows,
+                    $username
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Gagal mengurangi stock Sales'
+            ]);
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | INSERT NEW STOCK CARD
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !$this->Sales_model
+                ->insert_company_stock_card(
+                    $newStockRows,
+                    $sales,
+                    'SALES',
+                    $headerUpdate['SALES_DATE'],
+                    $username
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status' => false,
+                'message' =>
+                    'Gagal mencatat kartu stock Sales'
+            ]);
+
+            return;
+        }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -1639,31 +3595,60 @@ class Sales extends MY_Controller {
 
         try {
 
-            $this->Sales_model->delete_saving_by_sales(
-                $sales,
-                $plant,
-                $username
-            );
-
-            $savings = $this->parseSavingPayload(
-                $data['SAVINGS'] ?? '[]',
-                trim($data['CUSTOMER'])
-            );
-
-            $savingRows = $this->buildSavingRecords(
-                $sales,
-                $plant,
-                trim($data['CUSTOMER']),
-                $headerUpdate['SALES_DATE'],
-                $savings,
-                $username
-            );
+            /*
+            | Soft delete old Saving
+            */
 
             if (
-                !empty($savingRows) &&
-                !$this->Sales_model->insert_saving_batch($savingRows)
+                !$this->Sales_model
+                    ->delete_saving_by_sales(
+                        $sales,
+                        $plant,
+                        $username
+                    )
             ) {
-                throw new Exception('Gagal menyimpan data Saving');
+
+                throw new Exception(
+                    'Gagal menghapus Saving lama'
+                );
+            }
+
+
+            /*
+            | Build new Saving
+            */
+
+            $savingRows =
+                $this->buildSavingRecords(
+                    $sales,
+                    $plant,
+                    trim(
+                        $data['CUSTOMER']
+                    ),
+                    $headerUpdate['SALES_DATE'],
+                    $savings,
+                    $totalQty,
+                    $totalWeight,
+                    $username
+                );
+
+
+            /*
+            | Insert new Saving
+            */
+
+            if (
+                !empty($savingRows)
+                &&
+                !$this->Sales_model
+                    ->insert_saving_batch(
+                        $savingRows
+                    )
+            ) {
+
+                throw new Exception(
+                    'Gagal menyimpan data Saving'
+                );
             }
 
         } catch (Exception $e) {
@@ -1671,16 +3656,18 @@ class Sales extends MY_Controller {
             $this->db->trans_rollback();
 
             echo json_encode([
-                'status'  => false,
-                'message' => $e->getMessage()
+                'status' => false,
+                'message' =>
+                    $e->getMessage()
             ]);
 
             return;
         }
 
+
         /*
         |--------------------------------------------------------------------------
-        | COMMIT
+        | TRANSACTION STATUS
         |--------------------------------------------------------------------------
         */
 
@@ -1692,267 +3679,420 @@ class Sales extends MY_Controller {
             $this->db->trans_rollback();
 
             echo json_encode([
-
                 'status' => false,
-
-                'message' => 'Gagal update sales'
+                'message' =>
+                    'Gagal update sales'
             ]);
 
             return;
         }
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | COMMIT
+        |--------------------------------------------------------------------------
+        */
+
         $this->db->trans_commit();
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE
+        |--------------------------------------------------------------------------
+        */
+
         echo json_encode([
-
             'status' => true,
-
-            'message' => 'Sales berhasil diupdate'
+            'message' =>
+                'Sales berhasil diupdate'
         ]);
     }
 
     public function remove()
     {
-        $sales = $this->input->post('sales', TRUE);
-        $plant = $this->input->post('plant', TRUE);
+        ob_clean();
 
-        if (!$sales || !$plant) {
-            echo json_encode(['status'=>false,'message'=>'Parameter tidak lengkap']);
+        header('Content-Type: application/json');
+
+        $sales =
+            trim(
+                $this->input->post(
+                    'sales',
+                    true
+                )
+            );
+
+        $plant =
+            trim(
+                $this->input->post(
+                    'plant',
+                    true
+                )
+            );
+
+        $username =
+            $this->session->userdata(
+                'username'
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $sales === '' ||
+            $plant === ''
+        ) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Parameter Sales dan Plant tidak lengkap'
+            ]);
+
             return;
         }
 
-        $role      = $this->session->userdata('role_id');
-        $username  = $this->session->userdata('username');
+        /*
+        |--------------------------------------------------------------------------
+        | GET HEADER
+        |--------------------------------------------------------------------------
+        */
 
-        if ($role != 1 && !$this->Sales_model->user_has_plant($username, $plant)) {
-            echo json_encode(['status'=>false,'message'=>'Akses ditolak']);
+        $header =
+            $this->Sales_model
+                ->get_sales_header(
+                    $sales,
+                    $plant
+                );
+
+        if (!$header) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Data Sales tidak ditemukan'
+            ]);
+
             return;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK SAVING USED BY CASH IN
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $this->Sales_model
+                ->is_saving_used_by_cash_in(
+                    $sales,
+                    $plant
+                )
+        ) {
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Sales tidak dapat dihapus karena Saving sudah digunakan pada Cash In.'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET ACTIVE DETAIL
+        |--------------------------------------------------------------------------
+        */
+
+        $detailRows =
+            $this->Sales_model
+                ->get_sales_detail_rows(
+                    $plant,
+                    $sales
+                );
+
+        /*
+        |--------------------------------------------------------------------------
+        | TRANSACTION
+        |--------------------------------------------------------------------------
+        */
 
         $this->db->trans_begin();
 
-        $username = $this->session->userdata('username');
-
-        $header = $this->Sales_model->get_sales_header($sales, $plant);
-
-        $detailRows = $this->Sales_model->get_sales_detail_rows($plant, $sales);
+        /*
+        |--------------------------------------------------------------------------
+        | RESTORE STOCK
+        |--------------------------------------------------------------------------
+        */
 
         $restoreRows = [];
 
-        foreach ($detailRows as $row) {
+        foreach (
+            $detailRows
+            as $row
+        ) {
+
             $restoreRows[] = [
-                'PLANT' => $plant,
-                'MATERIAL' => $row['MATERIAL'],
-                'QTY_OUT' => (float)($row['JUMLAH'] ?? 0),
-                'BW_OUT' => (float)($row['BERAT'] ?? 0)
+
+                'PLANT' =>
+                    $plant,
+
+                'MATERIAL' =>
+                    $row['MATERIAL'],
+
+                'QTY_OUT' =>
+                    (float) (
+                        $row['JUMLAH']
+                        ?? 0
+                    ),
+
+                'BW_OUT' =>
+                    (float) (
+                        $row['BERAT']
+                        ?? 0
+                    )
             ];
         }
 
         if (!empty($restoreRows)) {
-            $this->Sales_model->delete_company_stock_card_by_reference($sales, 'SALES');
-            $this->Sales_model->restore_company_stock_for_sales($restoreRows, $username);
-            $this->Sales_model->insert_company_stock_card_reversal($restoreRows, $sales, 'SALES', $header['SALES_DATE'] ?? date('Y-m-d H:i:s'), $username);
+
+            /*
+            |----------------------------------------------------------------------
+            | SOFT DELETE ORIGINAL STOCK CARD
+            |----------------------------------------------------------------------
+            */
+
+            if (
+                !$this->Sales_model
+                    ->delete_company_stock_card_by_reference(
+                        $sales,
+                        'SALES'
+                    )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Gagal membatalkan kartu stock Sales'
+                ]);
+
+                return;
+            }
+
+            /*
+            |----------------------------------------------------------------------
+            | RESTORE COMPANY STOCK
+            |----------------------------------------------------------------------
+            */
+
+            if (
+                !$this->Sales_model
+                    ->restore_company_stock_for_sales(
+                        $restoreRows,
+                        $username
+                    )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Gagal mengembalikan stock Sales'
+                ]);
+
+                return;
+            }
+
+            /*
+            |----------------------------------------------------------------------
+            | INSERT REVERSAL STOCK CARD
+            |----------------------------------------------------------------------
+            */
+
+            if (
+                !$this->Sales_model
+                    ->insert_company_stock_card_reversal(
+                        $restoreRows,
+                        $sales,
+                        'SALES',
+                        $header['SALES_DATE']
+                            ?? date(
+                                'Y-m-d H:i:s'
+                            ),
+                        $username
+                    )
+            ) {
+
+                $this->db->trans_rollback();
+
+                echo json_encode([
+                    'status'  => false,
+                    'message' =>
+                        'Gagal mencatat reversal kartu stock'
+                ]);
+
+                return;
+            }
         }
 
-        // 🔥 HAPUS CASH IN DP
-        $this->CashIn_model->delete_dp_by_sales($sales, $plant);
+        /*
+        |--------------------------------------------------------------------------
+        | SOFT DELETE SAVING
+        |--------------------------------------------------------------------------
+        */
 
-        // Hapus detail
-        $this->Sales_model->delete_sales_detail($plant, $sales);
+        if (
+            !$this->Sales_model
+                ->delete_saving_by_sales(
+                    $sales,
+                    $plant,
+                    $username
+                )
+        ) {
 
-        // Hapus saving terkait sales
-        $this->Sales_model->delete_saving_by_sales($sales, $plant, $username);
-
-        // Hapus header
-        $this->Sales_model->delete_sales_header($plant, $sales);
-
-        if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback();
-            echo json_encode(['status'=>false,'message'=>'Gagal menghapus Sales']);
-        } else {
-            $this->db->trans_commit();
-            echo json_encode(['status'=>true,'message'=>'Sales berhasil dihapus']);
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menghapus Saving terkait Sales'
+            ]);
+
+            return;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SOFT DELETE DETAIL
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !$this->Sales_model
+                ->delete_sales_detail(
+                    $plant,
+                    $sales
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menghapus detail Sales'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SOFT DELETE HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !$this->Sales_model
+                ->delete_sales_header(
+                    $plant,
+                    $sales
+                )
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menghapus header Sales'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TRANSACTION STATUS
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $this->db->trans_status()
+            === FALSE
+        ) {
+
+            $this->db->trans_rollback();
+
+            echo json_encode([
+                'status'  => false,
+                'message' =>
+                    'Gagal menghapus Sales'
+            ]);
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | COMMIT
+        |--------------------------------------------------------------------------
+        */
+
+        $this->db->trans_commit();
+
+        echo json_encode([
+            'status'  => true,
+            'message' =>
+                'Sales berhasil dihapus'
+        ]);
     }
 
     public function print_pdf()
-{
-    $this->load->helper('terbilang');
-
-    $sales = trim(
-        $this->input->get('sales', true)
-    );
-
-    $plant = trim(
-        $this->input->get('plant', true)
-    );
-
-    /*
-    |--------------------------------------------------------------------------
-    | VALIDATION
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-        empty($sales) ||
-        empty($plant)
-    ) {
-        show_error(
-            'Parameter SALES atau PLANT tidak lengkap'
-        );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | HEADER
-    |--------------------------------------------------------------------------
-    */
-
-    $header = $this->db
-        ->select('
-            s.SALES,
-            s.PLANT,
-
-            plant.CODE_NAME AS PLANT_NAME,
-
-            s.SALES_DATE,
-
-            s.CUSTOMER,
-
-            customer.FULL_NAME AS CUSTOMER_NAME,
-
-            s.JENIS_PAY,
-            s.PEMBAYARAN,
-
-            s.NOTA,
-
-            s.AMOUNT,
-
-            s.REMAIN,
-
-            s.STATUS,
-
-            s.REMARK
-        ')
-        ->from('abc_mst_sales s')
-
-        ->join(
-            'abc_cd_code plant',
-            "plant.CODE = s.PLANT
-            AND plant.HEAD_CODE = 'PLANT'",
-            'left'
-        )
-
-        ->join(
-            'abc_cd_customer customer',
-            'customer.CUST = s.CUSTOMER',
-            'left'
-        )
-
-        ->where(
-            's.SALES',
-            $sales
-        )
-
-        ->where(
-            's.PLANT',
-            $plant
-        )
-
-        ->get()
-        ->row();
-
-    /*
-    |--------------------------------------------------------------------------
-    | NOT FOUND
-    |--------------------------------------------------------------------------
-    */
-
-    if (!$header) {
-
-        show_error(
-            'Data SALES tidak ditemukan'
-        );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | DETAIL
-    |--------------------------------------------------------------------------
-    */
-
-    $detail = $this->db
-        ->select('
-            d.SEQ_NO,
-
-            d.MATERIAL,
-
-            material.MATERIAL_NAME,
-
-            d.JUMLAH,
-
-            d.BERAT,
-
-            d.HARGA,
-
-            d.TOTAL
-        ')
-        ->from('abc_mst_sales_detail d')
-
-        ->join(
-            'abc_cd_material material',
-            'material.MATERIAL = d.MATERIAL',
-            'left'
-        )
-
-        ->where(
-            'd.SALES',
-            $sales
-        )
-
-        ->where(
-            'd.PLANT',
-            $plant
-        )
-
-        ->order_by(
-            'd.SEQ_NO',
-            'ASC'
-        )
-
-        ->get()
-        ->result();
-
-    /*
-    |--------------------------------------------------------------------------
-    | DATA
-    |--------------------------------------------------------------------------
-    */
-
-    $data = [
-        'header' => $header,
-        'detail' => $detail
-    ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | PRINT VIEW
-    |--------------------------------------------------------------------------
-    */
-
-    $this->load->view(
-        'admin/sales/pdf_template_thermal',
-        $data
-    );
-}
-
-    public function print_invoice_pdf()
     {
-        $sales = $this->input->get('sales');
-        $plant = $this->input->get('plant');
+        $this->load->helper('terbilang');
 
-        if (!$sales || !$plant) {
-            show_error('Parameter SALES atau PLANT tidak lengkap');
+        $sales =
+            trim(
+                $this->input->get(
+                    'sales',
+                    true
+                )
+            );
+
+        $plant =
+            trim(
+                $this->input->get(
+                    'plant',
+                    true
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            empty($sales) ||
+            empty($plant)
+        ) {
+
+            show_error(
+                'Parameter SALES atau PLANT tidak lengkap'
+            );
+
+            return;
         }
 
         /*
@@ -1961,41 +4101,599 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $header = $this->db
-            ->select('
-                s.SALES,
-                s.PLANT,
-                aj.CODE_NAME AS PLANT_NAME,
-                s.SALES_DATE,
-                s.CUSTOMER,
-                c.FULL_NAME AS CUSTOMER_NAME,
-                s.JENIS_PAY,
-                s.PEMBAYARAN,
-                s.NOTA,
-                s.REMARK,
-                s.AMOUNT,
-                s.REMAIN,
-                s.STATUS
-            ')
-            ->from('abc_mst_sales s')
-            ->join(
-                'abc_cd_code aj',
-                "aj.CODE = s.PLANT
-                AND aj.HEAD_CODE = 'PLANT'",
-                'left'
-            )
-            ->join(
-                'abc_cd_customer c',
-                "c.CUST = s.CUSTOMER",
-                'left'
-            )
-            ->where('s.SALES', $sales)
-            ->where('s.PLANT', $plant)
-            ->get()
-            ->row();
+        $header =
+            $this->db
+                ->select('
+
+                    s.SALES,
+
+                    s.PLANT,
+
+                    plant.CODE_NAME AS PLANT_NAME,
+
+                    s.SALES_DATE,
+
+                    s.CUSTOMER,
+
+                    customer.FULL_NAME AS CUSTOMER_NAME,
+
+                    s.JENIS_PAY,
+
+                    s.PEMBAYARAN,
+
+                    s.NOTA,
+
+                    s.AMOUNT,
+
+                    s.REMAIN,
+
+                    s.STATUS,
+
+                    s.MODAL,
+
+                    s.BIAYA,
+
+                    s.DISCOUNT,
+
+                    s.ROUNDING,
+
+                    s.REMARK
+
+                ', false)
+
+                ->from(
+                    'abc_mst_sales s'
+                )
+
+                ->join(
+                    'abc_cd_code plant',
+                    "
+                        plant.CODE = s.PLANT
+                        AND plant.HEAD_CODE = 'PLANT'
+                    ",
+                    'left',
+                    false
+                )
+
+                ->join(
+                    'abc_cd_customer customer',
+                    'customer.CUST = s.CUSTOMER',
+                    'left'
+                )
+
+                ->where(
+                    's.SALES',
+                    $sales
+                )
+
+                ->where(
+                    's.PLANT',
+                    $plant
+                )
+
+                ->where(
+                    's.DELETED IS NULL',
+                    null,
+                    false
+                )
+
+                ->get()
+
+                ->row();
+
+        /*
+        |--------------------------------------------------------------------------
+        | NOT FOUND
+        |--------------------------------------------------------------------------
+        */
 
         if (!$header) {
-            show_error('Sales invoice tidak ditemukan');
+
+            show_error(
+                'Data SALES tidak ditemukan'
+            );
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | DETAIL
+        |--------------------------------------------------------------------------
+        */
+
+        $detail =
+            $this->db
+                ->select('
+
+                    d.SEQ_NO,
+
+                    d.MATERIAL,
+
+                    material.MATERIAL_NAME,
+
+                    d.CALC_BASIS,
+
+                    d.JUMLAH,
+
+                    d.BERAT,
+
+                    d.HARGA,
+
+                    d.TOTAL
+
+                ', false)
+
+                ->from(
+                    'abc_mst_sales_detail d'
+                )
+
+                ->join(
+                    'abc_cd_material material',
+                    'material.MATERIAL = d.MATERIAL',
+                    'left'
+                )
+
+                ->where(
+                    'd.SALES',
+                    $sales
+                )
+
+                ->where(
+                    'd.PLANT',
+                    $plant
+                )
+
+                ->where(
+                    'd.DELETED IS NULL',
+                    null,
+                    false
+                )
+
+                ->order_by(
+                    'd.SEQ_NO',
+                    'ASC'
+                )
+
+                ->get()
+
+                ->result();
+
+        /*
+        |--------------------------------------------------------------------------
+        | SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $saving =
+            $this->db
+                ->select('
+
+                    SV_NO,
+
+                    AMOUNT,
+
+                    BASIS,
+
+                    RATE,
+
+                    TOTAL_QTY,
+
+                    TOTAL_WEIGHT,
+
+                    REMAIN
+
+                ', false)
+
+                ->from(
+                    'abc_mst_saving'
+                )
+
+                ->where(
+                    'SALES',
+                    $sales
+                )
+
+                ->where(
+                    'PLANT',
+                    $plant
+                )
+
+                ->where(
+                    'RELATED',
+                    'SALES'
+                )
+
+                ->where(
+                    'DELETED IS NULL',
+                    null,
+                    false
+                )
+
+                ->order_by(
+                    'SV_NO',
+                    'ASC'
+                )
+
+                ->get()
+
+                ->result();
+
+        /*
+        |--------------------------------------------------------------------------
+        | CALCULATE DETAIL TOTAL
+        |--------------------------------------------------------------------------
+        */
+
+        $totalQty =
+            0;
+
+        $totalBerat =
+            0;
+
+        $baseSales =
+            0;
+
+        foreach (
+            $detail
+            as $row
+        ) {
+
+            $totalQty +=
+                (float) (
+                    $row->JUMLAH
+                    ?? 0
+                );
+
+            $totalBerat +=
+                (float) (
+                    $row->BERAT
+                    ?? 0
+                );
+
+            $baseSales +=
+                (float) (
+                    $row->TOTAL
+                    ?? 0
+                );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | FINANCIAL COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        $biaya =
+            (float) (
+                $header->BIAYA
+                ?? 0
+            );
+
+        $discount =
+            (float) (
+                $header->DISCOUNT
+                ?? 0
+            );
+
+        $rounding =
+            (float) (
+                $header->ROUNDING
+                ?? 0
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SALES
+        |--------------------------------------------------------------------------
+        */
+
+        $salesAmount =
+            round(
+                $baseSales
+                +
+                $biaya
+                -
+                $discount
+                +
+                $rounding,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $totalSaving =
+            0;
+
+        $savingRemain =
+            0;
+
+        foreach (
+            $saving
+            as $sv
+        ) {
+
+            $totalSaving +=
+                (float) (
+                    $sv->AMOUNT
+                    ?? 0
+                );
+
+            $savingRemain +=
+                (float) (
+                    $sv->REMAIN
+                    ?? 0
+                );
+        }
+
+        $totalSaving =
+            round(
+                $totalSaving,
+                2
+            );
+
+        $savingRemain =
+            round(
+                $savingRemain,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND TOTAL
+        |--------------------------------------------------------------------------
+        */
+
+        $grandTotal =
+            round(
+                $salesAmount
+                +
+                $totalSaving,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | OUTSTANDING
+        |--------------------------------------------------------------------------
+        */
+
+        $outstandingSales =
+            round(
+                (float) (
+                    $header->REMAIN
+                    ?? 0
+                ),
+                2
+            );
+
+        $totalOutstanding =
+            round(
+                $outstandingSales
+                +
+                $savingRemain,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA
+        |--------------------------------------------------------------------------
+        */
+
+        $data = [
+
+            'header' =>
+                $header,
+
+            'detail' =>
+                $detail,
+
+            'saving' =>
+                $saving,
+
+            'summary' => [
+
+                'total_qty' =>
+                    $totalQty,
+
+                'total_berat' =>
+                    $totalBerat,
+
+                'base_sales' =>
+                    $baseSales,
+
+                'modal' => (float) ($header->MODAL ?? 0),
+                'biaya' => $biaya,
+                'discount' => $discount,
+                'rounding' => $rounding,
+
+                'sales_amount' =>
+                    $salesAmount,
+
+                'total_saving' =>
+                    $totalSaving,
+
+                'grand_total' =>
+                    $grandTotal,
+
+                'outstanding_sales' =>
+                    $outstandingSales,
+
+                'outstanding_saving' =>
+                    $savingRemain,
+
+                'total_outstanding' =>
+                    $totalOutstanding
+            ]
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | PRINT VIEW
+        |--------------------------------------------------------------------------
+        */
+
+        $this->load->view(
+            'admin/sales/pdf_template_thermal',
+            $data
+        );
+    }
+
+    public function print_invoice_pdf()
+    {
+        $sales =
+            $this->input->get(
+                'sales',
+                true
+            );
+
+        $plant =
+            $this->input->get(
+                'plant',
+                true
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            !$sales ||
+            !$plant
+        ) {
+
+            show_error(
+                'Parameter SALES atau PLANT tidak lengkap'
+            );
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | HEADER
+        |--------------------------------------------------------------------------
+        */
+
+        $header =
+            $this->db
+
+                ->select('
+
+                    s.SALES,
+
+                    s.PLANT,
+
+                    aj.CODE_NAME AS PLANT_NAME,
+
+                    s.SALES_DATE,
+
+                    s.CUSTOMER,
+
+                    c.FULL_NAME AS CUSTOMER_NAME,
+
+                    s.JENIS_PAY,
+
+                    s.PEMBAYARAN,
+
+                    s.NOTA,
+
+                    s.REMARK,
+
+                    s.AMOUNT,
+
+                    s.MODAL,
+
+                    s.BIAYA,
+
+                    s.DISCOUNT,
+
+                    s.ROUNDING,
+
+                    s.REMAIN,
+
+                    s.STATUS
+
+                ', false)
+
+                ->from(
+                    'abc_mst_sales s'
+                )
+
+                /*
+                |--------------------------------------------------------------------------
+                | PLANT
+                |--------------------------------------------------------------------------
+                */
+
+                ->join(
+                    'abc_cd_code aj',
+                    "
+                        aj.CODE = s.PLANT
+                        AND aj.HEAD_CODE = 'PLANT'
+                    ",
+                    'left',
+                    false
+                )
+
+                /*
+                |--------------------------------------------------------------------------
+                | CUSTOMER
+                |--------------------------------------------------------------------------
+                */
+
+                ->join(
+                    'abc_cd_customer c',
+                    'c.CUST = s.CUSTOMER',
+                    'left'
+                )
+
+                /*
+                |--------------------------------------------------------------------------
+                | FILTER
+                |--------------------------------------------------------------------------
+                */
+
+                ->where(
+                    's.SALES',
+                    $sales
+                )
+
+                ->where(
+                    's.PLANT',
+                    $plant
+                )
+
+                ->where(
+                    's.DELETED IS NULL',
+                    null,
+                    false
+                )
+
+                ->get()
+
+                ->row();
+
+        /*
+        |--------------------------------------------------------------------------
+        | NOT FOUND
+        |--------------------------------------------------------------------------
+        */
+
+        if (!$header) {
+
+            show_error(
+                'Sales invoice tidak ditemukan'
+            );
+
+            return;
         }
 
         /*
@@ -2004,37 +4702,312 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $header->PAYMENT_INFO = empty($header->JENIS_PAY)
-            ? 'Belum ditentukan'
-            : $header->JENIS_PAY . ' - ' . $header->PEMBAYARAN;
+        $header->PAYMENT_INFO =
+            empty($header->JENIS_PAY)
+
+                ? 'Belum ditentukan'
+
+                : $header->JENIS_PAY .
+                ' - ' .
+                (
+                    $header->PEMBAYARAN
+                    ?: '-'
+                );
 
         /*
         |--------------------------------------------------------------------------
-        | DETAIL
+        | DETAIL SALES
         |--------------------------------------------------------------------------
         */
 
-        $detail = $this->db
-            ->select('
-                d.SEQ_NO,
-                d.MATERIAL,
-                m.MATERIAL_NAME,
-                d.JUMLAH,
-                d.BERAT,
-                d.HARGA,
-                d.TOTAL
-            ')
-            ->from('abc_mst_sales_detail d')
-            ->join(
-                'abc_cd_material m',
-                'm.MATERIAL = d.MATERIAL',
-                'left'
-            )
-            ->where('d.SALES', $sales)
-            ->where('d.PLANT', $plant)
-            ->order_by('d.SEQ_NO', 'ASC')
-            ->get()
-            ->result();
+        $detail =
+            $this->db
+
+                ->select('
+
+                    d.SEQ_NO,
+
+                    d.MATERIAL,
+
+                    m.MATERIAL_NAME,
+
+                    d.CALC_BASIS,
+
+                    d.JUMLAH,
+
+                    d.BERAT,
+
+                    d.HARGA,
+
+                    d.TOTAL
+
+                ', false)
+
+                ->from(
+                    'abc_mst_sales_detail d'
+                )
+
+                ->join(
+                    'abc_cd_material m',
+                    'm.MATERIAL = d.MATERIAL',
+                    'left'
+                )
+
+                ->where(
+                    'd.SALES',
+                    $sales
+                )
+
+                ->where(
+                    'd.PLANT',
+                    $plant
+                )
+
+                ->where(
+                    'd.DELETED IS NULL',
+                    null,
+                    false
+                )
+
+                ->order_by(
+                    'd.SEQ_NO',
+                    'ASC'
+                )
+
+                ->get()
+
+                ->result();
+
+        /*
+        |--------------------------------------------------------------------------
+        | SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $saving =
+            $this->db
+
+                ->select('
+
+                    SV_NO,
+
+                    AMOUNT,
+
+                    BASIS,
+
+                    RATE,
+
+                    TOTAL_QTY,
+
+                    TOTAL_WEIGHT,
+
+                    REMAIN,
+
+                    REMARK
+
+                ', false)
+
+                ->from(
+                    'abc_mst_saving'
+                )
+
+                ->where(
+                    'SALES',
+                    $sales
+                )
+
+                ->where(
+                    'PLANT',
+                    $plant
+                )
+
+                ->where(
+                    'RELATED',
+                    'SALES'
+                )
+
+                ->where(
+                    'DELETED IS NULL',
+                    null,
+                    false
+                )
+
+                ->order_by(
+                    'SV_NO',
+                    'ASC'
+                )
+
+                ->get()
+
+                ->result();
+
+        /*
+        |--------------------------------------------------------------------------
+        | DETAIL SUMMARY
+        |--------------------------------------------------------------------------
+        */
+
+        $totalQty =
+            0;
+
+        $totalBerat =
+            0;
+
+        $baseSales =
+            0;
+
+        foreach (
+            $detail
+            as $row
+        ) {
+
+            $totalQty +=
+                (float) (
+                    $row->JUMLAH
+                    ?? 0
+                );
+
+            $totalBerat +=
+                (float) (
+                    $row->BERAT
+                    ?? 0
+                );
+
+            $baseSales +=
+                (float) (
+                    $row->TOTAL
+                    ?? 0
+                );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | FINANCIAL COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        $biaya =
+            (float) (
+                $header->BIAYA
+                ?? 0
+            );
+
+        $discount =
+            (float) (
+                $header->DISCOUNT
+                ?? 0
+            );
+
+        $rounding =
+            (float) (
+                $header->ROUNDING
+                ?? 0
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SALES
+        |--------------------------------------------------------------------------
+        */
+
+        $salesAmount =
+            round(
+                $baseSales
+                +
+                $biaya
+                -
+                $discount
+                +
+                $rounding,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $totalSaving =
+            0;
+
+        $savingRemain =
+            0;
+
+        foreach (
+            $saving
+            as $sv
+        ) {
+
+            $totalSaving +=
+                (float) (
+                    $sv->AMOUNT
+                    ?? 0
+                );
+
+            $savingRemain +=
+                (float) (
+                    $sv->REMAIN
+                    ?? 0
+                );
+        }
+
+        $totalSaving =
+            round(
+                $totalSaving,
+                2
+            );
+
+        $savingRemain =
+            round(
+                $savingRemain,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND TOTAL
+        |--------------------------------------------------------------------------
+        |
+        | Sales + Saving
+        |
+        */
+
+        $grandTotal =
+            round(
+                $salesAmount
+                +
+                $totalSaving,
+                2
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | OUTSTANDING
+        |--------------------------------------------------------------------------
+        |
+        | Sales REMAIN
+        | +
+        | Saving REMAIN
+        |
+        */
+
+        $outstandingSales =
+            round(
+                (float) (
+                    $header->REMAIN
+                    ?? 0
+                ),
+                2
+            );
+
+        $totalOutstanding =
+            round(
+                $outstandingSales
+                +
+                $savingRemain,
+                2
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -2044,35 +5017,76 @@ class Sales extends MY_Controller {
 
         $summary = [
 
-            'total_qty'     => 0,
+            'total_qty' =>
+                $totalQty,
 
-            'total_berat'   => 0,
+            'total_berat' =>
+                $totalBerat,
 
-            'grand_total'   => 0,
+            'base_sales' =>
+                $baseSales,
 
-            'sisa_tagihan'  => 0,
+            'biaya' =>
+                $biaya,
+
+            'discount' =>
+                $discount,
+
+            'rounding' =>
+                $rounding,
+
+            'sales_amount' =>
+                $salesAmount,
+
+            'total_saving' =>
+                $totalSaving,
+
+            'grand_total' =>
+                $grandTotal,
+
+            'outstanding_sales' =>
+                $outstandingSales,
+
+            'outstanding_saving' =>
+                $savingRemain,
+
+            'total_outstanding' =>
+                $totalOutstanding
         ];
 
-        foreach ($detail as $row) {
+        /*
+        |--------------------------------------------------------------------------
+        | DATA
+        |--------------------------------------------------------------------------
+        */
 
-            $summary['total_qty']
-                += (float) $row->JUMLAH;
+        $data = [
 
-            $summary['total_berat']
-                += (float) $row->BERAT;
+            'header' =>
+                $header,
 
-            $summary['grand_total']
-                += (float) $row->TOTAL;
-        }
+            'detail' =>
+                $detail,
 
-        $summary['sisa_tagihan']
-            = (float) $header->REMAIN;
+            'saving' =>
+                $saving,
 
-        $data = compact(
-            'header',
-            'detail',
-            'summary'
-        );
+            'summary' =>
+                $summary
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | HTML
+        |--------------------------------------------------------------------------
+        */
+
+        $html =
+            $this->load->view(
+                'admin/sales/pdf_invoice_template',
+                $data,
+                true
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -2080,15 +5094,13 @@ class Sales extends MY_Controller {
         |--------------------------------------------------------------------------
         */
 
-        $html = $this->load->view(
-            'admin/sales/pdf_invoice_template',
-            $data,
-            true
+        $this->load->library(
+            'pdf'
         );
 
-        $this->load->library('pdf');
-
-        $this->pdf->loadHtml($html);
+        $this->pdf->loadHtml(
+            $html
+        );
 
         $this->pdf->setPaper(
             'A4',
@@ -2097,9 +5109,17 @@ class Sales extends MY_Controller {
 
         $this->pdf->render();
 
+        /*
+        |--------------------------------------------------------------------------
+        | STREAM
+        |--------------------------------------------------------------------------
+        */
+
         $this->pdf->stream(
             "INVOICE_{$sales}.pdf",
-            ['Attachment' => false]
+            [
+                'Attachment' => false
+            ]
         );
     }
 

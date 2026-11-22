@@ -356,6 +356,68 @@
                                     name="MATERIAL">
                             </div>
 
+                            <!-- ================= JANTAN & BETINA ================= -->
+                            <div class="col-md-12">
+                                <div class="po-section-card mt-2">
+
+                                    <div class="po-section-title">
+                                        <span>
+                                            <i class="ti ti-scale me-1"></i>
+                                            JANTAN & BETINA (QTY & BW)
+                                        </span>
+                                    </div>
+
+                                    <div class="row g-3">
+
+                                        <!-- JANTAN QTY -->
+                                        <div class="col-md-3">
+                                            <label class="po-label">Qty (Jantan)</label>
+                                            <input
+                                                type="text"
+                                                id="masterJantanQty"
+                                                name="JANTAN_QTY"
+                                                class="form-control po-input decimal-input"
+                                                placeholder="0,00">
+                                        </div>
+
+                                        <!-- JANTAN BW -->
+                                        <div class="col-md-3">
+                                            <label class="po-label">Berat (Jantan)</label>
+                                            <input
+                                                type="text"
+                                                id="masterJantanBw"
+                                                name="JANTAN_BW"
+                                                class="form-control po-input decimal-input"
+                                                placeholder="0,00">
+                                        </div>
+
+                                        <!-- BETINA QTY -->
+                                        <div class="col-md-3">
+                                            <label class="po-label">Qty (Betina)</label>
+                                            <input
+                                                type="text"
+                                                id="masterBetinaQty"
+                                                name="BETINA_QTY"
+                                                class="form-control po-input decimal-input"
+                                                placeholder="0,00">
+                                        </div>
+
+                                        <!-- BETINA BW -->
+                                        <div class="col-md-3">
+                                            <label class="po-label">Berat (Betina)</label>
+                                            <input
+                                                type="text"
+                                                id="masterBetinaBw"
+                                                name="BETINA_BW"
+                                                class="form-control po-input decimal-input"
+                                                placeholder="0,00">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- ================= END JANTAN & BETINA ================= -->
+
                             <div class="col-md-3">
                                 <label class="po-label">Qty / Ekor *</label>
 
@@ -836,6 +898,59 @@
 
                             </div>
 
+                            <!-- ================= JANTAN & BETINA ================= -->
+                            <div class="po-section-card">
+
+                                <div class="po-section-title">
+                                    <span>
+                                        <i class="ti ti-scale me-1"></i>
+                                        JANTAN &amp; BETINA (QTY &amp; BW)
+                                    </span>
+                                </div>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-3">
+                                        <label class="po-label">Qty (Jantan)</label>
+                                        <input
+                                            type="text"
+                                            id="masterJantanQtyEdit"
+                                            class="form-control po-input decimal-input"
+                                            placeholder="0,00">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="po-label">Berat (Jantan)</label>
+                                        <input
+                                            type="text"
+                                            id="masterJantanBwEdit"
+                                            class="form-control po-input decimal-input"
+                                            placeholder="0,00">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="po-label">Qty (Betina)</label>
+                                        <input
+                                            type="text"
+                                            id="masterBetinaQtyEdit"
+                                            class="form-control po-input decimal-input"
+                                            placeholder="0,00">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="po-label">Berat (Betina)</label>
+                                        <input
+                                            type="text"
+                                            id="masterBetinaBwEdit"
+                                            class="form-control po-input decimal-input"
+                                            placeholder="0,00">
+                                    </div>
+
+                                </div>
+
+                            </div>
+                            <!-- ================= END JANTAN & BETINA ================= -->
+
                             <div class="col-md-3">
 
                                 <label class="po-label">
@@ -1301,6 +1416,512 @@
 
 </div>
 
+<!-- MODAL DETAIL VIEW PO -->
+<div class="modal fade" id="poDetailView" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title mb-0" style="color:#fff">
+                    PURCHASE ORDER - DETAIL
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <!-- ================= PO INFORMATION ================= -->
+
+                <div class="po-section-card">
+
+                    <div class="po-section-title">
+
+                        <span>
+                            <i class="ti ti-package me-1"></i>
+                            PO INFORMATION
+                        </span>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <!-- PLANT -->
+
+                        <div class="col-md-4">
+
+                            <label class="po-label">
+                                Plant
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailPlant"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- PO -->
+
+                        <div class="col-md-4">
+
+                            <label class="po-label">
+                                No. PO
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailPO"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- DATE -->
+
+                        <div class="col-md-4">
+
+                            <label class="po-label">
+                                Tanggal PO
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailPODate"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- TYPE -->
+
+                        <div class="col-md-4">
+
+                            <label class="po-label">
+                                Tipe PO
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailPOType"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- SUPPLIER -->
+
+                        <div class="col-md-4">
+
+                            <label class="po-label">
+                                Supplier
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailSupplier"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- MATERIAL -->
+
+                        <div class="col-md-4">
+
+                            <label class="po-label">
+                                Material
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailMaterial"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+                        <!-- ================= JANTAN & BETINA - DETAIL VIEW ================= -->
+                        <div class="po-section-card">
+                            <div class="po-section-title">
+                                <span>
+                                    <i class="ti ti-scale me-1"></i>
+                                    JANTAN &amp; BETINA (QTY &amp; BW)
+                                </span>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="po-label">Qty (Jantan)</label>
+                                    <input
+                                        type="text"
+                                        id="detailJantanQty"
+                                        class="form-control po-input detail-view-input"
+                                        readonly>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="po-label">Berat (Jantan)</label>
+                                    <input
+                                        type="text"
+                                        id="detailJantanBw"
+                                        class="form-control po-input detail-view-input"
+                                        readonly>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="po-label">Qty (Betina)</label>
+                                    <input
+                                        type="text"
+                                        id="detailBetinaQty"
+                                        class="form-control po-input detail-view-input"
+                                        readonly>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="po-label">Berat (Betina)</label>
+                                    <input
+                                        type="text"
+                                        id="detailBetinaBw"
+                                        class="form-control po-input detail-view-input"
+                                        readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ================= END JANTAN & BETINA - DETAIL VIEW ================= -->
+
+
+                        <!-- QTY -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Qty / Ekor
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailJumlah"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- BERAT -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Berat / BW
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailBerat"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- AVG BW -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Avg BW
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailAvgBw"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- HARGA -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Harga
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailHarga"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- MATI QTY -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Mati (Qty)
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailMatiQty"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- MATI BW -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Mati (BW)
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailMatiBw"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- ACTUAL -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Actual Hasil Timbang
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailActualTimbang"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- SUSUT -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Susut (BW)
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailSusutBw"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- CLAIM QTY -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Claim Qty
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailClaimQty"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- CLAIM BW -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Claim BW
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailClaimBw"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- TOTAL TERIMA QTY -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Total Terima Qty
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailTerimaQty"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- TOTAL TERIMA BW -->
+
+                        <div class="col-md-3">
+
+                            <label class="po-label">
+                                Total Terima BW
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailTerimaBw"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- BW FINAL -->
+
+                        <div class="col-md-6">
+
+                            <label class="po-label">
+                                BW (Final)
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailBayarBw"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- TOTAL -->
+
+                        <div class="col-md-6">
+
+                            <label class="po-label">
+                                Total
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailTotal"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- TRUCK -->
+
+                        <div class="col-md-6">
+
+                            <label class="po-label">
+                                No Truck
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailTruck"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- DRIVER -->
+
+                        <div class="col-md-6">
+
+                            <label class="po-label">
+                                Driver
+                            </label>
+
+                            <input
+                                type="text"
+                                id="detailDriver"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+
+                        </div>
+
+
+                        <!-- REMARK -->
+
+                        <div class="col-md-12">
+
+                            <label class="po-label">
+                                Remark
+                            </label>
+
+                            <textarea
+                                id="detailRemark"
+                                rows="2"
+                                class="form-control po-input detail-view-input"
+                                readonly>
+                            </textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-light btn-modern"
+                    data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 <style>
     .table-box{
         min-height:300px;
@@ -1423,6 +2044,10 @@
     .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option {
         line-height: 1;
         font-size: 13px !important;
+    }
+    .detail-view-input{
+        background:#f5f6f8 !important;
+        cursor:default;
     }
 </style>
 
@@ -1643,12 +2268,19 @@
             resp.rows.forEach(function(row){
                 let actionBtn = `
                     <button
+                        class="btn btn-outline-info detailBtn"
+                        data-po="${row.PO}"
+                        data-plant="${row.PLANT}">
+                        View
+                    </button>
+
+                    <button
                         class="btn btn-outline-primary exportPdf"
                         data-po="${row.PO}"
                         data-plant="${row.PLANT}">
                         Print
                     </button>
-                    `;
+                `;
 
                     if (row.STATUS === 'OPEN') {
 
@@ -2339,6 +2971,77 @@
         ) || 0;
     }
 
+    function calculateGenderTotal() {
+
+        let jantanQty = parseDecimalID(
+            $('#masterJantanQty').val()
+        ) || 0;
+
+        let jantanBw = parseDecimalID(
+            $('#masterJantanBw').val()
+        ) || 0;
+
+        let betinaQty = parseDecimalID(
+            $('#masterBetinaQty').val()
+        ) || 0;
+
+        let betinaBw = parseDecimalID(
+            $('#masterBetinaBw').val()
+        ) || 0;
+
+        // Total Qty / Ekor
+        let totalQty = jantanQty + betinaQty;
+
+        // Total Berat / BW
+        let totalBw = jantanBw + betinaBw;
+
+        // Isi field existing, tetap editable
+        $('#masterJumlah').val(
+            formatDecimalID(totalQty)
+        );
+
+        $('#masterBerat').val(
+            formatDecimalID(totalBw)
+        );
+
+        // Perbarui seluruh perhitungan aktual existing
+        calculateActualHeader();
+
+        // Perbarui summary detail jika digunakan
+        calculateSummary();
+    }
+
+    function calculateGenderTotalEdit() {
+        let jantanQty = parseDecimalID(
+            $('#masterJantanQtyEdit').val()
+        ) || 0;
+
+        let jantanBw = parseDecimalID(
+            $('#masterJantanBwEdit').val()
+        ) || 0;
+
+        let betinaQty = parseDecimalID(
+            $('#masterBetinaQtyEdit').val()
+        ) || 0;
+
+        let betinaBw = parseDecimalID(
+            $('#masterBetinaBwEdit').val()
+        ) || 0;
+
+        let totalQty = jantanQty + betinaQty;
+        let totalBw = jantanBw + betinaBw;
+
+        $('#masterJumlahEdit').val(
+            formatDecimalID(totalQty)
+        );
+
+        $('#masterBeratEdit').val(
+            formatDecimalID(totalBw)
+        );
+
+        calculateActualHeader(true);
+    }
+
     function calculateActualHeader(isEdit = false){
 
         const prefix = isEdit ? 'Edit' : '';
@@ -2476,6 +3179,22 @@
         'keyup change',
         '#masterJumlah,#masterBerat,#masterHarga,#masterMatiQty,#masterActualTimbang,#masterClaimQty',
         function(){
+            calculateActualHeader();
+        }
+    );
+
+    $(document).on(
+        'input change',
+        '#masterJantanQty, #masterJantanBw, #masterBetinaQty, #masterBetinaBw',
+        function() {
+            calculateGenderTotal();
+        }
+    );
+
+    $(document).on(
+        'keyup change',
+        '#masterJumlah,#masterBerat,#masterHarga,#masterMatiQty,#masterActualTimbang,#masterClaimQty',
+        function(){
 
             calculateActualHeader();
 
@@ -2489,6 +3208,14 @@
 
             calculateActualHeader(true);
 
+        }
+    );
+
+    $(document).on(
+        'input change',
+        '#masterJantanQtyEdit, #masterJantanBwEdit, #masterBetinaQtyEdit, #masterBetinaBwEdit',
+        function() {
+            calculateGenderTotalEdit();
         }
     );
 
@@ -2701,6 +3428,22 @@
 
                 BERAT : masterBerat,
 
+                JANTAN_QTY : parseDecimalID(
+                    $('#masterJantanQty').val()
+                ),
+
+                JANTAN_BW : parseDecimalID(
+                    $('#masterJantanBw').val()
+                ),
+
+                BETINA_QTY : parseDecimalID(
+                    $('#masterBetinaQty').val()
+                ),
+
+                BETINA_BW : parseDecimalID(
+                    $('#masterBetinaBw').val()
+                ),
+
                 HARGA : parseRupiah(
                     $('#masterHarga').val()
                 ),
@@ -2745,6 +3488,11 @@
                     $('#poAdd').modal('hide');
 
                     $('#fpoAdd')[0].reset();
+
+                    $('#masterJantanQty').val('');
+                    $('#masterJantanBw').val('');
+                    $('#masterBetinaQty').val('');
+                    $('#masterBetinaBw').val('');
 
                     $('#poDetailTableAdd tbody').empty();
 
@@ -2793,6 +3541,169 @@
                 }
 
             }, 'json');
+        });
+
+        // Click detail view
+        $(document).on('click', '.detailBtn', function () {
+
+            let po = $(this).data('po');
+            let plant = $(this).data('plant');
+
+            $.get(
+                '<?= base_url("po/detail"); ?>',
+                {
+                    po: po,
+                    plant: plant
+                },
+                function (resp) {
+
+                    resp = (typeof resp === 'string')
+                        ? JSON.parse(resp)
+                        : resp;
+
+                    if (!resp.status) {
+
+                        alert(resp.message);
+
+                        return;
+                    }
+
+                    let h = resp.header;
+
+
+                    // =====================================
+                    // PO INFORMATION
+                    // =====================================
+
+                    $('#detailPlant')
+                        .val(h.AJ_NAME || h.PLANT || '-');
+
+                    $('#detailPO')
+                        .val(h.PO || '-');
+
+                    $('#detailPODate')
+                        .val(formatTanggalIndo(h.PO_DATE));
+
+                    $('#detailPOType')
+                        .val(h.PO_TYPE || '-');
+
+                    $('#detailSupplier')
+                        .val(
+                            h.SUPPLIER_NAME
+                                ? h.SUPPLIER + ' - ' + h.SUPPLIER_NAME
+                                : h.SUPPLIER || '-'
+                        );
+
+                    $('#detailMaterial')
+                        .val(
+                            h.MATERIAL_NAME
+                                ? h.MATERIAL + ' - ' + h.MATERIAL_NAME
+                                : h.MATERIAL || '-'
+                        );
+
+
+                    // =====================================
+                    // MASTER
+                    // =====================================
+
+                    $('#detailJumlah')
+                        .val(formatDecimalID(h.JUMLAH));
+
+                    $('#detailBerat')
+                        .val(formatDecimalID(h.BERAT));
+
+                    $('#detailJantanQty')
+                        .val(formatDecimalID(h.JANTAN_QTY));
+
+                    $('#detailJantanBw')
+                        .val(formatDecimalID(h.JANTAN_BW));
+
+                    $('#detailBetinaQty')
+                        .val(formatDecimalID(h.BETINA_QTY));
+
+                    $('#detailBetinaBw')
+                        .val(formatDecimalID(h.BETINA_BW));
+
+                    $('#detailAvgBw')
+                        .val(formatDecimalID(h.AVG_BW));
+
+                    $('#detailHarga')
+                        .val(formatMoneyID(h.HARGA));
+
+
+                    // =====================================
+                    // ACTUAL
+                    // =====================================
+
+                    $('#detailMatiQty')
+                        .val(formatDecimalID(h.MATI_QTY));
+
+                    $('#detailMatiBw')
+                        .val(formatDecimalID(h.MATI_BW));
+
+                    $('#detailActualTimbang')
+                        .val(formatDecimalID(h.ACTUAL_HASIL_TIMBANG));
+
+                    $('#detailSusutBw')
+                        .val(formatDecimalID(h.SUSUT_BW));
+
+
+                    // =====================================
+                    // CLAIM
+                    // =====================================
+
+                    $('#detailClaimQty')
+                        .val(formatDecimalID(h.CLAIM_QTY));
+
+                    $('#detailClaimBw')
+                        .val(formatDecimalID(h.CLAIM_BW));
+
+
+                    // =====================================
+                    // RECEIVE
+                    // =====================================
+
+                    $('#detailTerimaQty')
+                        .val(formatDecimalID(h.TOTAL_TERIMA_QTY));
+
+                    $('#detailTerimaBw')
+                        .val(formatDecimalID(h.TOTAL_TERIMA_BW));
+
+                    $('#detailBayarBw')
+                        .val(formatDecimalID(h.TOTAL_BAYAR_BW));
+
+
+                    // =====================================
+                    // TOTAL
+                    // =====================================
+
+                    $('#detailTotal')
+                        .val(formatMoneyID(h.TOTAL));
+
+
+                    // =====================================
+                    // OTHER
+                    // =====================================
+
+                    $('#detailTruck')
+                        .val(h.NO_TRUCK || '-');
+
+                    $('#detailDriver')
+                        .val(h.DRIVER || '-');
+
+                    $('#detailRemark')
+                        .val(h.REMARK || '-');
+
+                    // =====================================
+                    // SHOW
+                    // =====================================
+
+                    $('#poDetailView').modal('show');
+
+                },
+                'json'
+            );
+
         });
 
         // Click edit
@@ -2908,6 +3819,22 @@
 
                     $('#masterBeratEdit')
                         .val(formatDecimalID(h.BERAT));
+
+                    $('#masterJantanQtyEdit').val(
+                        formatDecimalID(h.JANTAN_QTY)
+                    );
+
+                    $('#masterJantanBwEdit').val(
+                        formatDecimalID(h.JANTAN_BW)
+                    );
+
+                    $('#masterBetinaQtyEdit').val(
+                        formatDecimalID(h.BETINA_QTY)
+                    );
+
+                    $('#masterBetinaBwEdit').val(
+                        formatDecimalID(h.BETINA_BW)
+                    );
 
                     $('#masterAvgBwEdit')
                         .val(formatDecimalID(h.AVG_BW));
@@ -3161,6 +4088,22 @@
                     JUMLAH: masterJumlah,
 
                     BERAT: masterBerat,
+
+                    JANTAN_QTY: parseDecimalID(
+                        $('#masterJantanQtyEdit').val()
+                    ),
+
+                    JANTAN_BW: parseDecimalID(
+                        $('#masterJantanBwEdit').val()
+                    ),
+
+                    BETINA_QTY: parseDecimalID(
+                        $('#masterBetinaQtyEdit').val()
+                    ),
+
+                    BETINA_BW: parseDecimalID(
+                        $('#masterBetinaBwEdit').val()
+                    ),
 
                     MATI_QTY: matiQty,
 

@@ -144,7 +144,7 @@ $route['report-production/export_pdf_item_balance'] = 'ReportProduction/export_p
 
 // REPORT ACCOUNTING
 $route['report-accounting/load_cost'] = 'ReportAccounting/load_cost';
-$route['report-accounting/load_sl'] = 'ReportAccounting/load_sl';
+$route['report-accounting/load_saving'] = 'ReportAccounting/load_saving';
 $route['report-accounting/export_excel_cost'] = 'ReportAccounting/export_excel_cost';
 $route['report-accounting/export_pdf_cost'] = 'ReportAccounting/export_pdf_cost';
 
@@ -158,9 +158,11 @@ $route['report-accounting/load_cashin'] = 'ReportAccounting/load_cashin';
 $route['report-accounting/export_excel_cashin'] = 'ReportAccounting/export_excel_cashin';
 $route['report-accounting/export_pdf_cashin'] = 'ReportAccounting/export_pdf_cashin';
 
+$route['report-accounting/export_excel_saving'] = 'ReportAccounting/export_excel_saving';
+
 $route['report-accounting/load_ar'] = 'ReportAccounting/load_ar';
 $route['report-accounting/load_ar_detail'] = 'ReportAccounting/load_ar_detail';
-$route['report-accounting/export_excel_ar'] = 'ReportAccounting/export_excel_ar';
+$route['report-accounting/export_ar_excel'] = 'ReportAccounting/export_ar_excel';
 $route['report-accounting/export_pdf_ar'] = 'ReportAccounting/export_pdf_ar';
 
 $route['report-accounting/load_daily_summary'] = 'ReportAccounting/load_daily_summary';
@@ -191,15 +193,14 @@ $route['report-closing-cost/export_excel_monthly_closing_cost'] = 'ReportClosing
 $route['report-closing-cost/export_pdf_monthly_closing_cost'] = 'ReportClosingCost/export_pdf_monthly_closing_cost';
 
 // REPORT CLOSING INVENTORY PRICE
-$route['report-closing-inventory-price/load_daily_inventory_price'] = 'ReportClosingInventoryPrice/load_daily_inventory_price';
-$route['report-closing-inventory-price/export_excel_daily_inventory_price'] = 'ReportClosingInventoryPrice/export_excel_daily_inventory_price';
-$route['report-closing-inventory-price/export_pdf_daily_inventory_price'] = 'ReportClosingInventoryPrice/export_pdf_daily_inventory_price';
+$route['report-closing-inventory-price'] =
+    'ReportClosingInventoryPrice/index';
 
-$route['report-closing-inventory-price'] = 'ReportClosingInventoryPrice/index';
+$route['report-closing-inventory-price/load_data'] =
+    'ReportClosingInventoryPrice/load_data';
 
-$route['report-closing-inventory-price/load_monthly_closing_inventory_price'] = 'ReportClosingInventoryPrice/load_monthly_closing_inventory_price';
-$route['report-closing-inventory-price/export_excel_monthly_inventory_price'] = 'ReportClosingInventoryPrice/export_excel_monthly_inventory_price';
-$route['report-closing-inventory-price/export_pdf_monthly_inventory_price'] = 'ReportClosingInventoryPrice/export_pdf_monthly_inventory_price';
+$route['report-closing-inventory-price/export_excel'] =
+    'ReportClosingInventoryPrice/export_excel';
 
 // REPORT CLOSING PL
 $route['report-closing-pl/load_daily_closing_pl'] = 'ReportClosingPl/load_daily_closing_pl';
@@ -213,23 +214,26 @@ $route['report-closing-pl/export_excel_monthly_closing_pl'] = 'ReportClosingPl/e
 $route['report-closing-pl/export_pdf_monthly_closing_pl'] = 'ReportClosingPl/export_pdf_monthly_closing_pl';
 
 // REPORT CLOSING SALES PL
-$route['report-closing-sales-pl/load_daily_sales_pl'] = 'ReportClosingSalesPl/load_daily_sales_pl';
-$route['report-closing-sales-pl/export_excel_daily_sales_pl'] = 'ReportClosingSalesPl/export_excel_daily_sales_pl';
-$route['report-closing-sales-pl/export_pdf_daily_sales_pl'] = 'ReportClosingSalesPl/export_pdf_daily_sales_pl';
+$route['report-closing-sales-pl'] =
+    'ReportClosingSalesPl/index';
 
-$route['report-closing-sales-pl'] = 'ReportClosingSalesPl/index';
+$route['report-closing-sales-pl/load_data'] =
+    'ReportClosingSalesPl/load_data';
 
-$route['report-closing-sales-pl/load_monthly_sales_pl'] = 'ReportClosingSalesPl/load_monthly_sales_pl';
-$route['report-closing-sales-pl/export_excel_monthly_sales_pl'] = 'ReportClosingSalesPl/export_excel_monthly_sales_pl';
-$route['report-closing-sales-pl/export_pdf_monthly_sales_pl'] = 'ReportClosingSalesPl/export_pdf_monthly_sales_pl';
-
-$route['report-closing-sales-pl/load_summary'] = 'ReportClosingSalesPl/load_summary';
-$route['report-closing-sales-pl/export_excel_summary'] = 'ReportClosingSalesPl/export_excel_summary';
-$route['report-closing-sales-pl/export_pdf_summary'] = 'ReportClosingSalesPl/export_pdf_summary';
+$route['report-closing-sales-pl/export_excel'] =
+    'ReportClosingSalesPl/export_excel';
 
 // REPORT CLOSING PROCESS 
 $route['closing-process'] = 'ReportClosingProcess/index';
 
 $route['closing-process/run'] = 'ReportClosingProcess/run_process';
+
+$route['sales/flag']   = 'Sales/flag_sales';
+$route['sales/unflag'] = 'Sales/unflag_sales';
+
+// Report Stock Opname
+$route['ReportStockOpname'] = 'ReportStockOpname/index';
+$route['ReportStockOpname/load_data'] = 'ReportStockOpname/load_data';
+$route['ReportStockOpname/export_excel'] = 'ReportStockOpname/export_excel';
 
 

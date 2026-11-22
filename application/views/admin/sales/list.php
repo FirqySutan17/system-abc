@@ -271,15 +271,32 @@
 </style>
 
 <!-- MODAL ADD SALES -->
-<div class="modal fade" id="salesAdd" tabindex="-1" aria-hidden="true">
+<div
+    class="modal fade"
+    id="salesAdd"
+    tabindex="-1"
+    aria-hidden="true">
+
     <div class="modal-dialog modal-xl">
-        <form id="fsalesAdd" enctype="multipart/form-data">
+
+        <form
+            id="fsalesAdd"
+            enctype="multipart/form-data">
 
             <div class="modal-content border-0 shadow-lg">
 
+                <!-- ====================================================== -->
+                <!-- HEADER MODAL -->
+                <!-- ====================================================== -->
+
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title fw-bold" style="color: #fff">
+
+                    <h5
+                        class="modal-title fw-bold"
+                        style="color:#fff;">
+
                         SALES - TAMBAH
+
                     </h5>
 
                     <button
@@ -287,28 +304,46 @@
                         class="btn-close btn-close-white"
                         data-bs-dismiss="modal">
                     </button>
+
                 </div>
+
+
+                <!-- ====================================================== -->
+                <!-- MODAL BODY -->
+                <!-- ====================================================== -->
 
                 <div class="modal-body">
 
-                    <!-- ========================================= -->
-                    <!-- HEADER -->
-                    <!-- ========================================= -->
+
+                    <!-- ================================================== -->
+                    <!-- INFORMASI SALES -->
+                    <!-- ================================================== -->
 
                     <div class="card border-0 shadow-sm mb-4">
 
                         <div class="card-header bg-light fw-bold">
+
                             INFORMASI SALES
+
                         </div>
+
 
                         <div class="card-body sales-card">
 
                             <div class="row g-3">
 
+
+                                <!-- ====================================== -->
                                 <!-- PLANT -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         Plant *
+
                                     </label>
 
                                     <select
@@ -317,12 +352,21 @@
                                         class="form-select"
                                         required>
                                     </select>
+
                                 </div>
 
+
+                                <!-- ====================================== -->
                                 <!-- SALES -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         No. Sales
+
                                     </label>
 
                                     <input
@@ -330,12 +374,21 @@
                                         class="form-control bg-light"
                                         readonly
                                         placeholder="AUTO GENERATE">
+
                                 </div>
 
+
+                                <!-- ====================================== -->
                                 <!-- DATE -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         Tanggal *
+
                                     </label>
 
                                     <input
@@ -343,12 +396,21 @@
                                         name="SALES_DATE"
                                         class="form-control"
                                         required>
+
                                 </div>
 
+
+                                <!-- ====================================== -->
                                 <!-- CUSTOMER -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         Customer *
+
                                     </label>
 
                                     <select
@@ -357,21 +419,43 @@
                                         required>
                                     </select>
 
+
                                     <input
                                         type="hidden"
                                         name="CUSTOMER"
                                         id="hiddenCustomerAdd">
+
                                 </div>
 
-                                <!-- PAYMENT -->
+
+                                <!-- ====================================== -->
+                                <!-- PEMBAYARAN -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold d-block">
+
+                                    <label
+                                        class="form-label fw-semibold d-block">
+
                                         Pembayaran
+
                                     </label>
 
-                                    <div class="mt-2" style="display: flex; width: 100%; padding-top: 10px">
 
-                                        <div class="form-check form-check-inline">
+                                    <div
+                                        class="mt-2"
+                                        style="
+                                            display:flex;
+                                            width:100%;
+                                            padding-top:10px;
+                                        ">
+
+
+                                        <!-- CASH -->
+
+                                        <div
+                                            class="form-check form-check-inline">
+
                                             <input
                                                 class="form-check-input"
                                                 type="radio"
@@ -379,35 +463,69 @@
                                                 value="CASH"
                                                 checked>
 
-                                            <label class="form-check-label">
+                                            <label
+                                                class="form-check-label">
+
                                                 CASH
+
                                             </label>
+
                                         </div>
 
-                                        <div class="form-check form-check-inline">
+
+                                        <!-- TRANSFER -->
+
+                                        <div
+                                            class="form-check form-check-inline">
+
                                             <input
                                                 class="form-check-input"
                                                 type="radio"
                                                 name="PEMBAYARAN"
                                                 value="TRANSFER">
 
-                                            <label class="form-check-label">
+                                            <label
+                                                class="form-check-label">
+
                                                 TRANSFER
+
                                             </label>
+
                                         </div>
 
                                     </div>
+
                                 </div>
 
-                                <!-- JENIS PAY -->
-                                <div class="col-md-3">
-                                    <label class="form-label fw-semibold d-block">
+
+                                <!-- ====================================== -->
+                                <!-- JENIS PAYMENT -->
+                                <!-- ====================================== -->
+
+                                <div class="col-md-4">
+
+                                    <label
+                                        class="form-label fw-semibold d-block">
+
                                         Jenis Pembayaran
+
                                     </label>
 
-                                    <div class="mt-2" style="display: flex; width: 100%; padding-top: 10px">
 
-                                        <div class="form-check form-check-inline">
+                                    <div
+                                        class="mt-2"
+                                        style="
+                                            display:flex;
+                                            width:100%;
+                                            padding-top:10px;
+                                        ">
+
+
+                                        <!-- LUNAS -->
+
+                                        <div
+                                            class="form-check form-check-inline">
+
                                             <input
                                                 class="form-check-input"
                                                 type="radio"
@@ -415,30 +533,52 @@
                                                 value="LUNAS"
                                                 checked>
 
-                                            <label class="form-check-label">
+                                            <label
+                                                class="form-check-label">
+
                                                 LUNAS
+
                                             </label>
+
                                         </div>
 
-                                        <div class="form-check form-check-inline">
+
+                                        <!-- TEMPO -->
+
+                                        <div
+                                            class="form-check form-check-inline">
+
                                             <input
                                                 class="form-check-input"
                                                 type="radio"
                                                 name="JENIS_PAY"
                                                 value="TEMPO">
 
-                                            <label class="form-check-label">
+                                            <label
+                                                class="form-check-label">
+
                                                 TEMPO
+
                                             </label>
+
                                         </div>
 
                                     </div>
+
                                 </div>
 
+
+                                <!-- ====================================== -->
                                 <!-- NOTA -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         No. Nota
+
                                     </label>
 
                                     <input
@@ -446,25 +586,114 @@
                                         name="NOTA"
                                         class="form-control"
                                         placeholder="Opsional..">
+
                                 </div>
 
-                                <!-- ATTACH -->
+
+                                <!-- ====================================== -->
+                                <!-- MODAL -->
+                                <!-- ====================================== -->
+
+                                <!-- <div class="col-md-4">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
+                                        Modal
+
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        name="MODAL"
+                                        id="modalAdd"
+                                        class="form-control rupiah-input text-end"
+                                        value="0"
+                                        placeholder="0">
+
+                                    <small
+                                        class="text-muted">
+
+                                        Nilai modal / cost internal.
+
+                                    </small>
+
+                                </div> -->
+
+                                <!-- ====================================== -->
+                                <!-- BIAYA -->
+                                <!-- ====================================== -->
+
+                                <div class="col-md-4">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
+                                        Biaya
+
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        name="BIAYA"
+                                        id="biayaAdd"
+                                        class="form-control rupiah-input text-end"
+                                        value="0"
+                                        placeholder="0">
+
+                                    <small
+                                        class="text-muted">
+
+                                        Tambahan biaya customer,
+                                        misalnya jasa potong ayam.
+
+                                    </small>
+
+                                </div>
+
+
+                                <!-- ====================================== -->
+                                <!-- ATTACHMENT -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-8">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         Attachment
+
                                     </label>
 
                                     <input
                                         type="file"
                                         name="ATTACHMENT"
                                         class="form-control"
-                                        accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.xls,.xlsx">
+                                        accept="
+                                            .jpg,
+                                            .jpeg,
+                                            .png,
+                                            .pdf,
+                                            .doc,
+                                            .docx,
+                                            .xls,
+                                            .xlsx
+                                        ">
+
                                 </div>
 
+
+                                <!-- ====================================== -->
                                 <!-- REMARK -->
+                                <!-- ====================================== -->
+
                                 <div class="col-md-12">
-                                    <label class="form-label fw-semibold">
+
+                                    <label
+                                        class="form-label fw-semibold">
+
                                         Remark
+
                                     </label>
 
                                     <textarea
@@ -472,24 +701,39 @@
                                         class="form-control"
                                         placeholder="Opsional.."
                                         rows="2"></textarea>
+
                                 </div>
 
                             </div>
 
                         </div>
+
                     </div>
 
-                    <!-- ========================================= -->
-                    <!-- DETAIL -->
-                    <!-- ========================================= -->
+
+
+                    <!-- ================================================== -->
+                    <!-- DETAIL ITEM -->
+                    <!-- ================================================== -->
 
                     <div class="card border-0 shadow-sm">
 
-                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+
+                        <div
+                            class="
+                                card-header
+                                bg-light
+                                d-flex
+                                justify-content-between
+                                align-items-center
+                            ">
 
                             <span class="fw-bold">
+
                                 DETAIL ITEM
+
                             </span>
+
 
                             <button
                                 type="button"
@@ -497,150 +741,613 @@
                                 id="addDetailRowAdd">
 
                                 <i class="fa fa-plus me-1"></i>
+
                                 Tambah Item
 
                             </button>
 
                         </div>
 
+
                         <div class="card-body">
+
 
                             <div class="table-responsive">
 
-                                <table class="table table-bordered align-middle" id="salesDetailTableAdd">
+                                <table
+                                    class="
+                                        table
+                                        table-bordered
+                                        align-middle
+                                    "
+                                    id="salesDetailTableAdd">
+
+
                                     <thead class="table-light">
+
                                         <tr>
-                                            <th width="30%" class="text-center">
+
+
+                                            <!-- MATERIAL -->
+
+                                            <th
+                                                width="25%"
+                                                class="text-center">
+
                                                 MATERIAL
+
                                             </th>
-                                            <th width="15%" class="text-center">
-                                                JUMLAH
+
+
+                                            <!-- BASIS -->
+
+                                            <th
+                                                width="12%"
+                                                class="text-center">
+
+                                                BASIS
+
                                             </th>
-                                            <th width="15%" class="text-center">
+
+
+                                            <!-- EKOR -->
+
+                                            <th
+                                                width="13%"
+                                                class="text-center">
+
+                                                EKOR
+
+                                            </th>
+
+
+                                            <!-- BERAT -->
+
+                                            <th
+                                                width="13%"
+                                                class="text-center">
+
                                                 BERAT
+
                                             </th>
-                                            <th width="18%" class="text-center">
-                                                HARGA / KG
+
+
+                                            <!-- HARGA -->
+
+                                            <th
+                                                width="17%"
+                                                class="text-center">
+
+                                                HARGA
+
                                             </th>
-                                            <th width="18%" class="text-center">
+
+
+                                            <!-- TOTAL -->
+
+                                            <th
+                                                width="16%"
+                                                class="text-center">
+
                                                 TOTAL
+
                                             </th>
-                                            <th width="4%" class="text-center">
+
+
+                                            <!-- ACTION -->
+
+                                            <th
+                                                width="4%"
+                                                class="text-center">
+
                                                 #
+
                                             </th>
+
                                         </tr>
+
                                     </thead>
 
-                                    <tbody></tbody>
+
+                                    <tbody>
+
+                                        <!--
+                                            Row akan di-generate oleh JS
+                                            menggunakan addDetailRow()
+                                        -->
+
+                                    </tbody>
 
                                 </table>
 
                             </div>
 
-                            <div class="text-end mt-3">
 
-                                <h4 class="fw-bold text-primary mb-0">
-                                    GRAND TOTAL :
-                                    <span id="grandTotalDisplay">
+                            <!-- BASE SALES -->
+
+                            <div
+                                class="
+                                    text-end
+                                    mt-3
+                                ">
+
+                                <div
+                                    class="
+                                        fw-semibold
+                                        text-muted
+                                    ">
+
+                                    BASE SALES
+
+                                </div>
+
+
+                                <h4
+                                    class="
+                                        fw-bold
+                                        text-primary
+                                        mb-0
+                                    ">
+
+                                    Rp
+
+                                    <span
+                                        id="grandTotalDisplay">
+
                                         0
+
                                     </span>
+
                                 </h4>
 
                             </div>
 
                         </div>
+
                     </div>
 
-                    <!-- SAVING -->
-                    <div class="card border-0 shadow-sm mb-4 mt-3">
-                        <div class="card-header bg-light fw-bold">
-                            <i class="ti ti-pig-money me-2"></i>
+
+
+                    <!-- ================================================== -->
+                    <!-- CUSTOMER SAVING -->
+                    <!-- ================================================== -->
+
+                    <div
+                        class="
+                            card
+                            border-0
+                            shadow-sm
+                            mb-4
+                            mt-3
+                        ">
+
+
+                        <div
+                            class="card-header bg-light fw-bold">
+
+                            <i
+                                class="
+                                    ti
+                                    ti-pig-money
+                                    me-2
+                                "></i>
+
                             CUSTOMER SAVING
+
                         </div>
+
+
                         <div class="card-body">
-                            <p class="section-description mb-3">
-                                Tambahkan tabungan customer apabila ada potongan yang akan disimpan sebagai saldo/tabungan.
+
+                            <p
+                                class="
+                                    section-description
+                                    mb-3
+                                ">
+                                Masukkan Saving dan pilih basis perhitungannya.
+                                Untuk basis EKOR atau BERAT, total Saving dihitung
+                                otomatis berdasarkan total Sales.
+                                Untuk basis BON, nominal Saving dimasukkan langsung.
                             </p>
+
                             <div class="table-responsive">
-                                <table class="table saving-table table-bordered align-middle" id="savingTableAdd">
+
+
+                                <table
+                                    class="
+                                        table
+                                        saving-table
+                                        table-bordered
+                                        align-middle
+                                    "
+                                    id="savingTableAdd">
+
                                     <thead>
                                         <tr>
-                                            <th style="width:35%">Customer</th>
-                                            <th style="width:20%">Saving Amount</th>
-                                            <th>Remark</th>
+
+                                            <th style="width:27%">
+                                                Customer
+                                            </th>
+
+                                            <th style="width:15%">
+                                                Basis
+                                            </th>
+
+                                            <th style="width:18%">
+                                                Saving / Satuan
+                                            </th>
+
+                                            <th style="width:18%">
+                                                Total Saving
+                                            </th>
+
+                                            <th>
+                                                Remark
+                                            </th>
+                                            <th style="width:7%">
+                                                Action
+                                            </th>
+
                                         </tr>
                                     </thead>
-                                    <tbody></tbody>
+
+                                    <tbody>
+
+                                        <!--
+                                            Saving row akan dibuat
+                                            oleh JavaScript.
+                                        -->
+
+                                    </tbody>
+
                                 </table>
-                            </div>
-                            <div class="saving-footer mt-3">
-                                <div class="saving-total">
-                                    <span>Total Saving</span>
-                                    <strong id="savingGrandTotalAdd">Rp 0</strong>
+
+                                <div class="mt-2">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        id="addSavingAdd">
+
+                                        <i class="fa fa-plus"></i>
+                                        Tambah Saving
+
+                                    </button>
                                 </div>
+
                             </div>
+
+                            <div
+                                class="
+                                    saving-footer
+                                    mt-3
+                                ">
+
+                                <div
+                                    class="
+                                        saving-total
+                                    ">
+
+                                    <span>
+
+                                        Total Saving
+
+                                    </span>
+
+
+                                    <strong
+                                        id="savingGrandTotalAdd">
+
+                                        Rp 0
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
                         </div>
+
                     </div>
 
+
+
+                    <!-- ================================================== -->
                     <!-- PAYMENT SUMMARY -->
-                    <div class="card border-0 shadow-sm mb-3">
-                        <div class="card-header bg-light fw-bold">
-                            <i class="ti ti-cash-banknote me-2"></i>
+                    <!-- ================================================== -->
+
+                    <div
+                        class="
+                            card
+                            border-0
+                            shadow-sm
+                            mb-3
+                        ">
+
+
+                        <div
+                            class="card-header bg-light fw-bold">
+
+                            <i
+                                class="
+                                    ti
+                                    ti-cash-banknote
+                                    me-2
+                                "></i>
+
                             PAYMENT SUMMARY
+
                         </div>
+
+
                         <div class="card-body">
-                            <p class="section-description mb-3">
-                                Ringkasan pembayaran customer. Total pembayaran terdiri dari nilai penjualan (Sales) dan nominal tabungan (Saving).
+
+
+                            <p
+                                class="
+                                    section-description
+                                    mb-3
+                                ">
+
+                                Ringkasan nilai transaksi customer.
+                                Grand Outstanding terdiri dari
+                                Sales dan Saving.
+
                             </p>
-                            <div class="table-responsive">
-                                <table class="table payment-table table-bordered align-middle" id="paymentSummaryTableAdd">
-                                    <thead>
-                                        <tr>
-                                            <th style="width:40%">Customer</th>
-                                            <th class="text-end">Sales</th>
-                                            <th class="text-end">Saving</th>
-                                            <th class="text-end">Total Payment</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                            <div class="payment-footer mt-4">
-                                <div class="payment-summary-box">
-                                    <div class="payment-row">
-                                        <span>Discount</span>
+
+
+                            <div
+                                class="
+                                    payment-footer
+                                    mt-2
+                                ">
+
+
+                                <div
+                                    class="
+                                        payment-summary-box
+                                    ">
+
+
+                                    <!-- ================================== -->
+                                    <!-- BASE SALES -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+
+                                        <span>
+
+                                            Base Sales
+
+                                        </span>
+
+
+                                        <strong
+                                            id="grandSalesAdd">
+
+                                            Rp 0
+
+                                        </strong>
+
+                                    </div>
+
+                                    <!-- ================================== -->
+                                    <!-- MODAL / EKOR -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+                                        <span>
+                                            Modal / Ekor
+                                        </span>
+
+                                        <strong
+                                            id="modalPerEkorAdd">
+                                            Rp 0
+                                        </strong>
+                                    </div>
+
+                                    <!-- ================================== -->
+                                    <!-- BIAYA -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+
+                                        <span>
+
+                                            Biaya
+
+                                        </span>
+
+
+                                        <strong
+                                            id="grandBiayaAdd">
+
+                                            Rp 0
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    <!-- ================================== -->
+                                    <!-- DISCOUNT -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+
+                                        <span>
+
+                                            Discount
+
+                                        </span>
+
+
                                         <div>
+
                                             <input
                                                 id="discountAdd"
+                                                name="DISCOUNT"
                                                 type="text"
-                                                class="form-control rupiah-input text-end"
+                                                class="
+                                                    form-control
+                                                    rupiah-input
+                                                    text-end
+                                                "
                                                 value="0">
 
-                                            <input type="hidden" id="grandSavingAddHidden"/>
-                                            
                                         </div>
+
                                     </div>
-                                    <div class="payment-row">
-                                        <span>Total Sales</span>
-                                        <strong id="grandSalesAdd">Rp 0</strong>
+
+
+                                    <!-- ================================== -->
+                                    <!-- ROUNDING -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+
+                                        <span>
+
+                                            Pembulatan
+
+                                        </span>
+
+
+                                        <div>
+
+                                            <input
+                                                id="roundingAdd"
+                                                name="ROUNDING"
+                                                type="text"
+                                                class="
+                                                    form-control
+                                                    rupiah-input
+                                                    text-end
+                                                "
+                                                value="0"
+                                                placeholder="0">
+
+                                        </div>
+
                                     </div>
-                                    <div class="payment-row">
-                                        <span>Total Saving</span>
-                                        <strong id="grandSavingAdd">Rp 0</strong>
-                                    </div>
+
+
                                     <hr>
-                                    <div class="payment-row payment-grand">
-                                        <span>Grand Payment</span>
-                                        <strong id="grandPaymentAdd">Rp 0</strong>
+
+
+                                    <!-- ================================== -->
+                                    <!-- SALES AMOUNT -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+
+                                        <span>
+
+                                            Sales Amount
+
+                                        </span>
+
+
+                                        <strong
+                                            id="salesComponentAdd">
+
+                                            Rp 0
+
+                                        </strong>
+
                                     </div>
+
+
+                                    <!-- ================================== -->
+                                    <!-- SAVING -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                        ">
+
+                                        <span>
+
+                                            Total Saving
+
+                                        </span>
+
+
+                                        <strong
+                                            id="grandSavingAdd">
+
+                                            Rp 0
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    <hr>
+
+
+                                    <!-- ================================== -->
+                                    <!-- GRAND OUTSTANDING -->
+                                    <!-- ================================== -->
+
+                                    <div
+                                        class="
+                                            payment-row
+                                            payment-grand
+                                        ">
+
+                                        <span>
+
+                                            Grand Outstanding
+
+                                        </span>
+
+
+                                        <strong
+                                            id="grandPaymentAdd">
+
+                                            Rp 0
+
+                                        </strong>
+
+                                    </div>
+
                                 </div>
+
                             </div>
+
                         </div>
+
                     </div>
 
                 </div>
 
+
+
+                <!-- ====================================================== -->
+                <!-- FOOTER -->
+                <!-- ====================================================== -->
+
                 <div class="modal-footer">
+
 
                     <button
                         type="button"
@@ -651,11 +1358,13 @@
 
                     </button>
 
+
                     <button
                         type="submit"
                         class="btn btn-primary">
 
                         <i class="fa fa-save me-1"></i>
+
                         Simpan Sales
 
                     </button>
@@ -665,7 +1374,9 @@
             </div>
 
         </form>
+
     </div>
+
 </div>
 
 <!-- MODAL EDIT SALES -->
@@ -962,15 +1673,19 @@
 
                                         <tr>
 
-                                            <th width="30%" class="text-center">
+                                            <th width="25%" class="text-center">
                                                 MATERIAL
                                             </th>
 
-                                            <th width="15%" class="text-center">
+                                            <th width="12%" class="text-center">
+                                                BASIS
+                                            </th>
+
+                                            <th width="13%" class="text-center">
                                                 JUMLAH
                                             </th>
 
-                                            <th width="15%" class="text-center">
+                                            <th width="13%" class="text-center">
                                                 BERAT
                                             </th>
 
@@ -1018,9 +1733,19 @@
 
                     <!-- SAVING EDIT -->
                     <div class="card border-0 shadow-sm mb-4 mt-3">
-                        <div class="card-header bg-light fw-bold">
-                            <i class="ti ti-pig-money me-2"></i>
-                            CUSTOMER SAVING
+                        <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="ti ti-pig-money me-2"></i>
+                                CUSTOMER SAVING
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary"
+                                id="addSavingEdit">
+                                <i class="ti ti-plus me-1"></i>
+                                Tambah Saving
+                            </button>
                         </div>
                         <div class="card-body">
                             <p class="section-description mb-3">
@@ -1030,9 +1755,12 @@
                                 <table class="table saving-table table-bordered align-middle" id="savingTableEdit">
                                     <thead>
                                         <tr>
-                                            <th style="width:35%">Customer</th>
-                                            <th style="width:20%">Saving Amount</th>
+                                            <th style="width:30%">Customer</th>
+                                            <th style="width:15%">Basis</th>
+                                            <th style="width:20%">Saving / Satuan</th>
+                                            <th style="width:20%">Total Saving</th>
                                             <th>Remark</th>
+                                            <th style="width:7%">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody></tbody>
@@ -1053,50 +1781,135 @@
                             <i class="ti ti-cash-banknote me-2"></i>
                             PAYMENT SUMMARY
                         </div>
+
                         <div class="card-body">
+
                             <div class="table-responsive">
-                                <table class="table payment-table table-bordered align-middle" id="paymentSummaryTableEdit">
+                                <table
+                                    class="table payment-table table-bordered align-middle"
+                                    id="paymentSummaryTableEdit">
+
                                     <thead>
                                         <tr>
                                             <th style="width:40%">Customer</th>
-                                            <th class="text-end">Sales</th>
+                                            <th class="text-end">Sales Component</th>
                                             <th class="text-end">Saving</th>
-                                            <th class="text-end">Total Payment</th>
+                                            <th class="text-end">Grand Outstanding</th>
                                         </tr>
                                     </thead>
+
                                     <tbody></tbody>
+
                                 </table>
                             </div>
+
+
                             <div class="payment-footer mt-4">
+
                                 <div class="payment-summary-box">
+
+                                    <!-- BASE SALES -->
+                                    <div class="payment-row">
+                                        <span>Base Sales</span>
+                                        <strong id="grandSalesEdit">
+                                            Rp 0
+                                        </strong>
+                                    </div>
+
+
+                                    <!-- MODAL / EKOR -->
+                                    <div class="payment-row">
+                                        <span>Modal / Ekor</span>
+                                        <strong id="modalPerEkorEdit">
+                                            Rp 0
+                                        </strong>
+                                    </div>
+
+
+                                    <!-- BIAYA -->
+                                    <div class="payment-row">
+                                        <span>Biaya</span>
+
+                                        <div>
+                                            <input
+                                                id="biayaEdit"
+                                                type="text"
+                                                class="form-control rupiah-input text-end"
+                                                value="0">
+                                        </div>
+                                    </div>
+
+
+                                    <!-- DISCOUNT -->
                                     <div class="payment-row">
                                         <span>Discount</span>
+
                                         <div>
                                             <input
                                                 id="discountEdit"
                                                 type="text"
                                                 class="form-control rupiah-input text-end"
                                                 value="0">
-
-                                            <input type="hidden" id="grandSavingEditHidden"/>
-                                            
                                         </div>
                                     </div>
+
+
+                                    <!-- ROUNDING -->
                                     <div class="payment-row">
-                                        <span>Total Sales</span>
-                                        <strong id="grandSalesEdit">Rp 0</strong>
+                                        <span>Rounding</span>
+
+                                        <div>
+                                            <input
+                                                id="roundingEdit"
+                                                type="text"
+                                                class="form-control rupiah-input text-end"
+                                                value="0">
+                                        </div>
                                     </div>
+
+
+                                    <!-- SALES COMPONENT -->
+                                    <div class="payment-row">
+                                        <span>Sales Component</span>
+
+                                        <strong id="salesComponentEdit">
+                                            Rp 0
+                                        </strong>
+                                    </div>
+
+
+                                    <hr>
+
+
+                                    <!-- SAVING -->
                                     <div class="payment-row">
                                         <span>Total Saving</span>
-                                        <strong id="grandSavingEdit">Rp 0</strong>
+
+                                        <strong id="grandSavingEdit">
+                                            Rp 0
+                                        </strong>
                                     </div>
-                                    <hr>
+
+
+                                    <!-- GRAND OUTSTANDING -->
                                     <div class="payment-row payment-grand">
-                                        <span>Grand Payment</span>
-                                        <strong id="grandPaymentEdit">Rp 0</strong>
+                                        <span>Grand Outstanding</span>
+
+                                        <strong id="grandPaymentEdit">
+                                            Rp 0
+                                        </strong>
                                     </div>
+
+
+                                    <input
+                                        type="hidden"
+                                        id="grandSavingEditHidden"
+                                        value="0">
+
                                 </div>
+
                             </div>
+
                         </div>
                     </div>
 
@@ -1136,11 +1949,17 @@
 </div>
 
 <script>
-    var state = { page: 1, limit: 10, search: '', order: 'SALES', dir: 'ASC' };
+    var state = {
+        page: 1,
+        limit: 10,
+        search: '',
+        order: 'CREATED_AT',
+        dir: 'DESC'
+    };
 
     const salesState = {
-        savingRowAdd: null,
-        savingRowEdit: null
+        savingRowsAdd: [],
+        savingRowsEdit: []
     };
 
     function getCustomerLabel(selector) {
@@ -1173,126 +1992,914 @@
         return remark;
     }
 
-    function syncSavingRowAdd() {
-        let customerId = $('#hiddenCustomerAdd').val();
+    function syncSavingRowAdd()
+    {
+        let customerId =
+            $('#hiddenCustomerAdd').val();
 
         if (!customerId) {
-            salesState.savingRowAdd = null;
+
+            salesState.savingRowsAdd = [];
+
             renderSavingTableAdd();
+
             refreshPaymentSummaryAdd();
+
             return;
         }
 
-        salesState.savingRowAdd = {
-            customer: customerId,
-            customer_name: getCustomerLabel('#customerAdd'),
-            saving: salesState.savingRowAdd ? salesState.savingRowAdd.saving : 0,
-            remark: salesState.savingRowAdd ? salesState.savingRowAdd.remark : ''
-        };
+        let customerName =
+            getCustomerLabel('#customerAdd');
+
+        /*
+        |----------------------------------------------------------------------
+        | Jika belum ada Saving
+        |----------------------------------------------------------------------
+        */
+
+        if (
+            !Array.isArray(
+                salesState.savingRowsAdd
+            )
+            ||
+            salesState.savingRowsAdd.length === 0
+        ) {
+
+            salesState.savingRowsAdd = [
+                {
+                    customer:
+                        customerId,
+
+                    customer_name:
+                        customerName,
+
+                    basis:
+                        'BERAT',
+
+                    rate:
+                        0,
+
+                    saving:
+                        0,
+
+                    remark:
+                        ''
+                }
+            ];
+
+        } else {
+
+            /*
+            |------------------------------------------------------------------
+            | Jika Saving sudah ada, update customer
+            | pada seluruh row
+            |------------------------------------------------------------------
+            */
+
+            salesState.savingRowsAdd
+                .forEach(function (row) {
+
+                    row.customer =
+                        customerId;
+
+                    row.customer_name =
+                        customerName;
+
+                });
+
+        }
+
+        recalcSavingAdd();
 
         renderSavingTableAdd();
+
         refreshPaymentSummaryAdd();
     }
 
-    function syncSavingRowEdit(customerId, customerName, savingAmount, remark) {
+    function syncSavingRowEdit(
+        customerId,
+        customerName,
+        savingAmount,
+        savingBasis,
+        savingRate,
+        remark
+    ) {
         if (!customerId) {
-            salesState.savingRowEdit = null;
+
+            salesState.savingRowsEdit = [];
+
             renderSavingTableEdit();
             refreshPaymentSummaryEdit();
+
             return;
         }
 
-        salesState.savingRowEdit = {
-            customer: customerId,
-            customer_name: customerName || customerId,
-            saving: parseFloat(savingAmount || 0),
-            remark: remark || ''
-        };
+        /*
+        |--------------------------------------------------------------------------
+        | Jika Saving Edit belum ada
+        |--------------------------------------------------------------------------
+        */
 
+        if (
+            !Array.isArray(
+                salesState.savingRowsEdit
+            )
+            ||
+            salesState.savingRowsEdit.length === 0
+        ) {
+
+            salesState.savingRowsEdit = [
+                {
+                    customer:
+                        customerId,
+
+                    customer_name:
+                        customerName || customerId,
+
+                    saving:
+                        parseFloat(
+                            savingAmount || 0
+                        ),
+
+                    basis:
+                        (
+                            savingBasis || 'BERAT'
+                        ).toUpperCase(),
+
+                    rate:
+                        parseFloat(
+                            savingRate || 0
+                        ),
+
+                    remark:
+                        remark || ''
+                }
+            ];
+
+        } else {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Jika Saving sudah ada
+            | Update customer pada seluruh row
+            |--------------------------------------------------------------------------
+            */
+
+            salesState.savingRowsEdit
+                .forEach(function (row) {
+
+                    row.customer =
+                        customerId;
+
+                    row.customer_name =
+                        customerName || customerId;
+
+                });
+        }
+
+        recalcSavingEdit();
         renderSavingTableEdit();
         refreshPaymentSummaryEdit();
     }
 
-    function renderSavingTableAdd() {
+    function renderSavingTableAdd()
+    {
         let tbody = $('#savingTableAdd tbody');
+
         tbody.empty();
 
-        if (!salesState.savingRowAdd) {
-            tbody.append(`
-                <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                        Pilih customer terlebih dahulu
-                    </td>
-                </tr>
-            `);
-            $('#savingGrandTotalAdd').text('Rp 0');
+        if (
+            !Array.isArray(salesState.savingRowsAdd)
+            ||
+            salesState.savingRowsAdd.length === 0
+        ) {
+
             return;
         }
 
-        let row = salesState.savingRowAdd;
+        salesState.savingRowsAdd.forEach(function (row, index) {
 
-        tbody.append(`
-            <tr>
-                <td>${row.customer_name}</td>
-                <td>
-                    <input
-                        type="text"
-                        class="form-control rupiah-input saving-input-add text-end"
-                        value="${formatRupiah(row.saving)}">
-                </td>
-                <td>
-                    <input
-                        type="text"
-                        class="form-control saving-remark-add"
-                        value="${row.remark || ''}">
-                </td>
-            </tr>
-        `);
+            let basis =
+                (row.basis || 'BERAT').toUpperCase();
 
-        $('#savingGrandTotalAdd').text(
-            'Rp ' + formatRupiah(row.saving || 0)
-        );
+            let isBon =
+                basis === 'BON';
+
+            let rateValue =
+                isBon
+                    ? row.saving
+                    : row.rate;
+
+            let inputLabel =
+                isBon
+                    ? 'Nominal Saving'
+                    : 'Rate';
+
+            let inputClass =
+                isBon
+                    ? 'saving-bon-add'
+                    : 'saving-rate-add';
+
+            tbody.append(`
+                <tr data-saving-index="${index}">
+
+                    <td>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm"
+                            value="${row.customer_name || ''}"
+                            readonly
+                        >
+                    </td>
+
+                    <td>
+                        <select
+                            class="form-select form-select-sm saving-basis-add"
+                        >
+                            <option
+                                value="EKOR"
+                                ${basis === 'EKOR' ? 'selected' : ''}
+                            >
+                                EKOR
+                            </option>
+
+                            <option
+                                value="BERAT"
+                                ${basis === 'BERAT' ? 'selected' : ''}
+                            >
+                                BERAT
+                            </option>
+
+                            <option
+                                value="BON"
+                                ${basis === 'BON' ? 'selected' : ''}
+                            >
+                                BON
+                            </option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm ${inputClass}"
+                            value="${formatRupiah(rateValue || 0)}"
+                            placeholder="${inputLabel}"
+                        >
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm saving-total-add"
+                            value="${formatRupiah(row.saving || 0)}"
+                            readonly
+                        >
+                    </td>
+
+                    <td>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm saving-remark-add"
+                            value="${row.remark || ''}"
+                            placeholder="Remark"
+                        >
+                    </td>
+
+                    <td class="text-center">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-danger remove-saving-add"
+                            data-index="${index}"
+                        >
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+
+                </tr>
+            `);
+        });
     }
 
-    function renderSavingTableEdit() {
-        let tbody = $('#savingTableEdit tbody');
-        tbody.empty();
+    // function updateSavingRateAdd() {
 
-        if (!salesState.savingRowEdit) {
-            tbody.append(`
-                <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                        Customer belum dipilih
-                    </td>
-                </tr>
-            `);
-            $('#savingGrandTotalEdit').text('Rp 0');
+    //     if (
+    //         !salesState.savingRowAdd
+    //     ) {
+    //         return;
+    //     }
+
+    //     let totalQty = 0;
+
+    //     let totalWeight = 0;
+
+    //     $('#salesDetailTableAdd tbody tr')
+    //         .each(function () {
+
+    //             totalQty +=
+    //                 parseDecimalID(
+    //                     $(this)
+    //                         .find('.jumlah')
+    //                         .val()
+    //                 );
+
+    //             totalWeight +=
+    //                 parseDecimalID(
+    //                     $(this)
+    //                         .find('.berat')
+    //                         .val()
+    //                 );
+
+    //         });
+
+    //     totalQty =
+    //         parseFloat(
+    //             totalQty.toFixed(2)
+    //         );
+
+    //     totalWeight =
+    //         parseFloat(
+    //             totalWeight.toFixed(2)
+    //         );
+
+    //     let saving =
+    //         parseRupiah(
+    //             salesState.savingRowAdd.saving || 0
+    //         );
+
+    //     let basis =
+    //         salesState.savingRowAdd.basis
+    //         || 'BERAT';
+
+    //     let denominator =
+    //         basis === 'EKOR'
+    //             ? totalQty
+    //             : totalWeight;
+
+    //     let rate = 0;
+
+    //     if (
+    //         denominator > 0
+    //         &&
+    //         saving > 0
+    //     ) {
+
+    //         rate =
+    //             Math.round(
+    //                 saving / denominator
+    //             );
+
+    //     }
+
+    //     salesState.savingRowAdd.rate =
+    //         rate;
+
+    //     $('#savingTableAdd .saving-rate-add')
+    //         .val(
+    //             formatRupiah(rate)
+    //         );
+    // }
+
+    function recalcSavingAdd()
+    {
+        if (
+            !Array.isArray(
+                salesState.savingRowsAdd
+            )
+        ) {
             return;
         }
 
-        let row = salesState.savingRowEdit;
+        let totalQty = 0;
+        let totalWeight = 0;
 
-        tbody.append(`
-            <tr>
-                <td>${row.customer_name}</td>
-                <td>
-                    <input
-                        type="text"
-                        class="form-control rupiah-input saving-input-edit text-end"
-                        value="${formatRupiah(row.saving)}">
-                </td>
-                <td>
-                    <input
-                        type="text"
-                        class="form-control saving-remark-edit"
-                        value="${row.remark || ''}">
-                </td>
-            </tr>
-        `);
+        $('#salesDetailTableAdd tbody tr')
+            .each(function () {
 
-        $('#savingGrandTotalEdit').text(
-            'Rp ' + formatRupiah(row.saving || 0)
-        );
+                totalQty +=
+                    parseDecimalID(
+                        $(this)
+                            .find('.jumlah')
+                            .val()
+                    ) || 0;
+
+                totalWeight +=
+                    parseDecimalID(
+                        $(this)
+                            .find('.berat')
+                            .val()
+                    ) || 0;
+
+            });
+
+        totalQty =
+            parseFloat(
+                totalQty.toFixed(2)
+            );
+
+        totalWeight =
+            parseFloat(
+                totalWeight.toFixed(2)
+            );
+
+        let grandSaving = 0;
+
+        salesState.savingRowsAdd
+            .forEach(function (row, index) {
+
+                let basis =
+                    (
+                        row.basis
+                        || 'BERAT'
+                    ).toUpperCase();
+
+                let amount = 0;
+
+                /*
+                |--------------------------------------------------------------
+                | BON
+                |--------------------------------------------------------------
+                | Nominal Saving diinput langsung
+                */
+
+                if (basis === 'BON') {
+
+                    amount =
+                        parseRupiah(
+                            row.saving || 0
+                        );
+
+                }
+
+                /*
+                |--------------------------------------------------------------
+                | EKOR
+                |--------------------------------------------------------------
+                | Total Ekor x Rate
+                */
+
+                else if (basis === 'EKOR') {
+
+                    let rate =
+                        parseRupiah(
+                            row.rate || 0
+                        );
+
+                    amount =
+                        totalQty * rate;
+
+                    amount =
+                        Math.round(amount);
+
+                }
+
+                /*
+                |--------------------------------------------------------------
+                | BERAT
+                |--------------------------------------------------------------
+                | Total Berat x Rate
+                */
+
+                else {
+
+                    let rate =
+                        parseRupiah(
+                            row.rate || 0
+                        );
+
+                    amount =
+                        totalWeight * rate;
+
+                    amount =
+                        Math.round(amount);
+
+                }
+
+                row.saving =
+                    amount;
+
+                grandSaving +=
+                    amount;
+
+                /*
+                |--------------------------------------------------------------
+                | Update total pada row
+                |--------------------------------------------------------------
+                */
+
+                $('#savingTableAdd tbody tr')
+                    .eq(index)
+                    .find('.saving-total-add')
+                    .val(
+                        formatRupiah(
+                            amount
+                        )
+                    );
+
+            });
+
+        grandSaving =
+            Math.round(
+                grandSaving
+            );
+
+        $('#savingGrandTotalAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    grandSaving
+                )
+            );
+    }
+
+    function renderSavingTableEdit()
+    {
+        let tbody =
+            $('#savingTableEdit tbody');
+
+        tbody.empty();
+
+        if (
+            !Array.isArray(
+                salesState.savingRowsEdit
+            )
+            ||
+            salesState.savingRowsEdit.length === 0
+        ) {
+
+            tbody.append(`
+                <tr>
+                    <td
+                        colspan="6"
+                        class="text-center text-muted py-3">
+                        Belum ada Saving
+                    </td>
+                </tr>
+            `);
+
+            $('#savingGrandTotalEdit')
+                .text('Rp 0');
+
+            return;
+        }
+
+        salesState.savingRowsEdit
+            .forEach(function (row, index) {
+
+                let basis =
+                    (
+                        row.basis
+                        || 'BERAT'
+                    ).toUpperCase();
+
+                let isBon =
+                    basis === 'BON';
+
+                let inputValue =
+                    isBon
+                        ? row.saving
+                        : row.rate;
+
+                let inputPlaceholder =
+                    isBon
+                        ? 'Nominal Saving'
+                        : 'Rate';
+
+                let inputClass =
+                    isBon
+                        ? 'saving-bon-edit'
+                        : 'saving-rate-edit';
+
+                tbody.append(`
+                    <tr data-saving-index="${index}">
+
+                        <!-- CUSTOMER -->
+                        <td>
+                            ${row.customer_name || '-'}
+                        </td>
+
+                        <!-- BASIS -->
+                        <td>
+                            <select
+                                class="
+                                    form-select
+                                    form-select-sm
+                                    saving-basis-edit
+                                ">
+
+                                <option
+                                    value="EKOR"
+                                    ${
+                                        basis === 'EKOR'
+                                            ? 'selected'
+                                            : ''
+                                    }>
+                                    EKOR
+                                </option>
+
+                                <option
+                                    value="BERAT"
+                                    ${
+                                        basis === 'BERAT'
+                                            ? 'selected'
+                                            : ''
+                                    }>
+                                    BERAT
+                                </option>
+
+                                <option
+                                    value="BON"
+                                    ${
+                                        basis === 'BON'
+                                            ? 'selected'
+                                            : ''
+                                    }>
+                                    BON
+                                </option>
+
+                            </select>
+                        </td>
+
+                        <!-- RATE / NOMINAL -->
+                        <td>
+                            <input
+                                type="text"
+                                class="
+                                    form-control
+                                    form-control-sm
+                                    rupiah-input
+                                    ${inputClass}
+                                    text-end
+                                "
+                                value="${formatRupiah(
+                                    inputValue || 0
+                                )}"
+                                placeholder="${inputPlaceholder}">
+                        </td>
+
+                        <!-- TOTAL SAVING -->
+                        <td>
+                            <input
+                                type="text"
+                                class="
+                                    form-control
+                                    form-control-sm
+                                    saving-total-edit
+                                    text-end
+                                    bg-light
+                                    fw-bold
+                                "
+                                value="${formatRupiah(
+                                    row.saving || 0
+                                )}"
+                                readonly>
+                        </td>
+
+                        <!-- REMARK -->
+                        <td>
+                            <input
+                                type="text"
+                                class="
+                                    form-control
+                                    form-control-sm
+                                    saving-remark-edit
+                                "
+                                value="${row.remark || ''}"
+                                placeholder="Remark">
+                        </td>
+
+                        <!-- DELETE -->
+                        <td class="text-center">
+                            <button
+                                type="button"
+                                class="
+                                    btn
+                                    btn-sm
+                                    btn-danger
+                                    remove-saving-edit
+                                "
+                                data-index="${index}">
+
+                                <i class="fa fa-trash"></i>
+
+                            </button>
+                        </td>
+
+                    </tr>
+                `);
+
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND TOTAL
+        |--------------------------------------------------------------------------
+        */
+
+        let grandSaving = 0;
+
+        salesState.savingRowsEdit
+            .forEach(function (row) {
+
+                grandSaving +=
+                    parseRupiah(
+                        row.saving || 0
+                    );
+
+            });
+
+        grandSaving =
+            Math.round(
+                grandSaving
+            );
+
+        $('#savingGrandTotalEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    grandSaving
+                )
+            );
+    }
+
+    function recalcSavingEdit()
+    {
+        if (
+            !Array.isArray(
+                salesState.savingRowsEdit
+            )
+        ) {
+            return;
+        }
+
+        let totalQty = 0;
+        let totalWeight = 0;
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL EKOR & BERAT DARI DETAIL
+        |--------------------------------------------------------------------------
+        */
+
+        $('#salesDetailTableEdit tbody tr')
+            .each(function () {
+
+                totalQty +=
+                    parseDecimalID(
+                        $(this)
+                            .find('.jumlah')
+                            .val()
+                    ) || 0;
+
+                totalWeight +=
+                    parseDecimalID(
+                        $(this)
+                            .find('.berat')
+                            .val()
+                    ) || 0;
+
+            });
+
+        totalQty =
+            parseFloat(
+                totalQty.toFixed(2)
+            );
+
+        totalWeight =
+            parseFloat(
+                totalWeight.toFixed(2)
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | HITUNG SETIAP SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        let grandSaving = 0;
+
+        salesState.savingRowsEdit
+            .forEach(function (row, index) {
+
+                let basis =
+                    (
+                        row.basis
+                        || 'BERAT'
+                    ).toUpperCase();
+
+                let amount = 0;
+
+                /*
+                |--------------------------------------------------------------------------
+                | BON
+                |--------------------------------------------------------------------------
+                | Nominal Saving langsung dari input
+                */
+
+                if (basis === 'BON') {
+
+                    amount =
+                        parseRupiah(
+                            row.saving || 0
+                        );
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | EKOR
+                |--------------------------------------------------------------------------
+                | Total Ekor x Rate
+                */
+
+                else if (basis === 'EKOR') {
+
+                    let rate =
+                        parseRupiah(
+                            row.rate || 0
+                        );
+
+                    amount =
+                        totalQty * rate;
+
+                    amount =
+                        Math.round(
+                            amount
+                        );
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | BERAT
+                |--------------------------------------------------------------------------
+                | Total Berat x Rate
+                */
+
+                else {
+
+                    let rate =
+                        parseRupiah(
+                            row.rate || 0
+                        );
+
+                    amount =
+                        totalWeight * rate;
+
+                    amount =
+                        Math.round(
+                            amount
+                        );
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | SIMPAN HASIL KE STATE
+                |--------------------------------------------------------------------------
+                */
+
+                row.saving =
+                    amount;
+
+                grandSaving +=
+                    amount;
+
+                /*
+                |--------------------------------------------------------------------------
+                | UPDATE TOTAL PADA ROW
+                |--------------------------------------------------------------------------
+                */
+
+                $('#savingTableEdit tbody tr')
+                    .eq(index)
+                    .find('.saving-total-edit')
+                    .val(
+                        formatRupiah(
+                            amount
+                        )
+                    );
+
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND TOTAL SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        grandSaving =
+            Math.round(
+                grandSaving
+            );
+
+        $('#savingGrandTotalEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    grandSaving
+                )
+            );
     }
 
     function getSalesGrandTotalAdd() {
@@ -1316,96 +2923,664 @@
     }
 
     function refreshPaymentSummaryAdd() {
-        let salesTotal = getSalesGrandTotalAdd();
-        let savingTotal = salesState.savingRowAdd
-            ? parseFloat(salesState.savingRowAdd.saving || 0)
-            : 0;
 
-        let tbody = $('#paymentSummaryTableAdd tbody');
-        tbody.empty();
+        let baseSales =
+            getSalesGrandTotalAdd();
 
-        if (!salesState.savingRowAdd) {
-            tbody.append(`
+        let totalQty = 0;
+
+        $('#salesDetailTableAdd tbody tr')
+            .each(function () {
+
+                let qtyValue =
+                    $(this)
+                        .find('.jumlah')
+                        .val();
+
+                qtyValue =
+                    String(qtyValue || '')
+                        .trim()
+                        .replace(',', '.');
+
+                totalQty +=
+                    parseFloat(qtyValue) || 0;
+
+            });
+
+        totalQty =
+            parseFloat(
+                totalQty.toFixed(2)
+            );
+
+        
+
+        let modalPerEkor = 0;
+
+        if (totalQty > 0) {
+
+            modalPerEkor =
+                baseSales /
+                totalQty;
+
+        }
+
+        let biaya =
+            parseRupiah(
+                $('#biayaAdd').val() || 0
+            );
+
+        let discount =
+            parseRupiah(
+                $('#discountAdd').val() || 0
+            );
+
+        let rounding =
+            parseRupiah(
+                $('#roundingAdd').val() || 0
+            );
+
+        let savingTotal = 0;
+
+        if (
+            Array.isArray(
+                salesState.savingRowsAdd
+            )
+        ) {
+
+            salesState.savingRowsAdd
+                .forEach(function (row) {
+
+                    savingTotal +=
+                        parseRupiah(
+                            row.saving || 0
+                        );
+
+                });
+
+        }
+
+        savingTotal =
+            Math.round(
+                savingTotal
+            );
+
+        let salesComponent =
+            baseSales
+            +
+            biaya
+            -
+            discount
+            +
+            rounding;
+
+        if (salesComponent < 0) {
+
+            salesComponent = 0;
+        }
+
+        let grandOutstanding =
+            salesComponent
+            +
+            savingTotal;
+
+        console.log(
+            'FORMAT MODAL:',
+            formatRupiah(modalPerEkor)
+        );
+
+        console.log(
+            'MODAL ELEMENT COUNT:',
+            $('#modalPerEkorAdd').length
+        );
+
+        console.log(
+            'MODAL ELEMENT:',
+            $('#modalPerEkorAdd')[0]
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | BASE SALES
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandSalesAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    baseSales
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | MODAL / EKOR
+        |--------------------------------------------------------------------------
+        */
+
+        $('#modalPerEkorAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    modalPerEkor
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | BIAYA
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandBiayaAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    biaya
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALES COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        $('#salesComponentAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    salesComponent
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandSavingAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    savingTotal
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND OUTSTANDING
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandPaymentAdd')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    grandOutstanding
+                )
+            );
+    }
+
+    function refreshPaymentSummaryEdit()
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | BASE SALES
+        |--------------------------------------------------------------------------
+        */
+
+        let baseSales =
+            getSalesGrandTotalEdit();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL QTY
+        |--------------------------------------------------------------------------
+        */
+
+        let totalQty = 0;
+
+        $('#salesDetailTableEdit tbody tr')
+            .each(function () {
+
+                totalQty +=
+                    parseDecimalID(
+                        $(this)
+                            .find('.jumlah')
+                            .val()
+                    ) || 0;
+
+            });
+
+        totalQty =
+            parseFloat(
+                totalQty.toFixed(2)
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MODAL / EKOR
+        |--------------------------------------------------------------------------
+        */
+
+        let modalPerEkor = 0;
+
+        if (totalQty > 0) {
+
+            modalPerEkor =
+                baseSales /
+                totalQty;
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BIAYA
+        |--------------------------------------------------------------------------
+        */
+
+        let biaya =
+            parseRupiah(
+                $('#biayaEdit').val() || 0
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DISCOUNT
+        |--------------------------------------------------------------------------
+        */
+
+        let discount =
+            parseRupiah(
+                $('#discountEdit').val() || 0
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROUNDING
+        |--------------------------------------------------------------------------
+        */
+
+        let rounding =
+            parseRupiah(
+                $('#roundingEdit').val() || 0
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        let savingTotal = 0;
+
+        if (
+            Array.isArray(
+                salesState.savingRowsEdit
+            )
+        ) {
+
+            salesState.savingRowsEdit
+                .forEach(function (row) {
+
+                    savingTotal +=
+                        parseRupiah(
+                            row.saving || 0
+                        );
+
+                });
+
+        }
+
+        savingTotal =
+            Math.round(
+                savingTotal
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALES COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        let salesComponent =
+            baseSales
+            +
+            biaya
+            -
+            discount
+            +
+            rounding;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND PAYMENT
+        |--------------------------------------------------------------------------
+        */
+
+        let grandPayment =
+            salesComponent
+            +
+            savingTotal;
+
+        // Render Payment Summary Table
+        let summaryTbody = $('#paymentSummaryTableEdit tbody');
+        summaryTbody.empty();
+
+        if (
+            Array.isArray(salesState.savingRowsEdit) &&
+            salesState.savingRowsEdit.length > 0
+        ) {
+            let groupedSaving = {};
+
+            salesState.savingRowsEdit.forEach(function(row) {
+                let customer = row.customer || '';
+                let customerName = row.customer_name || customer || '-';
+
+                if (!groupedSaving[customer]) {
+                    groupedSaving[customer] = {
+                        customer_name: customerName,
+                        saving: 0
+                    };
+                }
+
+                groupedSaving[customer].saving += parseRupiah(row.saving || 0);
+            });
+
+            Object.keys(groupedSaving).forEach(function(customer) {
+                let saving = Math.round(groupedSaving[customer].saving);
+                let grandOutstanding = Math.round(salesComponent + saving);
+
+                summaryTbody.append(`
+                    <tr>
+                        <td>${groupedSaving[customer].customer_name}</td>
+                        <td class="text-end">Rp ${formatRupiah(salesComponent)}</td>
+                        <td class="text-end">Rp ${formatRupiah(saving)}</td>
+                        <td class="text-end fw-bold">Rp ${formatRupiah(grandOutstanding)}</td>
+                    </tr>
+                `);
+            });
+        } else {
+            summaryTbody.append(`
                 <tr>
                     <td colspan="4" class="text-center text-muted py-3">
-                        Pilih customer terlebih dahulu
+                        Belum ada Saving
                     </td>
-                </tr>
-            `);
-        } else {
-            tbody.append(`
-                <tr>
-                    <td>${salesState.savingRowAdd.customer_name}</td>
-                    <td class="text-end">${formatRupiah(salesTotal)}</td>
-                    <td class="text-end">${formatRupiah(savingTotal)}</td>
-                    <td class="text-end">${formatRupiah(salesTotal + savingTotal)}</td>
                 </tr>
             `);
         }
 
-        let discount = parseRupiah($('#discountAdd').val() || 0);
-        let grandPayment = salesTotal + savingTotal - discount;
+        /*
+        |--------------------------------------------------------------------------
+        | BASE SALES
+        |--------------------------------------------------------------------------
+        */
 
-        $("#grandSavingAddHidden").val(savingTotal);
+        $('#grandSalesEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    baseSales
+                )
+            );
 
-        $('#grandSalesAdd').text('Rp ' + formatRupiah(salesTotal));
-        $('#grandSavingAdd').text('Rp ' + formatRupiah(savingTotal));
-        $('#grandPaymentAdd').text('Rp ' + formatRupiah(grandPayment));
+
+        /*
+        |--------------------------------------------------------------------------
+        | MODAL / EKOR
+        |--------------------------------------------------------------------------
+        */
+
+        $('#modalPerEkorEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    modalPerEkor
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | BIAYA
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandBiayaEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    biaya
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DISCOUNT
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandDiscountEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    discount
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROUNDING
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandRoundingEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    rounding
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALES COMPONENT
+        |--------------------------------------------------------------------------
+        */
+
+        $('#salesComponentEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    salesComponent
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandSavingEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    savingTotal
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND PAYMENT
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandPaymentEdit')
+            .text(
+                'Rp ' +
+                formatRupiah(
+                    grandPayment
+                )
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | HIDDEN SAVING
+        |--------------------------------------------------------------------------
+        */
+
+        $('#grandSavingEditHidden')
+            .val(
+                savingTotal
+            );
     }
 
-    function refreshPaymentSummaryEdit() {
-        let salesTotal = getSalesGrandTotalEdit();
-        let savingTotal = salesState.savingRowEdit
-            ? parseFloat(salesState.savingRowEdit.saving || 0)
-            : 0;
+    function buildSavingPayload(mode)
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | EDIT
+        |--------------------------------------------------------------------------
+        | Kirim seluruh Saving Rows
+        |--------------------------------------------------------------------------
+        */
 
-        let tbody = $('#paymentSummaryTableEdit tbody');
-        tbody.empty();
+        if (mode === 'edit') {
 
-        if (!salesState.savingRowEdit) {
-            tbody.append(`
-                <tr>
-                    <td colspan="4" class="text-center text-muted py-3">
-                        Customer belum dipilih
-                    </td>
-                </tr>
-            `);
-        } else {
-            tbody.append(`
-                <tr>
-                    <td>${salesState.savingRowEdit.customer_name}</td>
-                    <td class="text-end">${formatCurrencyID(salesTotal)}</td>
-                    <td class="text-end">${formatCurrencyID(savingTotal)}</td>
-                    <td class="text-end">${formatCurrencyID(salesTotal + savingTotal)}</td>
-                </tr>
-            `);
+            if (
+                !Array.isArray(
+                    salesState.savingRowsEdit
+                )
+            ) {
+                return [];
+            }
+
+            return salesState.savingRowsEdit
+                .filter(function (row) {
+
+                    return (
+                        row
+                        &&
+                        row.customer
+                    );
+
+                })
+                .map(function (row) {
+
+                    let basis =
+                        (
+                            row.basis
+                            || 'BERAT'
+                        ).toUpperCase();
+
+                    return {
+
+                        CUSTOMER:
+                            row.customer,
+
+                        SAVING_AMOUNT:
+                            parseRupiah(
+                                row.saving || 0
+                            ),
+
+                        SAVING_RATE:
+                            basis === 'BON'
+                                ? 0
+                                : parseRupiah(
+                                    row.rate || 0
+                                ),
+
+                        BASIS:
+                            basis,
+
+                        REMARK:
+                            row.remark
+                            || ''
+
+                    };
+
+                });
         }
 
-        let discount = parseRupiah($('#discountEdit').val() || 0);
-        let grandPayment = salesTotal + savingTotal - discount;
-        console.log(grandPayment, discount, salesTotal, savingTotal);
 
-        $("#grandSavingEditHidden").val(savingTotal);
+        /*
+        |--------------------------------------------------------------------------
+        | ADD
+        |--------------------------------------------------------------------------
+        | Jangan ubah logic Add
+        |--------------------------------------------------------------------------
+        */
 
-        $('#grandSalesEdit').text(formatCurrencyID(salesTotal));
-        $('#grandSavingEdit').text(formatCurrencyID(savingTotal));
-        $('#grandPaymentEdit').text(formatCurrencyID(grandPayment));
-    }
-
-    function buildSavingPayload(mode) {
-        let row = mode === 'edit'
-            ? salesState.savingRowEdit
-            : salesState.savingRowAdd;
-
-        if (!row || !row.customer) {
+        if (
+            !Array.isArray(
+                salesState.savingRowsAdd
+            )
+        ) {
             return [];
         }
 
-        return [{
-            CUSTOMER: row.customer,
-            SAVING_AMOUNT: parseFloat(row.saving || 0),
-            REMARK: row.remark || ''
-        }];
+        return salesState.savingRowsAdd
+            .filter(function (row) {
+
+                return (
+                    row
+                    &&
+                    row.customer
+                );
+
+            })
+            .map(function (row) {
+
+                let basis =
+                    (
+                        row.basis
+                        || 'BERAT'
+                    ).toUpperCase();
+
+                return {
+
+                    CUSTOMER:
+                        row.customer,
+
+                    SAVING_AMOUNT:
+                        parseRupiah(
+                            row.saving || 0
+                        ),
+
+                    SAVING_RATE:
+                        basis === 'BON'
+                            ? 0
+                            : parseRupiah(
+                                row.rate || 0
+                            ),
+
+                    BASIS:
+                        basis,
+
+                    REMARK:
+                        row.remark
+                        || ''
+
+                };
+
+            });
     }
 
     function initPlantSelect2() {
@@ -1577,6 +3752,196 @@
         loadPage(1);
     });
 
+    $(document).on(
+        'click',
+        '.flagBtn',
+        function () {
+
+            const sales =
+                $(this).data('sales');
+
+            const plant =
+                $(this).data('plant');
+
+            Swal.fire({
+
+                title:
+                    'Flag Sales',
+
+                input:
+                    'textarea',
+
+                inputLabel:
+                    'Alasan Flag',
+
+                inputPlaceholder:
+                    'Masukkan alasan kenapa Sales ini perlu diperiksa...',
+
+                inputAttributes: {
+                    'aria-label':
+                        'Alasan Flag'
+                },
+
+                showCancelButton:
+                    true,
+
+                confirmButtonText:
+                    'Flag Sales',
+
+                cancelButtonText:
+                    'Batal',
+
+                inputValidator:
+                    function (value) {
+
+                        if (
+                            !value ||
+                            !value.trim()
+                        ) {
+
+                            return 'Alasan wajib diisi';
+
+                        }
+
+                        return null;
+                    }
+
+            }).then(
+                function (result) {
+
+                    if (
+                        !result.isConfirmed
+                    ) {
+                        return;
+                    }
+
+                    $.post(
+                        "<?= base_url('sales/flag'); ?>",
+                        {
+
+                            sales:
+                                sales,
+
+                            plant:
+                                plant,
+
+                            reason:
+                                result.value
+
+                        },
+                        function (res) {
+
+                            if (res.status) {
+
+                                showToast(
+                                    'success',
+                                    res.message
+                                );
+
+                                loadPage(
+                                    state.page
+                                );
+
+                            } else {
+
+                                showToast(
+                                    'error',
+                                    res.message
+                                );
+
+                            }
+
+                        },
+                        'json'
+                    );
+
+                }
+            );
+        }
+    );
+
+    $(document).on(
+        'click',
+        '.unflagBtn',
+        function () {
+
+            const sales =
+                $(this).data('sales');
+
+            const plant =
+                $(this).data('plant');
+
+            Swal.fire({
+
+                title:
+                    'Hapus Flag?',
+
+                text:
+                    `Flag pada Sales ${sales} akan dihapus.`,
+
+                icon:
+                    'question',
+
+                showCancelButton:
+                    true,
+
+                confirmButtonText:
+                    'Ya, hapus Flag',
+
+                cancelButtonText:
+                    'Batal'
+
+            }).then(
+                function (result) {
+
+                    if (
+                        !result.isConfirmed
+                    ) {
+                        return;
+                    }
+
+                    $.post(
+                        "<?= base_url('sales/unflag'); ?>",
+                        {
+
+                            sales:
+                                sales,
+
+                            plant:
+                                plant
+
+                        },
+                        function (res) {
+
+                            if (res.status) {
+
+                                showToast(
+                                    'success',
+                                    res.message
+                                );
+
+                                loadPage(
+                                    state.page
+                                );
+
+                            } else {
+
+                                showToast(
+                                    'error',
+                                    res.message
+                                );
+
+                            }
+
+                        },
+                        'json'
+                    );
+
+                }
+            );
+        }
+    );
+
     let ajaxListRequest = null;
 
     function loadPage(page = 1) {
@@ -1605,6 +3970,24 @@
                         OPEN
                     </span>
                 `;
+
+                let flagBadge = '';
+
+                if (Number(row.FLAG) === 1) {
+
+                    flagBadge = `
+                        <div class="mt-1">
+                            <span
+                                class="badge bg-danger"
+                                title="${row.FLAG_REASON || 'Data perlu diperiksa'}">
+
+                                FLAGGED
+
+                            </span>
+                        </div>
+                    `;
+
+                }
 
                 if(row.STATUS === 'PAID'){
 
@@ -1657,6 +4040,21 @@
                 |--------------------------------------------------------------------------
                 */
 
+                let receiveNo = row.RECEIVE || '';
+
+                if (!receiveNo) {
+
+                    let receiveMatch = String(
+                        row.REMARK || ''
+                    ).match(
+                        /AUTO FROM RECEIVE\s+([A-Z0-9]+)/i
+                    );
+
+                    if (receiveMatch) {
+                        receiveNo = receiveMatch[1];
+                    }
+                }
+
                 let tr = `
 
                     <tr>
@@ -1680,6 +4078,22 @@
                             <small class="text-muted">
                                 ${row.NOTA || '-'}
                             </small>
+
+                            ${
+                                receiveNo
+                                ? `
+                                    <div class="mt-1">
+                                        <small class="text-muted">
+                                            FROM RECEIVE
+                                        </small>
+                                    </div>
+
+                                    <small class="text-muted">
+                                        ${receiveNo}
+                                    </small>
+                                `
+                                : ''
+                            }
 
                         </td>
 
@@ -1765,6 +4179,8 @@
 
                             ${statusBadge}
 
+                            ${flagBadge}
+
                         </td>
 
                         <!-- TOTAL -->
@@ -1802,6 +4218,32 @@
                                     Slip
 
                                 </button>
+
+                                ${Number(row.FLAG) === 1
+
+                                    ? `
+                                        <button
+                                            class="btn btn-outline-secondary unflagBtn"
+                                            data-sales="${row.SALES}"
+                                            data-plant="${row.PLANT}"
+                                            title="${row.FLAG_REASON || 'Flagged'}">
+
+                                            Unflag
+
+                                        </button>
+                                    `
+
+                                    : `
+                                        <button
+                                            class="btn btn-outline-danger flagBtn"
+                                            data-sales="${row.SALES}"
+                                            data-plant="${row.PLANT}">
+
+                                            Flag
+
+                                        </button>
+                                    `
+                                }
 
                                 <!-- EDIT -->
                                 <button
@@ -1948,19 +4390,14 @@
             syncSavingRowEdit(
                 value,
                 getCustomerLabel('#customerEdit'),
-                salesState.savingRowEdit ? salesState.savingRowEdit.saving : 0,
-                salesState.savingRowEdit ? salesState.savingRowEdit.remark : ''
+                0,
+                'BERAT',
+                0,
+                ''
             );
 
         });
     }
-
-    $('#customerAdd').on('change', function () {
-        $('#hiddenCustomerAdd').val(
-            $(this).val()
-        );
-        syncSavingRowAdd();
-    });
 
     function setDefaultCustomer(selector, custId, custName) {
         let opt = new Option(
@@ -2102,37 +4539,90 @@
 
     function recalcRow(tr)
     {
-        let berat = parseFloat(
-            clearFormat(
+        let jumlah =
+            parseDecimalID(
+                tr.find('.jumlah').val()
+            ) || 0;
+
+        let berat =
+            parseDecimalID(
                 tr.find('.berat').val()
-            )
-        ) || 0;
+            ) || 0;
 
-        let harga = parseFloat(
-            clearFormat(
+        let harga =
+            parseRupiah(
                 tr.find('.harga').val()
-            )
-        ) || 0;
+            ) || 0;
 
-        let total = berat * harga;
+        let basis =
+            tr.find('.calc-basis').val()
+            || 'BERAT';
+
+        let total = 0;
+
+        if (
+            basis === 'EKOR'
+        ) {
+
+            total =
+                jumlah * harga;
+
+        } else {
+
+            total =
+                berat * harga;
+        }
+
+        total =
+            Math.round(
+                total
+            );
 
         tr.find('.total')
-            .val(formatRupiah(total));
+            .val(
+                formatRupiah(
+                    total
+                )
+            );
 
         recalcGrandTotal();
     }
 
     function recalcRowEdit(tr)
     {
-        let berat = parseNumber(
-            tr.find('.berat').val()
-        );
+        let basis =
+            tr.find('.calc-basis').val()
+            || 'BERAT';
 
-        let harga = parseNumber(
-            tr.find('.harga').val()
-        );
+        let jumlah =
+            parseNumber(
+                tr.find('.jumlah').val()
+            );
 
-        let total = berat * harga;
+        let berat =
+            parseNumber(
+                tr.find('.berat').val()
+            );
+
+        let harga =
+            parseNumber(
+                tr.find('.harga').val()
+            );
+
+        let total = 0;
+
+        if (basis === 'EKOR') {
+
+            total =
+                jumlah *
+                harga;
+
+        } else {
+
+            total =
+                berat *
+                harga;
+        }
 
         tr.find('.total').val(
             formatCurrencyID(total)
@@ -2188,21 +4678,53 @@
 
     $(document).on(
         'keyup change',
-        '#salesDetailTableEdit .jumlah, \
-        #salesDetailTableEdit .berat, \
-        #salesDetailTableEdit .harga',
+        '#salesDetailTableEdit .jumlah, ' +
+        '#salesDetailTableEdit .berat, ' +
+        '#salesDetailTableEdit .harga, ' +
+        '#salesDetailTableEdit .calc-basis',
         function(){
 
-            let tr = $(this).closest('tr');
+            let tr =
+                $(this).closest('tr');
 
             recalcRowEdit(tr);
+
+            recalcSavingEdit();
+
+            refreshPaymentSummaryEdit();
         }
     );
 
-    $(document).on('click', '.removeRow', function(){
-        $(this).closest('tr').remove();
-        recalcGrandTotal();
-    });
+    $(document).on(
+        'click',
+        '.removeRow',
+        function () {
+
+            let row =
+                $(this).closest('tr');
+
+            let table =
+                row.closest('table').attr('id');
+
+            row.remove();
+
+            if (
+                table === 'salesDetailTableEdit'
+            ) {
+
+                recalcGrandTotalEdit();
+
+                recalcSavingEdit();
+
+                refreshPaymentSummaryEdit();
+
+            } else {
+
+                recalcGrandTotal();
+
+            }
+        }
+    );
 
     $(document).on('change', '.method', function () {
         let row = $(this).closest('tr');
@@ -2227,54 +4749,136 @@
 
     function addDetailRow()
     {
-        let tbody = $('#salesDetailTableAdd tbody');
+        let tbody =
+            $('#salesDetailTableAdd tbody');
 
         let html = `
+
             <tr>
 
+                <!-- MATERIAL -->
                 <td>
-                    <select class="form-select material-select"></select>
-                    <div class="stock-preview mt-1"></div>
+
+                    <select
+                        class="
+                            form-select
+                            material-select
+                        ">
+                    </select>
+
+                    <div
+                        class="
+                            stock-preview
+                            mt-1
+                        ">
+                    </div>
+
                 </td>
 
+
+                <!-- BASIS -->
                 <td>
+
+                    <select
+                        class="
+                            form-select
+                            calc-basis
+                        ">
+
+                        <option value="BERAT">
+                            BERAT
+                        </option>
+
+                        <option value="EKOR">
+                            EKOR
+                        </option>
+
+                    </select>
+
+                </td>
+
+
+                <!-- EKOR -->
+                <td>
+
                     <input
                         type="text"
-                        class="form-control jumlah decimal-input text-end"
+                        class="
+                            form-control
+                            jumlah
+                            decimal-input
+                            text-end
+                        "
                         value="0"
                         placeholder="0,00">
+
                 </td>
 
+
+                <!-- BERAT -->
                 <td>
+
                     <input
                         type="text"
-                        class="form-control berat decimal-input text-end"
+                        class="
+                            form-control
+                            berat
+                            decimal-input
+                            text-end
+                        "
                         value="0"
                         placeholder="0,00">
+
                 </td>
 
+
+                <!-- HARGA -->
                 <td>
+
                     <input
                         type="text"
-                        class="form-control harga rupiah-input text-end"
+                        class="
+                            form-control
+                            harga
+                            rupiah-input
+                            text-end
+                        "
                         value="0"
                         placeholder="0">
+
                 </td>
 
+
+                <!-- TOTAL -->
                 <td>
+
                     <input
                         type="text"
-                        class="form-control total text-end bg-light fw-bold"
+                        class="
+                            form-control
+                            total
+                            text-end
+                            bg-light
+                            fw-bold
+                        "
                         readonly
                         value="0">
+
                 </td>
 
+
+                <!-- DELETE -->
                 <td class="text-center">
 
                     <button
                         type="button"
-                        class="btn btn-danger btn-sm removeRow">
-                        X
+                        class="
+                            btn
+                            btn-danger
+                            btn-sm
+                            removeRow
+                        ">
+
                         <i class="fa fa-trash"></i>
 
                     </button>
@@ -2282,59 +4886,125 @@
                 </td>
 
             </tr>
+
         `;
 
         tbody.append(html);
 
-        let tr = tbody.find('tr').last();
+        let tr =
+            tbody
+                .find('tr')
+                .last();
 
-        let selectedPlant = $("#plantAdd option:selected").val();
+        let selectedPlant =
+            $('#plantAdd option:selected')
+                .val();
 
-        let $materialSelectAdd = tr.find('.material-select');
+        let $materialSelectAdd =
+            tr.find(
+                '.material-select'
+            );
 
         $materialSelectAdd.select2({
 
-            theme:'bootstrap-5',
+            theme:
+                'bootstrap-5',
 
-            width:'100%',
+            width:
+                '100%',
 
-            dropdownParent: $('#salesAdd .modal-body'),
+            dropdownParent:
+                $('#salesAdd .modal-body'),
 
-            placeholder:'-- PILIH MATERIAL --',
+            placeholder:
+                '-- PILIH MATERIAL --',
 
-            ajax:{
+            ajax: {
 
-                url:'<?= base_url("sales/get_material"); ?>',
+                url:
+                    '<?= base_url("sales/get_material"); ?>',
 
-                dataType:'json',
+                dataType:
+                    'json',
 
-                delay:300,
+                delay:
+                    300,
 
-                data:params => ({
-                    q:params.term,
-                    plant:selectedPlant
-                }),
+                data:
+                    params => ({
 
-                processResults:data => ({
-                    results:data
-                })
+                        q:
+                            params.term,
+
+                        plant:
+                            selectedPlant
+
+                    }),
+
+                processResults:
+                    data => ({
+
+                        results:
+                            data
+
+                    })
+
             }
+
         });
 
-        $materialSelectAdd.on('select2:select', function (e) {
-            let data = e.params.data || {};
-            let $select = $(this);
-            let $option = $select.find('option[value="' + data.id + '"]');
+        $materialSelectAdd.on(
+            'select2:select',
+            function (e) {
 
-            if (!$option.length) {
-                $option = $(new Option(data.text, data.id, false, true));
-                $select.append($option);
+                let data =
+                    e.params.data
+                    || {};
+
+                let $select =
+                    $(this);
+
+                let $option =
+                    $select.find(
+                        'option[value="' +
+                        data.id +
+                        '"]'
+                    );
+
+                if (
+                    !$option.length
+                ) {
+
+                    $option =
+                        $(new Option(
+                            data.text,
+                            data.id,
+                            false,
+                            true
+                        ));
+
+                    $select.append(
+                        $option
+                    );
+                }
+
+                $option.attr(
+                    'data-bw',
+                    data.bw ?? ''
+                );
+
+                $option.attr(
+                    'data-qty',
+                    data.qty ?? ''
+                );
+
+                renderMaterialStockPreview(
+                    tr,
+                    selectedPlant,
+                    data.id
+                );
             }
-
-            $option.attr('data-bw', data.bw ?? '');
-            $option.attr('data-qty', data.qty ?? '');
-            renderMaterialStockPreview(tr, selectedPlant, data.id);
-        });
+        );
 
         /*
         |--------------------------------------------------------------------------
@@ -2342,35 +5012,72 @@
         |--------------------------------------------------------------------------
         */
 
-        let defaultMaterial = new Option(
-            '01220021 - COMMON MATERIAL',
-            '01220021',
-            true,
-            true
+        let defaultMaterial =
+            new Option(
+                '01220021 - COMMON MATERIAL',
+                '01220021',
+                true,
+                true
+            );
+
+        tr.find(
+            '.material-select'
+        )
+            .append(
+                defaultMaterial
+            )
+            .val(
+                '01220021'
+            )
+            .trigger(
+                'change'
+            );
+
+        renderMaterialStockPreview(
+            tr,
+            selectedPlant,
+            '01220021'
         );
 
-        tr.find('.material-select')
-            .append(defaultMaterial)
-            .val('01220021')
-            .trigger('change');
-
-        renderMaterialStockPreview(tr, selectedPlant, '01220021');
-
-        recalcGrandTotal();
+        recalcRow(tr);
     }
 
     function addDetailRowEdit(data = {})
     {
         let tbody = $('#salesDetailTableEdit tbody');
 
+        let basis =
+            data.calc_basis ||
+            data.basis ||
+            'BERAT';
+
         let html = `
             <tr>
 
+                <!-- MATERIAL -->
                 <td>
                     <select class="form-select material-select"></select>
                     <div class="stock-preview mt-1"></div>
                 </td>
 
+                <!-- BASIS -->
+                <td>
+                    <select class="form-select calc-basis">
+                        <option
+                            value="EKOR"
+                            ${basis === 'EKOR' ? 'selected' : ''}>
+                            EKOR
+                        </option>
+
+                        <option
+                            value="BERAT"
+                            ${basis === 'BERAT' ? 'selected' : ''}>
+                            BERAT
+                        </option>
+                    </select>
+                </td>
+
+                <!-- JUMLAH -->
                 <td>
                     <input
                         type="text"
@@ -2379,6 +5086,7 @@
                         placeholder="0,00">
                 </td>
 
+                <!-- BERAT -->
                 <td>
                     <input
                         type="text"
@@ -2387,6 +5095,7 @@
                         placeholder="0,00">
                 </td>
 
+                <!-- HARGA -->
                 <td>
                     <input
                         type="text"
@@ -2395,6 +5104,7 @@
                         placeholder="0">
                 </td>
 
+                <!-- TOTAL -->
                 <td>
                     <input
                         type="text"
@@ -2403,16 +5113,13 @@
                         value="${formatCurrencyID(data.total || 0)}">
                 </td>
 
+                <!-- ACTION -->
                 <td class="text-center">
-
                     <button
                         type="button"
                         class="btn btn-danger btn-sm removeRow">
-
                         X
-
                     </button>
-
                 </td>
 
             </tr>
@@ -2422,69 +5129,119 @@
 
         let tr = tbody.find('tr').last();
 
-        let selectedPlant = $('#PLANT_EDIT').val() || '';
+        let selectedPlant =
+            $('#PLANT_EDIT').val() || '';
 
-        let $materialSelectEdit = tr.find('.material-select');
+        let $materialSelectEdit =
+            tr.find('.material-select');
 
         $materialSelectEdit.select2({
 
-            theme:'bootstrap-5',
+            theme: 'bootstrap-5',
 
-            width:'100%',
+            width: '100%',
 
-            dropdownParent: $('#salesEdit .modal-body'),
+            dropdownParent:
+                $('#salesEdit .modal-body'),
 
-            placeholder:'-- PILIH MATERIAL --',
+            placeholder:
+                '-- PILIH MATERIAL --',
 
-            minimumInputLength:2,
+            minimumInputLength: 2,
 
-            ajax:{
-                url:'<?= base_url("sales/get_material"); ?>',
-                dataType:'json',
-                delay:300,
-                data:params => ({
-                    q:params.term,
-                    plant:selectedPlant
+            ajax: {
+                url:
+                    '<?= base_url("sales/get_material"); ?>',
+
+                dataType: 'json',
+
+                delay: 300,
+
+                data: params => ({
+                    q: params.term,
+                    plant: selectedPlant
                 }),
-                processResults:data => ({
-                    results:data
+
+                processResults: data => ({
+                    results: data
                 })
             }
+
         });
 
-        $materialSelectEdit.on('select2:select', function (e) {
-            let data = e.params.data || {};
-            let $select = $(this);
-            let $option = $select.find('option[value="' + data.id + '"]');
+        $materialSelectEdit.on(
+            'select2:select',
+            function (e) {
 
-            if (!$option.length) {
-                $option = $(new Option(data.text, data.id, false, true));
-                $select.append($option);
+                let data =
+                    e.params.data || {};
+
+                let $select =
+                    $(this);
+
+                let $option =
+                    $select.find(
+                        'option[value="' +
+                        data.id +
+                        '"]'
+                    );
+
+                if (!$option.length) {
+
+                    $option =
+                        $(new Option(
+                            data.text,
+                            data.id,
+                            false,
+                            true
+                        ));
+
+                    $select.append(
+                        $option
+                    );
+                }
+
+                $option.attr(
+                    'data-bw',
+                    data.bw ?? ''
+                );
+
+                $option.attr(
+                    'data-qty',
+                    data.qty ?? ''
+                );
+
+                renderMaterialStockPreview(
+                    tr,
+                    selectedPlant,
+                    data.id
+                );
             }
+        );
 
-            $option.attr('data-bw', data.bw ?? '');
-            $option.attr('data-qty', data.qty ?? '');
-            renderMaterialStockPreview(tr, selectedPlant, data.id);
-        });
+        if (data.material) {
 
-        if(data.material){
-
-            let opt = new Option(
-                data.material_text,
-                data.material,
-                true,
-                true
-            );
+            let opt =
+                new Option(
+                    data.material_text,
+                    data.material,
+                    true,
+                    true
+                );
 
             tr.find('.material-select')
                 .append(opt)
                 .val(data.material)
                 .trigger('change');
 
-            renderMaterialStockPreview(tr, selectedPlant, data.material);
+            renderMaterialStockPreview(
+                tr,
+                selectedPlant,
+                data.material
+            );
         }
 
-        recalcGrandTotalEdit();
+        recalcRowEdit(tr);
     }
 
     function loadDefaultCustomer(selector) {
@@ -2541,58 +5298,151 @@
 
             let DETAIL = [];
 
-            $('#salesDetailTableAdd tbody tr').each(function () {
+            $('#salesDetailTableAdd tbody tr')
+                .each(function () {
 
-                let material = $(this)
-                    .find('.material-select')
-                    .val();
+                    let material =
+                        $(this)
+                            .find('.material-select')
+                            .val();
 
-                let jumlah = parseDecimalID(
-                    $(this).find('.jumlah').val()
-                );
+                    let calcBasis =
+                        $(this)
+                            .find('.calc-basis')
+                            .val();
 
-                let berat = parseDecimalID(
-                    $(this).find('.berat').val()
-                );
+                    let jumlah =
+                        parseDecimalID(
+                            $(this)
+                                .find('.jumlah')
+                                .val()
+                        );
 
-                let harga = parseRupiah(
-                    $(this).find('.harga').val()
-                );
+                    let berat =
+                        parseDecimalID(
+                            $(this)
+                                .find('.berat')
+                                .val()
+                        );
 
-                let total = parseRupiah(
-                    $(this).find('.total').val()
-                );
+                    let harga =
+                        parseRupiah(
+                            $(this)
+                                .find('.harga')
+                                .val()
+                        );
 
-                if (!material) {
-                    return;
-                }
+                    let total =
+                        parseRupiah(
+                            $(this)
+                                .find('.total')
+                                .val()
+                        );
 
-                if (berat <= 0) {
+                    if (!material) {
+                        return;
+                    }
 
-                    alert('Berat wajib diisi');
+                    if (
+                        !['EKOR', 'BERAT']
+                            .includes(calcBasis)
+                    ) {
 
-                    throw 'invalid';
-                }
+                        alert(
+                            'Basis perhitungan harus dipilih.'
+                        );
 
-                DETAIL.push({
+                        throw 'invalid';
+                    }
 
-                    MATERIAL : material,
+                    if (jumlah <= 0) {
 
-                    JUMLAH : jumlah,
+                        alert(
+                            'Jumlah/Ekor wajib diisi.'
+                        );
 
-                    BERAT : berat,
+                        throw 'invalid';
+                    }
 
-                    HARGA : harga,
+                    if (berat <= 0) {
 
-                    TOTAL : total
+                        alert(
+                            'Berat wajib diisi.'
+                        );
+
+                        throw 'invalid';
+                    }
+
+                    DETAIL.push({
+
+                        MATERIAL:
+                            material,
+
+                        CALC_BASIS:
+                            calcBasis,
+
+                        JUMLAH:
+                            jumlah,
+
+                        BERAT:
+                            berat,
+
+                        HARGA:
+                            harga,
+
+                        TOTAL:
+                            total
+
+                    });
+
                 });
-            });
 
             if (DETAIL.length === 0) {
-
                 alert('Detail item tidak boleh kosong');
-
                 return;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | CALCULATE MODAL / EKOR
+            |--------------------------------------------------------------------------
+            */
+
+            let baseSales = 0;
+            let totalEkor = 0;
+
+            DETAIL.forEach(function (row) {
+
+                baseSales +=
+                    parseFloat(
+                        row.TOTAL || 0
+                    );
+
+                totalEkor +=
+                    parseFloat(
+                        row.JUMLAH || 0
+                    );
+
+            });
+
+            baseSales =
+                Math.round(
+                    baseSales
+                );
+
+            totalEkor =
+                parseFloat(
+                    totalEkor.toFixed(2)
+                );
+
+            let modalPerEkor = 0;
+
+            if (totalEkor > 0) {
+
+                modalPerEkor =
+                    baseSales /
+                    totalEkor;
+
             }
 
             let formData = new FormData(this);
@@ -2619,17 +5469,35 @@
 
             formData.set(
                 'SAVINGS',
-                JSON.stringify(buildSavingPayload('add'))
+                JSON.stringify(
+                    buildSavingPayload('add')
+                )
             );
 
             formData.set(
-                'TOTAL_SAVING',
-                parseRupiah($('#grandSavingAddHidden').val() || 0)
+                'MODAL',
+                modalPerEkor
+            );
+
+            formData.set(
+                'BIAYA',
+                parseRupiah(
+                    $('#biayaAdd').val() || 0
+                )
             );
 
             formData.set(
                 'DISCOUNT',
-                parseRupiah($('#discountAdd').val() || 0)
+                parseRupiah(
+                    $('#discountAdd').val() || 0
+                )
+            );
+
+            formData.set(
+                'ROUNDING',
+                parseRupiah(
+                    $('#roundingAdd').val() || 0
+                )
             );
 
             $.ajax({
@@ -2660,7 +5528,8 @@
 
                         $('#grandTotalDisplay').html('0');
 
-                        salesState.savingRowAdd = null;
+                        salesState.savingRowsAdd = [];
+
                         renderSavingTableAdd();
                         refreshPaymentSummaryAdd();
 
@@ -2695,7 +5564,7 @@
             $('#salesDetailTableEdit tbody').empty();
             $('#attachmentPreviewEdit').html('');
             $('#grandTotalDisplayEdit').text('0');
-            salesState.savingRowEdit = null;
+            salesState.savingRowsEdit = [];
 
             $.get('<?= base_url("sales/edit"); ?>', { sales: sales, plant: plant }, function(resp){
 
@@ -2754,6 +5623,10 @@
                         material: row.MATERIAL,
                         material_text:
                             row.MATERIAL + ' - ' + row.MATERIAL_NAME,
+
+                        calc_basis:
+                            row.CALC_BASIS || 'BERAT',
+
                         jumlah: row.JUMLAH,
                         berat: row.BERAT,
                         harga: row.HARGA,
@@ -2761,23 +5634,77 @@
                     });
                 });
 
-                let savingAmount = 0;
-                let savingRemark = '';
+                salesState.savingRowsEdit = [];
 
-                if (resp.saving) {
-                    savingAmount = parseFloat(resp.saving.AMOUNT || 0);
-                    savingRemark = extractSavingRemark(resp.saving.REMARK || '');
+                if (
+                    Array.isArray(resp.saving)
+                    &&
+                    resp.saving.length
+                ) {
+
+                    resp.saving.forEach(function (row) {
+
+                        let basis =
+                            (
+                                row.BASIS
+                                || 'BERAT'
+                            ).toUpperCase();
+
+                        salesState.savingRowsEdit.push({
+
+                            customer:
+                                row.CUSTOMER
+                                || h.CUSTOMER,
+
+                            customer_name:
+                                h.CUSTOMER_NAME
+                                ? h.CUSTOMER_NAME + ' - ' + h.CUSTOMER
+                                : h.CUSTOMER,
+
+                            basis:
+                                basis,
+
+                            rate:
+                                parseFloat(
+                                    row.RATE || 0
+                                ),
+
+                            saving:
+                                parseFloat(
+                                    row.AMOUNT || 0
+                                ),
+
+                            remark:
+                                extractSavingRemark(
+                                    row.REMARK || ''
+                                )
+
+                        });
+
+                    });
                 }
 
-                syncSavingRowEdit(
-                    h.CUSTOMER,
-                    h.CUSTOMER_NAME + ' - ' + h.CUSTOMER,
-                    savingAmount,
-                    savingRemark
+                renderSavingTableEdit();
+                recalcSavingEdit();
+                refreshPaymentSummaryEdit();
+
+                $('#biayaEdit').val(
+                    formatRupiahEdit(
+                        h.BIAYA || 0
+                    )
                 );
 
-                $('#discountEdit').val(formatRupiahEdit(h.DISCOUNT || 0));
-                $('#grandSavingEditHidden').val(formatRupiahEdit(savingAmount));
+                $('#discountEdit').val(
+                    formatRupiahEdit(
+                        h.DISCOUNT || 0
+                    )
+                );
+
+                $('#roundingEdit').val(
+                    formatRupiahEdit(
+                        h.ROUNDING || 0
+                    )
+                );
 
                 refreshPaymentSummaryEdit();
 
@@ -2787,90 +5714,306 @@
         });
 
         $('#fsalesEdit').submit(function (e) {
+
             e.preventDefault();
 
             let DETAIL = [];
 
+
+            /*
+            |--------------------------------------------------------------------------
+            | DETAIL
+            |--------------------------------------------------------------------------
+            */
+
             $('#salesDetailTableEdit tbody tr').each(function () {
 
-                let material = $(this)
-                    .find('.material-select')
-                    .val();
+                let material =
+                    $(this)
+                        .find('.material-select')
+                        .val();
 
-                let jumlah = parseDecimalID(
-                    $(this).find('.jumlah').val()
-                );
 
-                let berat = parseDecimalID(
-                    $(this).find('.berat').val()
-                );
+                let calcBasis =
+                    $(this)
+                        .find('.calc-basis')
+                        .val();
 
-                let harga = parseRupiah(
-                    $(this).find('.harga').val()
-                );
 
-                let total = parseRupiah(
-                    $(this).find('.total').val()
-                );
+                let jumlah =
+                    parseDecimalID(
+                        $(this)
+                            .find('.jumlah')
+                            .val()
+                    );
+
+
+                let berat =
+                    parseDecimalID(
+                        $(this)
+                            .find('.berat')
+                            .val()
+                    );
+
+
+                let harga =
+                    parseRupiah(
+                        $(this)
+                            .find('.harga')
+                            .val()
+                    );
+
+
+                let total =
+                    parseRupiah(
+                        $(this)
+                            .find('.total')
+                            .val()
+                    );
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | VALIDATION
+                |--------------------------------------------------------------------------
+                */
 
                 if (!material) {
                     return;
                 }
 
+
+                if (
+                    !['EKOR', 'BERAT']
+                        .includes(calcBasis)
+                ) {
+
+                    alert(
+                        'Basis perhitungan harus dipilih.'
+                    );
+
+                    throw 'invalid';
+
+                }
+
+
+                if (jumlah <= 0) {
+
+                    alert(
+                        'Jumlah/Ekor wajib diisi.'
+                    );
+
+                    throw 'invalid';
+
+                }
+
+
+                if (berat <= 0) {
+
+                    alert(
+                        'Berat wajib diisi.'
+                    );
+
+                    throw 'invalid';
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | PUSH DETAIL
+                |--------------------------------------------------------------------------
+                */
+
                 DETAIL.push({
 
-                    MATERIAL : material,
+                    MATERIAL:
+                        material,
 
-                    JUMLAH : jumlah,
+                    CALC_BASIS:
+                        calcBasis,
 
-                    BERAT : berat,
+                    JUMLAH:
+                        jumlah,
 
-                    HARGA : harga,
+                    BERAT:
+                        berat,
 
-                    TOTAL : total
+                    HARGA:
+                        harga,
+
+                    TOTAL:
+                        total
+
                 });
+
             });
 
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION DETAIL
+            |--------------------------------------------------------------------------
+            */
+
             if (!DETAIL.length) {
-                alert('Detail tidak boleh kosong');
+
+                alert(
+                    'Detail tidak boleh kosong'
+                );
+
                 return;
+
             }
 
-            let formData = new FormData(this);
-            formData.append('SALES', $('#SALES_EDIT').val());
-            formData.append('BAYAR_AWAL', $('#BAYAR_AWAL_EDIT').val());
-            formData.append('CUSTOMER', $('#hiddenCustomerEdit').val());
-            formData.append('DETAIL', JSON.stringify(DETAIL));
-            formData.append(
-                'SAVINGS',
-                JSON.stringify(buildSavingPayload('edit'))
+
+            /*
+            |--------------------------------------------------------------------------
+            | FORM DATA
+            |--------------------------------------------------------------------------
+            */
+
+            let formData =
+                new FormData(this);
+
+
+            formData.set(
+                'SALES',
+                $('#SALES_EDIT').val()
             );
+
+
+            formData.set(
+                'BAYAR_AWAL',
+                $('#BAYAR_AWAL_EDIT').val()
+            );
+
+
+            formData.set(
+                'CUSTOMER',
+                $('#hiddenCustomerEdit').val()
+            );
+
+
+            formData.set(
+                'DETAIL',
+                JSON.stringify(DETAIL)
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SAVING
+            |--------------------------------------------------------------------------
+            */
+
+            formData.set(
+                'SAVINGS',
+                JSON.stringify(
+                    buildSavingPayload('edit')
+                )
+            );
+
 
             formData.set(
                 'TOTAL_SAVING_EDIT',
-                parseRupiah($('#grandSavingEditHidden').val() || 0)
+                parseRupiah(
+                    $('#grandSavingEditHidden').val() || 0
+                )
             );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | BIAYA
+            |--------------------------------------------------------------------------
+            */
+
+            formData.set(
+                'BIAYA',
+                parseRupiah(
+                    $('#biayaEdit').val() || 0
+                )
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | DISCOUNT
+            |--------------------------------------------------------------------------
+            */
 
             formData.set(
                 'DISCOUNT',
-                parseRupiah($('#discountEdit').val() || 0)
+                parseRupiah(
+                    $('#discountEdit').val() || 0
+                )
             );
 
+
+            /*
+            |--------------------------------------------------------------------------
+            | ROUNDING
+            |--------------------------------------------------------------------------
+            */
+
+            formData.set(
+                'ROUNDING',
+                parseRupiah(
+                    $('#roundingEdit').val() || 0
+                )
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | AJAX
+            |--------------------------------------------------------------------------
+            */
+
             $.ajax({
-                url: '<?= base_url("sales/update"); ?>',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                dataType: 'json',
-                success: function (resp) {
-                    alert(resp.message);
-                    if (resp.status) {
-                        $('#salesEdit').modal('hide');
-                        loadPage(state.page);
+
+                url:
+                    '<?= base_url("sales/update"); ?>',
+
+                method:
+                    'POST',
+
+                data:
+                    formData,
+
+                processData:
+                    false,
+
+                contentType:
+                    false,
+
+                dataType:
+                    'json',
+
+                success:
+                    function (resp) {
+
+                        alert(
+                            resp.message
+                        );
+
+
+                        if (resp.status) {
+
+                            $('#salesEdit')
+                                .modal('hide');
+
+                            loadPage(
+                                state.page
+                            );
+
+                        }
+
                     }
-                }
+
             });
+
         });
 
         $(document).on(
@@ -2954,15 +6097,20 @@
         return parseFloat(val) || 0;
     }
 
-    function formatRupiah(value){
+    function formatRupiah(value) {
 
-        value = parseFloat(value || 0);
+        value =
+            parseFloat(
+                value || 0
+            );
 
         if (isNaN(value)) {
             value = 0;
         }
 
-        value = Math.round(value).toString();
+        value =
+            Math.round(value)
+                .toString();
 
         return value.replace(
             /\B(?=(\d{3})+(?!\d))/g,
@@ -3021,17 +6169,148 @@
         syncSavingRowAdd();
     });
 
-    $(document).on('input', '.saving-input-add', function () {
-        let val = parseRupiah($(this).val());
-        $(this).val(formatRupiah(val));
+    $(document).on(
+        'input',
+        '.saving-rate-add',
+        function () {
 
-        if (salesState.savingRowAdd) {
-            salesState.savingRowAdd.saving = val;
+            let index =
+                parseInt(
+                    $(this)
+                        .closest('tr')
+                        .attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsAdd[index]
+            ) {
+                return;
+            }
+
+            let val =
+                parseRupiah(
+                    $(this).val()
+                );
+
+            $(this).val(
+                formatRupiah(val)
+            );
+
+            salesState
+                .savingRowsAdd[index]
+                .rate = val;
+
+            recalcSavingAdd();
+
+            refreshPaymentSummaryAdd();
         }
+    );
 
-        $('#savingGrandTotalAdd').text('Rp ' + formatRupiah(val));
-        refreshPaymentSummaryAdd();
-    });
+
+    $(document).on(
+        'input',
+        '.saving-bon-add',
+        function () {
+
+            let index =
+                parseInt(
+                    $(this)
+                        .closest('tr')
+                        .attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsAdd[index]
+            ) {
+                return;
+            }
+
+            let val =
+                parseRupiah(
+                    $(this).val()
+                );
+
+            $(this).val(
+                formatRupiah(val)
+            );
+
+            salesState
+                .savingRowsAdd[index]
+                .saving = val;
+
+            recalcSavingAdd();
+
+            refreshPaymentSummaryAdd();
+        }
+    );
+
+
+    $(document).on(
+        'change',
+        '.saving-basis-add',
+        function () {
+
+            let index =
+                parseInt(
+                    $(this)
+                        .closest('tr')
+                        .attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsAdd[index]
+            ) {
+                return;
+            }
+
+            salesState
+                .savingRowsAdd[index]
+                .basis = $(this).val();
+
+            recalcSavingAdd();
+
+            renderSavingTableAdd();
+
+            refreshPaymentSummaryAdd();
+        }
+    );
+
+
+    $(document).on(
+        'input',
+        '.saving-remark-add',
+        function () {
+
+            let index =
+                parseInt(
+                    $(this)
+                        .closest('tr')
+                        .attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsAdd[index]
+            ) {
+                return;
+            }
+
+            salesState
+                .savingRowsAdd[index]
+                .remark = $(this).val();
+        }
+    );
 
     $(document).on('input', '#discountAdd', function () {
         let val = parseRupiah($(this).val());
@@ -3039,38 +6318,399 @@
         refreshPaymentSummaryAdd();
     });
 
-    $(document).on('input', '.saving-remark-add', function () {
-        if (salesState.savingRowAdd) {
-            salesState.savingRowAdd.remark = $(this).val();
+    $(document).on(
+        'click',
+        '#addSavingAdd',
+        function () {
+
+            let customerId =
+                $('#hiddenCustomerAdd').val();
+
+            if (!customerId) {
+
+                alert(
+                    'Customer wajib dipilih terlebih dahulu'
+                );
+
+                return;
+            }
+
+            let customerName =
+                getCustomerLabel(
+                    '#customerAdd'
+                );
+
+            salesState.savingRowsAdd.push({
+
+                customer:
+                    customerId,
+
+                customer_name:
+                    customerName,
+
+                basis:
+                    'BERAT',
+
+                rate:
+                    0,
+
+                saving:
+                    0,
+
+                remark:
+                    ''
+
+            });
+
+            recalcSavingAdd();
+
+            renderSavingTableAdd();
+
+            refreshPaymentSummaryAdd();
         }
-    });
+    );
 
-    $(document).on('input', '.saving-input-edit', function () {
-        let val = parseRupiah($(this).val());
-        $(this).val(formatRupiah(val));
+    $(document).on(
+        'click',
+        '.remove-saving-add',
+        function () {
 
-        if (salesState.savingRowEdit) {
-            salesState.savingRowEdit.saving = val;
+            let index =
+                parseInt(
+                    $(this)
+                        .closest('tr')
+                        .attr('data-saving-index'),
+                    10
+                );
+
+            if (isNaN(index)) {
+                return;
+            }
+
+            salesState
+                .savingRowsAdd
+                .splice(
+                    index,
+                    1
+                );
+
+            recalcSavingAdd();
+
+            renderSavingTableAdd();
+
+            refreshPaymentSummaryAdd();
         }
+    );
 
-        $('#savingGrandTotalEdit').text('Rp ' + formatRupiah(val));
-        refreshPaymentSummaryEdit();
-    });
+    $(document).on(
+        'input',
+        '.saving-rate-edit',
+        function () {
 
-    $(document).on('input', '#discountEdit', function () {
-        let val = parseRupiah($(this).val());
-        $(this).val(formatRupiah(val));
-        refreshPaymentSummaryEdit();
-    });
+            let row =
+                $(this).closest('tr');
 
-    $(document).on('input', '.saving-remark-edit', function () {
-        if (salesState.savingRowEdit) {
-            salesState.savingRowEdit.remark = $(this).val();
+            let index =
+                parseInt(
+                    row.attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsEdit[index]
+            ) {
+                return;
+            }
+
+            let val =
+                parseRupiah(
+                    $(this).val()
+                );
+
+            $(this).val(
+                formatRupiah(val)
+            );
+
+            salesState
+                .savingRowsEdit[index]
+                .rate = val;
+
+            recalcSavingEdit();
+
+            refreshPaymentSummaryEdit();
         }
-    });
+    );
+
+    $(document).on(
+        'input',
+        '.saving-bon-edit',
+        function () {
+
+            let row =
+                $(this).closest('tr');
+
+            let index =
+                parseInt(
+                    row.attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsEdit[index]
+            ) {
+                return;
+            }
+
+            let val =
+                parseRupiah(
+                    $(this).val()
+                );
+
+            $(this).val(
+                formatRupiah(val)
+            );
+
+            salesState
+                .savingRowsEdit[index]
+                .saving = val;
+
+            recalcSavingEdit();
+
+            refreshPaymentSummaryEdit();
+        }
+    );
+
+    $(document).on(
+        'change',
+        '.saving-basis-edit',
+        function () {
+
+            let row =
+                $(this).closest('tr');
+
+            let index =
+                parseInt(
+                    row.attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsEdit[index]
+            ) {
+                return;
+            }
+
+            let basis =
+                (
+                    $(this).val()
+                    || 'BERAT'
+                ).toUpperCase();
+
+            salesState
+                .savingRowsEdit[index]
+                .basis = basis;
+
+            /*
+            |--------------------------------------------------------------------------
+            | Jika pindah ke BON
+            | Rate tidak digunakan
+            |--------------------------------------------------------------------------
+            */
+
+            if (basis === 'BON') {
+
+                salesState
+                    .savingRowsEdit[index]
+                    .rate = 0;
+
+            }
+
+            recalcSavingEdit();
+
+            renderSavingTableEdit();
+
+            refreshPaymentSummaryEdit();
+        }
+    );
+
+    $(document).on(
+        'input',
+        '.saving-remark-edit',
+        function () {
+
+            let row =
+                $(this).closest('tr');
+
+            let index =
+                parseInt(
+                    row.attr('data-saving-index'),
+                    10
+                );
+
+            if (
+                isNaN(index)
+                ||
+                !salesState.savingRowsEdit[index]
+            ) {
+                return;
+            }
+
+            salesState
+                .savingRowsEdit[index]
+                .remark = $(this).val();
+        }
+    );
+
+    $(document).on(
+        'click',
+        '.remove-saving-edit',
+        function () {
+
+            let index =
+                parseInt(
+                    $(this)
+                        .closest('tr')
+                        .attr('data-saving-index'),
+                    10
+                );
+
+            if (isNaN(index)) {
+                return;
+            }
+
+            salesState
+                .savingRowsEdit
+                .splice(
+                    index,
+                    1
+                );
+
+            recalcSavingEdit();
+
+            renderSavingTableEdit();
+
+            refreshPaymentSummaryEdit();
+        }
+    );
+
+    $(document).on(
+        'click',
+        '#addSavingEdit',
+        function () {
+
+            let customerId =
+                $('#hiddenCustomerEdit').val();
+
+            if (!customerId) {
+
+                alert(
+                    'Customer wajib dipilih terlebih dahulu'
+                );
+
+                return;
+            }
+
+            let customerName =
+                getCustomerLabel(
+                    '#customerEdit'
+                );
+
+            salesState.savingRowsEdit.push({
+
+                customer:
+                    customerId,
+
+                customer_name:
+                    customerName,
+
+                basis:
+                    'BERAT',
+
+                rate:
+                    0,
+
+                saving:
+                    0,
+
+                remark:
+                    ''
+
+            });
+
+            recalcSavingEdit();
+
+            renderSavingTableEdit();
+
+            refreshPaymentSummaryEdit();
+        }
+    );
+
+    $(document).on(
+        'input',
+        '#biayaEdit, #discountEdit, #roundingEdit',
+        function () {
+
+            let val =
+                parseRupiah(
+                    $(this).val()
+                );
+
+            $(this).val(
+                formatRupiah(val)
+            );
+
+            refreshPaymentSummaryEdit();
+
+        }
+    );
+
 
     $(document).on('input','#BAYAR_AWAL_EDIT', function(){
         let val = parseRupiah($(this).val());
         $(this).val(formatRupiah(val));
     });
+
+    $(document).on(
+        'input change',
+        '#salesDetailTableAdd .jumlah, ' +
+        '#salesDetailTableAdd .berat, ' +
+        '#salesDetailTableAdd .harga, ' +
+        '#salesDetailTableAdd .calc-basis',
+        function () {
+
+            let row =
+                $(this).closest('tr');
+
+            recalcRow(row);
+            recalcSavingAdd();
+            refreshPaymentSummaryAdd();
+        }
+    );
+
+    $(document).on(
+        'input',
+        '#biayaAdd, #discountAdd, #roundingAdd',
+        function () {
+
+            let val =
+                parseRupiah(
+                    $(this).val()
+                );
+
+            $(this).val(
+                formatRupiah(
+                    val
+                )
+            );
+
+            refreshPaymentSummaryAdd();
+
+        }
+    );
 </script>

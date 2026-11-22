@@ -1,246 +1,781 @@
-<?php 
-$userPlants = json_decode($this->session->userdata('plant'), true);
-if (!is_array($userPlants)) {
-    $userPlants = [$this->session->userdata('plant')];
-}
-?>
-<div class="row mb-3 align-items-end">
 
-    <!-- PLANT -->
-    <div class="col-md-2">
-        <label class="form-label">Plant</label>
-        <select id="filter_plant" class="form-control">
-            <?php foreach($plants as $p): ?>
-                <?php if (in_array($p->CODE, $userPlants)): ?>
-                    <option value="<?= $p->CODE ?>">
-                        <?= $p->CODE_NAME ?>
-                    </option>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </select>
-    </div>
+<div class="mb-4">
 
-    <!-- DATE FROM -->
-    <div class="col-md-2">
-        <label class="form-label">Date</label>
-        <input type="date" id="filter_date" class="form-control">
-    </div>
-    
-    <!-- FILTER -->
-    <div class="col-md-1">
-        <label class="form-label d-block">&nbsp;</label>
-        <button class="btn btn-primary w-100" id="btnFilter">
-            <i class="fa fa-search"></i> Filter
-        </button>
-    </div>
+    <div class="row g-3 align-items-end">
 
-    <div class="col-md-2">
-    </div>
+        <!-- PERIOD FROM -->
+        <div class="col-md-2">
 
-    <div class="col-md-3"></div>
+            <label class="form-label">
+                Period From
+            </label>
 
-    <!-- EXPORT -->
-    <div class="col-md-2">
-        <label class="form-label d-block">&nbsp;</label>
-        <div class="btn-group w-100">
-            <button class="btn btn-primary w-100" data-bs-toggle="dropdown">
-                <i class="ti ti-download"></i>
-            </button>
-            <ul class="dropdown-menu w-100">
-                <li>
-                    <a class="dropdown-item" href="#" id="exportExcel">
-                        <i class="fa fa-file-excel"></i> Export Excel
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item" href="#" id="exportPDF">
-                        <i class="fa fa-file-pdf"></i> Export PDF
-                    </a>
-                </li>
-            </ul>
+            <input
+                type="month"
+                id="inventoryPeriodFrom"
+                class="form-control"
+                value="2026-10"
+            >
+
         </div>
+
+        <!-- PERIOD TO -->
+        <div class="col-md-2">
+
+            <label class="form-label">
+                Period To
+            </label>
+
+            <input
+                type="month"
+                id="inventoryPeriodTo"
+                class="form-control"
+                value="<?= date('Y-m'); ?>"
+            >
+
+        </div>
+
+        <!-- MATERIAL -->
+        <div class="col-md-3">
+
+            <label class="form-label">
+                Material
+            </label>
+
+            <select
+                id="inventoryMaterial"
+                class="form-select"
+            >
+
+                <option value="">
+                    All Materials
+                </option>
+
+                <?php foreach ($materials as $material): ?>
+
+                    <option value="<?= html_escape($material->MATERIAL); ?>">
+
+                        <?= html_escape($material->MATERIAL); ?>
+                        -
+                        <?= html_escape($material->MATERIAL_NAME); ?>
+
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+        </div>
+
+        <!-- SEARCH -->
+        <div class="col-md-3">
+
+            <label class="form-label">
+                Search
+            </label>
+
+            <input
+                type="text"
+                id="inventorySearch"
+                class="form-control"
+                placeholder="Search period or material..."
+            >
+
+        </div>
+
+        <!-- EXPORT -->
+        <div class="col-md-2">
+
+            <button
+                type="button"
+                class="btn btn-success w-100"
+                id="btnExportInventoryExcel"
+            >
+
+                <i class="ti ti-file-spreadsheet me-1"></i>
+
+                Export Excel
+
+            </button>
+
+        </div>
+
     </div>
 
 </div>
 
-<!-- TABLE -->
-<div class="table-responsive">
-<table class="table table-bordered" id="inventoryPriceTable">
-    <thead>
-        <tr>
-            <th class="text-center" style="vertical-align: middle; white-space:nowrap">PLANT</th>
-            <th class="text-center" style="vertical-align: middle; white-space:nowrap">MATERIAL</th>
 
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">BG QTY</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">BG BW</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">BG AMOUNT</th>
+<!-- RESULT -->
+<div id="inventoryPriceResult">
 
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">IN QTY</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">IN BW</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">IN AMOUNT</th>
+    <div class="card border-0 shadow-sm">
 
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">OUT QTY</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">OUT BW</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">OUT AMOUNT</th>
+        <div class="card-body text-center py-5 text-muted">
 
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">END QTY</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">END BW</th>
-            <th class="text-end" style="vertical-align: middle; white-space:nowrap">END AMOUNT</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
-    <tfoot>
-        <tr class="table-secondary fw-bold">
-            <td colspan="2" class="text-end" style="vertical-align: middle; white-space:nowrap">GRAND TOTAL</td>
+            Loading data...
 
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_bg_qty">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_bg_bw">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_bg_amount">0</td>
+        </div>
 
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_in_qty">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_in_bw">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_in_amount">0</td>
+    </div>
 
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_out_qty">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_out_bw">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_out_amount">0</td>
-
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_end_qty">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_end_bw">0.00</td>
-            <td class="text-end" style="vertical-align: middle; white-space:nowrap" id="gt_end_amount">0</td>
-        </tr>
-    </tfoot>
-</table>
 </div>
 
-<div class="d-flex justify-content-between mt-3">
-    <div id="info"></div>
-    <div id="pagination"></div>
+
+<!-- PAGINATION -->
+<div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+
+    <div
+        id="inventoryPriceReportInfo"
+        class="small text-muted"
+    ></div>
+
+    <div id="inventoryPriceReportPagination"></div>
+
 </div>
+
+
+<style>
+
+    .inventory-report-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        position: relative;
+    }
+
+    .inventory-report-table {
+        width: 100%;
+        min-width: 1500px;
+        border-collapse: separate !important;
+        border-spacing: 0;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .inventory-report-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: #f1f4f8;
+        color: #475569;
+        font-weight: 700;
+        border: 1px solid #dbe3ec !important;
+        padding: 11px 9px;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    .inventory-report-table thead th.group-beginning {
+        background: #e8eefc;
+        color: #1e40af;
+    }
+
+    .inventory-report-table thead th.group-incoming {
+        background: #e7f7ef;
+        color: #166534;
+    }
+
+    .inventory-report-table thead th.group-outgoing {
+        background: #fff1e8;
+        color: #c2410c;
+    }
+
+    .inventory-report-table thead th.group-ending {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+    .inventory-report-table tbody td {
+        padding: 10px 9px;
+        border-bottom: 1px solid #edf1f5 !important;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .inventory-report-table tbody tr:hover td {
+        background: #f8fbff;
+    }
+
+    .inventory-report-table .period-cell {
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .inventory-report-table .material-cell {
+        font-weight: 600;
+        color: #0d6efd;
+    }
+
+    .inventory-report-table .amount-cell {
+        font-weight: 600;
+    }
+
+    .inventory-report-table .ending-cell {
+        background: #f0f9ff;
+        font-weight: 700;
+    }
+
+    .inventory-report-table tfoot td {
+        padding: 11px 9px;
+        background: #f1f5f9;
+        border-top: 2px solid #cbd5e1 !important;
+        font-weight: 700;
+    }
+
+    .inventory-report-table .empty-cell {
+        padding: 45px 10px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    @media (max-width: 768px) {
+
+        .inventory-report-table {
+            font-size: 11px;
+        }
+
+    }
+
+</style>
+
 
 <script>
-    var state = { page:1, limit:10 };
 
-    $(document).ready(function(){
+window.ReportInventoryPrice = (function () {
 
-        $('#filter_plant').select2({ width:'100%' });
+    let state = {
+        page: 1,
+        limit: 20
+    };
 
-        const today = new Date().toISOString().slice(0,10);
-        $('#filter_date').val(today);
+    let initialized = false;
+    let searchTimer = null;
 
-        loadPage();
+    const BASE_URL =
+        '<?= base_url(); ?>';
 
-        $('#btnFilter').click(()=>loadPage(1));
+    function escapeHtml(value)
+    {
+        return String(value ?? '').replace(/[&<>"']/g, function (char) {
 
-        $('#exportExcel').click(function(e){
-            e.preventDefault();
-            window.open(buildExportUrl('excel'),'_blank');
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char];
+
         });
-
-        $('#exportPDF').click(function(e){
-            e.preventDefault();
-            window.open(buildExportUrl('pdf'),'_blank');
-        });
-    });
-
-    /* ===== UTIL FORMAT ===== */
-    function dec(x){
-        return parseFloat(x||0).toLocaleString('id-ID',{minimumFractionDigits:2, maximumFractionDigits:2});
-    }
-    function rupiah(x){
-        return parseFloat(x||0).toLocaleString('id-ID');
     }
 
-    /* ===== EXPORT URL ===== */
-    function buildExportUrl(type){
-        const params = $.param({
-            plant : $('#filter_plant').val(),
-            date  : $('#filter_date').val()
-        });
+    function numberValue(value)
+    {
+        const number = Number(value);
 
-        if(type==='excel'){
-            return '<?= base_url("report-closing-inventory-price/export_excel_daily_inventory_price"); ?>?'+params;
-        }
-        return '<?= base_url("report-closing-inventory-price/export_pdf_daily_inventory_price"); ?>?'+params;
+        return Number.isFinite(number) ? number : 0;
     }
 
-    /* ===== LOAD DATA ===== */
-    function loadPage(p=1){
-        state.page = p;
-
-        $('#inventoryPriceTable tbody').html('<tr><td colspan="14" class="text-center" style="vertical-align: middle; white-space:nowrap">Loading...</td></tr>');
-
-        $.get(
-            '<?= base_url("report-closing-inventory-price/load_daily_inventory_price"); ?>',
+    function formatNumber(value, decimals = 2)
+    {
+        return numberValue(value).toLocaleString(
+            'id-ID',
             {
-                page:p,
-                limit:state.limit,
-                plant:$('#filter_plant').val(),
-                date:$('#filter_date').val()
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }
+        );
+    }
+
+    function formatQty(value)
+    {
+        return formatNumber(value, 2);
+    }
+
+    function formatWeight(value)
+    {
+        return formatNumber(value, 2);
+    }
+
+    function formatAmount(value)
+    {
+        return formatNumber(value, 2);
+    }
+
+    function formatPeriod(value)
+    {
+        const period = String(value ?? '');
+
+        if (/^\d{6}$/.test(period)) {
+
+            return period.substring(4, 6) + '/' +
+                   period.substring(0, 4);
+
+        }
+
+        return escapeHtml(period);
+    }
+
+    function getFilters()
+    {
+        return {
+            period_from: $('#inventoryPeriodFrom').val(),
+            period_to: $('#inventoryPeriodTo').val(),
+            material: $('#inventoryMaterial').val(),
+            search: $('#inventorySearch').val()
+        };
+    }
+
+    function init()
+    {
+        if (initialized) {
+            return;
+        }
+
+        initialized = true;
+
+        bindEvents();
+
+        loadData(1);
+    }
+
+    function loadData(page = 1)
+    {
+        state.page = page;
+
+        $('#inventoryPriceResult').html(`
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5 text-muted">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Loading inventory price report...
+                </div>
+            </div>
+        `);
+
+        $.ajax({
+
+            url: BASE_URL + 'report-inventory-price/load_inventory_price',
+
+            type: 'GET',
+
+            dataType: 'json',
+
+            data: {
+                ...getFilters(),
+                page: state.page,
+                limit: state.limit
             },
-            function(resp){
 
-                resp = typeof resp==='string'?JSON.parse(resp):resp;
-                const tbody = $('#inventoryPriceTable tbody').empty();
+            success: function (res) {
 
-                if(!resp.rows.length){
-                    tbody.html('<tr><td colspan="14" class="text-center" style="vertical-align: middle; white-space:nowrap">No data</td></tr>');
-                }else{
-                    resp.rows.forEach(r=>{
-                        tbody.append(`
-                            <tr>
-                                <td class="text-center" style="vertical-align: middle; white-space:nowrap"><b>${r.plant_name || r.plant}</b></td>
-                                <td class="text-center" style="vertical-align: middle; white-space:nowrap">${r.material_name || '-'}<br><b>${r.material}</b></td>
+                if (!res || !res.status) {
 
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${dec(r.bg_qty)}</td>
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${dec(r.bg_bw)}</td>
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${rupiah(r.bg_amount)}</td>
+                    showError('Unable to load report data.');
 
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${dec(r.in_qty)}</td>
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${dec(r.in_bw)}</td>
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${rupiah(r.in_amount)}</td>
-
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${dec(r.out_qty)}</td>
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${dec(r.out_bw)}</td>
-                                <td class="text-end" style="vertical-align: middle; white-space:nowrap">${rupiah(r.out_amount)}</td>
-
-                                <td class="text-end fw-bold" style="vertical-align: middle; white-space:nowrap">${dec(r.end_qty)}</td>
-                                <td class="text-end fw-bold" style="vertical-align: middle; white-space:nowrap">${dec(r.end_bw)}</td>
-                                <td class="text-end fw-bold" style="vertical-align: middle; white-space:nowrap">${rupiah(r.end_amount)}</td>
-                            </tr>
-                        `);
-                    });
+                    return;
                 }
 
-                // GRAND TOTAL
-                const g = resp.grand || {};
-                $('#gt_bg_qty').text(dec(g.bg_qty));
-                $('#gt_bg_bw').text(dec(g.bg_bw));
-                $('#gt_bg_amount').text(rupiah(g.bg_amount));
+                renderTable(res.rows || []);
 
-                $('#gt_in_qty').text(dec(g.in_qty));
-                $('#gt_in_bw').text(dec(g.in_bw));
-                $('#gt_in_amount').text(rupiah(g.in_amount));
+                $('#inventoryPriceReportPagination')
+                    .html(res.pagination || '');
 
-                $('#gt_out_qty').text(dec(g.out_qty));
-                $('#gt_out_bw').text(dec(g.out_bw));
-                $('#gt_out_amount').text(rupiah(g.out_amount));
+                const total = Number(res.total || 0);
 
-                $('#gt_end_qty').text(dec(g.end_qty));
-                $('#gt_end_bw').text(dec(g.end_bw));
-                $('#gt_end_amount').text(rupiah(g.end_amount));
+                $('#inventoryPriceReportInfo').text(
+                    'Total: ' +
+                    total.toLocaleString('id-ID') +
+                    ' records'
+                );
 
-                $('#pagination').html(resp.pagination||'');
-                $('#info').html(`Total data : ${resp.total||0}`);
+            },
+
+            error: function (xhr) {
+
+                console.error(
+                    'Inventory Price Report Error:',
+                    xhr.responseText
+                );
+
+                showError(
+                    'Terjadi kesalahan saat mengambil data report.'
+                );
+
             }
-        ).fail(()=>{
-            $('#inventoryPriceTable tbody').html('<tr><td colspan="14" class="text-center text-danger">Failed to load data</td></tr>');
+
         });
     }
 
-    /* ===== PAGINATION ===== */
-    $(document).on('click','#pagination a',function(e){
-        e.preventDefault();
-        loadPage($(this).data('page'));
-    });
+    function showError(message)
+    {
+        $('#inventoryPriceResult').html(`
+            <div class="alert alert-danger mb-0">
+                ${escapeHtml(message)}
+            </div>
+        `);
+
+        $('#inventoryPriceReportPagination').empty();
+        $('#inventoryPriceReportInfo').empty();
+    }
+
+    function renderTable(rows)
+    {
+        const thead = `
+
+            <thead>
+
+                <tr>
+
+                    <th rowspan="2" style="width:100px;">
+                        Period
+                    </th>
+
+                    <th rowspan="2" style="min-width:150px;">
+                        Material
+                    </th>
+
+                    <th colspan="3" class="group-beginning">
+                        Beginning
+                    </th>
+
+                    <th colspan="3" class="group-incoming">
+                        Incoming
+                    </th>
+
+                    <th colspan="3" class="group-outgoing">
+                        Outgoing
+                    </th>
+
+                    <th colspan="3" class="group-ending">
+                        Ending
+                    </th>
+
+                    <th rowspan="2">
+                        Average BW
+                    </th>
+
+                    <th rowspan="2">
+                        Average Cost
+                    </th>
+
+                </tr>
+
+                <tr>
+
+                    <th class="group-beginning">Qty</th>
+                    <th class="group-beginning">BW</th>
+                    <th class="group-beginning">Amount</th>
+
+                    <th class="group-incoming">Qty</th>
+                    <th class="group-incoming">BW</th>
+                    <th class="group-incoming">Amount</th>
+
+                    <th class="group-outgoing">Qty</th>
+                    <th class="group-outgoing">BW</th>
+                    <th class="group-outgoing">Amount</th>
+
+                    <th class="group-ending">Qty</th>
+                    <th class="group-ending">BW</th>
+                    <th class="group-ending">Amount</th>
+
+                </tr>
+
+            </thead>
+
+        `;
+
+        if (!rows.length) {
+
+            $('#inventoryPriceResult').html(`
+
+                <div class="table-responsive inventory-report-wrapper">
+
+                    <table class="table inventory-report-table">
+
+                        ${thead}
+
+                        <tbody>
+
+                            <tr>
+                                <td colspan="16" class="empty-cell">
+                                    Data Tidak Ditemukan
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            `);
+
+            return;
+        }
+
+        let total = {
+            BG_QTY: 0,
+            BG_BW: 0,
+            BG_AMOUNT: 0,
+
+            IN_QTY: 0,
+            IN_BW: 0,
+            IN_AMOUNT: 0,
+
+            OUT_QTY: 0,
+            OUT_BW: 0,
+            OUT_AMOUNT: 0,
+
+            END_QTY: 0,
+            END_BW: 0,
+            END_AMOUNT: 0
+        };
+
+        let body = rows.map(function (row) {
+
+            Object.keys(total).forEach(function (key) {
+                total[key] += numberValue(row[key]);
+            });
+
+            return `
+
+                <tr>
+
+                    <td class="period-cell">
+                        ${formatPeriod(row.YMD)}
+                    </td>
+
+                    <td class="material-cell">
+                        ${escapeHtml(row.MATERIAL || '-')}
+                        <div class="small text-muted">
+                            ${escapeHtml(row.MATERIAL_NAME || '')}
+                        </div>
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(row.BG_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(row.BG_BW)}
+                    </td>
+
+                    <td class="text-end amount-cell">
+                        ${formatAmount(row.BG_AMOUNT)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(row.IN_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(row.IN_BW)}
+                    </td>
+
+                    <td class="text-end amount-cell">
+                        ${formatAmount(row.IN_AMOUNT)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(row.OUT_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(row.OUT_BW)}
+                    </td>
+
+                    <td class="text-end amount-cell">
+                        ${formatAmount(row.OUT_AMOUNT)}
+                    </td>
+
+                    <td class="text-end ending-cell">
+                        ${formatQty(row.END_QTY)}
+                    </td>
+
+                    <td class="text-end ending-cell">
+                        ${formatWeight(row.END_BW)}
+                    </td>
+
+                    <td class="text-end ending-cell amount-cell">
+                        ${formatAmount(row.END_AMOUNT)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(row.AVG_BW)}
+                    </td>
+
+                    <td class="text-end fw-semibold">
+                        ${formatAmount(row.AVG_COST)}
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join('');
+
+        const tfoot = `
+
+            <tfoot>
+
+                <tr>
+
+                    <td colspan="2" class="text-end">
+                        Total
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(total.BG_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(total.BG_BW)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatAmount(total.BG_AMOUNT)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(total.IN_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(total.IN_BW)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatAmount(total.IN_AMOUNT)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(total.OUT_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(total.OUT_BW)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatAmount(total.OUT_AMOUNT)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatQty(total.END_QTY)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatWeight(total.END_BW)}
+                    </td>
+
+                    <td class="text-end">
+                        ${formatAmount(total.END_AMOUNT)}
+                    </td>
+
+                    <td></td>
+                    <td></td>
+
+                </tr>
+
+            </tfoot>
+
+        `;
+
+        $('#inventoryPriceResult').html(`
+
+            <div class="table-responsive inventory-report-wrapper">
+
+                <table class="table inventory-report-table">
+
+                    ${thead}
+
+                    <tbody>
+                        ${body}
+                    </tbody>
+
+                    ${tfoot}
+
+                </table>
+
+            </div>
+
+        `);
+    }
+
+    function exportExcel()
+    {
+        const params = $.param(getFilters());
+
+        window.open(
+            BASE_URL +
+            'report-inventory-price/export_excel?' +
+            params,
+            '_blank'
+        );
+    }
+
+    function bindEvents()
+    {
+        $('#inventoryPeriodFrom, #inventoryPeriodTo, #inventoryMaterial')
+            .on('change', function () {
+                loadData(1);
+            });
+
+        $('#inventorySearch').on('input', function () {
+
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(function () {
+                loadData(1);
+            }, 350);
+
+        });
+
+        $(document).on(
+            'click',
+            '#inventoryPriceReportPagination a',
+            function (e) {
+
+                e.preventDefault();
+
+                const page = Number(
+                    $(this).data('inventory-pagination-page')
+                );
+
+                if (!page || $(this).parent().hasClass('disabled')) {
+                    return;
+                }
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+
+                loadData(page);
+
+            }
+        );
+
+        $('#btnExportInventoryExcel').on(
+            'click',
+            function () {
+                exportExcel();
+            }
+        );
+    }
+
+    return {
+        init: init,
+        loadData: loadData
+    };
+
+})();
+
+$(document).ready(function () {
+
+    if (window.ReportInventoryPrice) {
+        ReportInventoryPrice.init();
+    }
+
+});
+
 </script>

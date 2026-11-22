@@ -395,6 +395,13 @@
                     </a>
                 </li>
               <?php endif; ?>
+
+                <li class="sidebar-item child-drop">
+                    <a href="<?= base_url('ReportStockOpname'); ?>" class="sidebar-link">
+                        <i class="ti ti-dots"></i>
+                        <span class="hide-menu">Report Stock Opname</span>
+                    </a>
+                </li>
             </ul>
         </li>
         <?php endif; ?>
@@ -510,12 +517,12 @@
                           <span class="hide-menu">Cash In Entry</span>
                       </a>
                   </li>
-                  <li class="sidebar-item child-drop">
-                        <a href="<?= base_url('credit-note'); ?>" class="sidebar-link">
-                            <i class="ti ti-dots"></i>
-                            <span class="hide-menu">Credit Note</span>
-                        </a>
-                  </li>
+                  <!--<li class="sidebar-item child-drop">-->
+                  <!--      <a href="<?= base_url('credit-note'); ?>" class="sidebar-link">-->
+                  <!--          <i class="ti ti-dots"></i>-->
+                  <!--          <span class="hide-menu">Credit Note</span>-->
+                  <!--      </a>-->
+                  <!--</li>-->
                   <li class="sidebar-item child-drop">
                         <a href="<?= base_url('saving'); ?>" class="sidebar-link">
                             <i class="ti ti-dots"></i>

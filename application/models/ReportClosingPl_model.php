@@ -1,302 +1,79 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class ReportClosingPl_model extends CI_Model {
+class ReportClosingPl_model extends CI_Model
+{
+    private $table = 'abc_cl_pl';
 
-    public function get_plant_by_user($plant)
+    private function base_query()
     {
-        return $this->db
-            ->where('HEAD_CODE', 'AJ')
-            ->where('CODE', $plant)
-            ->get('abc_cd_code')
-            ->row();
+        $this->db->from($this->table . ' P');
+        $this->db->join('cd_account A', 'A.ACCOUNT = P.account_cd', 'left');
+        $this->db->join('abc_cd_material I', 'I.material = P.item', 'left');
     }
 
-    public function get_plant_list()
+    private function apply_filters($filters)
     {
-        return $this->db
-            ->select('CODE, CODE_NAME')
-            ->from('abc_cd_code')
-            ->where('HEAD_CODE', 'PLANT')
-            ->where('CODE !=', '*')
-            ->order_by('CODE', 'ASC')
-            ->get()
-            ->result();
-    }
-
-    public function get_supplier_list()
-    {
-        return $this->db
-            ->select('CUST, FULL_NAME')
-            ->from('abc_cd_customer')
-            ->group_start()
-                ->where('CUST_KIND', 'SUPPLIER')
-                ->or_where('CUST_CLASS', 'SUPPLIER')
-            ->group_end()
-            ->order_by('FULL_NAME', 'ASC')
-            ->get()
-            ->result();
-    }
-
-    public function get_customer_list()
-    {
-        return $this->db
-            ->select('CUST, FULL_NAME')
-            ->from('abc_cd_customer')
-            ->group_start()
-                ->where('CUST_KIND', 'CUSTOMER')
-                ->or_where('CUST_CLASS', 'CUSTOMER')
-            ->group_end()
-            ->order_by('FULL_NAME', 'ASC')
-            ->get()
-            ->result();
-    }
-
-    private function convert_date($date)
-    {
-        if (!$date) return null;
-        $d = DateTime::createFromFormat('d/m/Y', $date);
-        return $d ? $d->format('Y-m-d') : null;
-    }
-
-    public function get_daily_closing_pl($limit, $start, $filters, $order='ymd', $dir='DESC')
-    {
-        $plants = $filters['plants'] ?? [];
-        if (empty($plants)) return [];
-
-        $plantList = implode(',', array_map([$this->db,'escape'],$plants));
-
-        $sql = "
-            SELECT
-                a.plant,
-                p.CODE_NAME AS plant_name,
-                a.ymd,
-
-                a.account_cd,
-                acc.ACCOUNT_NAME,
-
-                SUM(a.amount) AS amount
-
-            FROM abc_cl_pl a
-
-            LEFT JOIN abc_cd_code p
-                ON p.HEAD_CODE='AJ'
-                AND p.CODE=a.plant
-
-            LEFT JOIN abc_cd_account acc
-                ON acc.ACCOUNT=a.account_cd
-
-            WHERE a.plant IN ($plantList)
-        ";
-
-        /* DATE FILTER */
-        if (!empty($filters['date'])) {
-            $sql .= " AND a.ymd=".$this->db->escape($filters['date']);
+        if (!empty($filters['period_from'])) {
+            $this->db->where('P.ymd >=', $filters['period_from']);
         }
-
-        /* ACCOUNT FILTER */
+        if (!empty($filters['period_to'])) {
+            $this->db->where('P.ymd <=', $filters['period_to']);
+        }
         if (!empty($filters['account'])) {
-            $sql .= " AND a.account_cd LIKE ".$this->db->escape('%'.$filters['account'].'%');
+            $this->db->where('P.account_cd', $filters['account']);
         }
-
-        $sql .= "
-            GROUP BY
-                a.plant,
-                p.CODE_NAME,
-                a.ymd,
-                a.account_cd,
-                acc.ACCOUNT_NAME
-        ";
-
-        /* ORDER */
-        $allowed_order=['ymd','account_cd','amount'];
-        if(!in_array($order,$allowed_order)){
-            $order='account_cd';
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $this->db->group_start();
+            $this->db->like('P.account_cd', $search);
+            $this->db->or_like('A.ACCOUNT_NAME', $search);
+            $this->db->or_like('P.item', $search);
+            $this->db->or_like('I.material_name', $search);
+            $this->db->or_like('P.ymd', $search);
+            $this->db->or_like('P.plant', $search);
+            $this->db->group_end();
         }
-
-        $dir=strtoupper($dir)==='ASC'?'ASC':'DESC';
-
-        $sql .= " ORDER BY $order $dir";
-
-        if($limit>0){
-            $sql .= " LIMIT ".(int)$start.",".(int)$limit;
-        }
-
-        return $this->db->query($sql)->result();
     }
 
-    public function count_daily_closing_pl($filters)
+    public function get_report($filters, $limit = null, $offset = null)
     {
-        $plants = $filters['plants'] ?? [];
-        if (empty($plants)) return 0;
-
-        $plantList = implode(',', array_map([$this->db,'escape'],$plants));
-
-        $sql="
-            SELECT COUNT(*) total
-            FROM(
-                SELECT
-                    a.plant,
-                    a.ymd,
-                    a.account_cd
-                FROM abc_cl_pl a
-                WHERE a.plant IN ($plantList)
-        ";
-
-        if(!empty($filters['date'])){
-            $sql.=" AND a.ymd=".$this->db->escape($filters['date']);
-        }
-
-        if(!empty($filters['account'])){
-            $sql.=" AND a.account_cd LIKE ".$this->db->escape('%'.$filters['account'].'%');
-        }
-
-        $sql.="
-                GROUP BY
-                    a.plant,
-                    a.ymd,
-                    a.account_cd
-            ) x
-        ";
-
-        return (int)$this->db->query($sql)->row()->total;
+        $this->db->select('P.plant, P.ymd, P.account_cd, A.ACCOUNT_NAME AS account_name, P.item, I.material_name AS item_name, SUM(P.amount) AS amount', false);
+        $this->base_query();
+        $this->apply_filters($filters);
+        $this->db->group_by(['P.plant', 'P.ymd', 'P.account_cd', 'A.ACCOUNT_NAME', 'P.item', 'I.material_name']);
+        $this->db->order_by('P.ymd', 'ASC');
+        $this->db->order_by('P.account_cd', 'ASC');
+        $this->db->order_by('P.item', 'ASC');
+        if ($limit !== null) $this->db->limit($limit, $offset);
+        return $this->db->get()->result();
     }
 
-    public function get_daily_closing_pl_grand($filters)
+    public function count_report($filters)
     {
-        $plants = $filters['plants'] ?? [];
-        if (empty($plants)) return (object)['amount'=>0];
-
-        $plantList = implode(',', array_map([$this->db,'escape'],$plants));
-
-        $sql="
-            SELECT SUM(a.amount) AS amount
-            FROM abc_cl_pl a
-            WHERE a.plant IN ($plantList)
-        ";
-
-        if(!empty($filters['date'])){
-            $sql.=" AND a.ymd=".$this->db->escape($filters['date']);
-        }
-
-        if(!empty($filters['account'])){
-            $sql.=" AND a.account_cd LIKE ".$this->db->escape('%'.$filters['account'].'%');
-        }
-
-        return $this->db->query($sql)->row();
+        $this->db->select('P.plant, P.ymd, P.account_cd, A.ACCOUNT_NAME, P.item, I.material_name', false);
+        $this->base_query();
+        $this->apply_filters($filters);
+        $this->db->group_by(['P.plant', 'P.ymd', 'P.account_cd', 'A.ACCOUNT_NAME', 'P.item', 'I.material_name']);
+        return $this->db->get()->num_rows();
     }
 
-    public function get_monthly_closing_pl($limit, $start, $filters, $order='ym', $dir='DESC')
+    public function get_grand_total($filters)
     {
-        $plants = $filters['plants'] ?? [];
-        if (empty($plants)) return [];
-
-        $plantList = implode(',', array_map([$this->db,'escape'], $plants));
-
-        $sql = "
-            SELECT
-                a.plant,
-                p.CODE_NAME AS plant_name,
-                SUBSTRING(a.ymd,1,6) AS ym,
-
-                a.account_cd,
-                acc.ACCOUNT_NAME,
-
-                SUM(a.amount) AS amount
-
-            FROM abc_cl_pl a
-
-            LEFT JOIN abc_cd_code p
-                ON p.HEAD_CODE='AJ'
-                AND p.CODE=a.plant
-
-            LEFT JOIN abc_cd_account acc
-                ON acc.ACCOUNT=a.account_cd
-
-            WHERE a.plant IN ($plantList)
-        ";
-
-        /* MONTH FILTER */
-        if (!empty($filters['month'])) {
-            $sql .= " AND SUBSTRING(a.ymd,1,6)=" . $this->db->escape($filters['month']);
-        }
-
-        $sql .= "
-            GROUP BY
-                a.plant,
-                p.CODE_NAME,
-                ym,
-                a.account_cd,
-                acc.ACCOUNT_NAME
-        ";
-
-        /* ORDER WHITELIST */
-        $allowed_order = ['ym','account_cd','amount'];
-
-        if (!in_array($order,$allowed_order)) {
-            $order='ym';
-        }
-
-        $dir = strtoupper($dir)==='ASC'?'ASC':'DESC';
-
-        $sql .= " ORDER BY $order $dir ";
-
-        if ($limit>0) {
-            $sql .= " LIMIT ".(int)$start.",".(int)$limit;
-        }
-
-        return $this->db->query($sql)->result();
+        $this->db->select('COALESCE(SUM(P.amount), 0) AS grand_total', false);
+        $this->base_query();
+        $this->apply_filters($filters);
+        $row = $this->db->get()->row();
+        return $row ? $row->grand_total : 0;
     }
 
-    public function count_monthly_closing_pl($filters)
+    public function get_account_list()
     {
-        $plants = $filters['plants'] ?? [];
-        if (empty($plants)) return 0;
-
-        $plantList = implode(',', array_map([$this->db,'escape'], $plants));
-
-        $sql = "
-            SELECT COUNT(*) total FROM (
-                SELECT
-                    a.plant,
-                    SUBSTRING(a.ymd,1,6) AS ym,
-                    a.account_cd
-                FROM abc_cl_pl a
-                WHERE a.plant IN ($plantList)
-        ";
-
-        if (!empty($filters['month'])) {
-            $sql .= " AND SUBSTRING(a.ymd,1,6)=".$this->db->escape($filters['month']);
-        }
-
-        $sql .= "
-                GROUP BY
-                    a.plant,
-                    ym,
-                    a.account_cd
-            ) x
-        ";
-
-        return (int)$this->db->query($sql)->row()->total;
-    }
-
-    public function get_monthly_closing_pl_grand($filters)
-    {
-        $plants = $filters['plants'] ?? [];
-        if (empty($plants)) return (object)['amount'=>0];
-
-        $plantList = implode(',', array_map([$this->db,'escape'], $plants));
-
-        $sql = "
-            SELECT SUM(a.amount) amount
-            FROM abc_cl_pl a
-            WHERE a.plant IN ($plantList)
-        ";
-
-        if (!empty($filters['month'])) {
-            $sql .= " AND SUBSTRING(a.ymd,1,6)=".$this->db->escape($filters['month']);
-        }
-
-        return $this->db->query($sql)->row();
+        $this->db->distinct();
+        $this->db->select('P.account_cd, A.ACCOUNT_NAME AS account_name', false);
+        $this->db->from($this->table . ' P');
+        $this->db->join('cd_account A', 'A.ACCOUNT = P.account_cd', 'left');
+        $this->db->order_by('P.account_cd', 'ASC');
+        return $this->db->get()->result();
     }
 }
