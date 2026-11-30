@@ -1144,18 +1144,18 @@ class CashIn extends MY_Controller {
 
                 if ($remainingToSales > 0) {
 
-                    $salesResult =
-                        $this->CashIn_model
-                            ->allocate_sales(
-                                $cashInNo,
-                                $plant,
-                                $salesNo,
-                                $remainingToSales,
-                                $date,
-                                $slipNo,
-                                $user,
-                                $seq
-                            );
+                    $salesResult = $this->CashIn_model
+                    ->allocate_sales(
+                        $cashInNo,
+                        $plant,
+                        $salesNo,
+                        $remainingToSales,
+                        $date,
+                        $slipNo,
+                        $user,
+                        $seq,
+                        $salesRemain
+                    );
 
                     if (!is_array($salesResult)) {
 

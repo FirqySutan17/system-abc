@@ -2324,6 +2324,7 @@ class CashIn_model extends CI_Model {
      * GET OPEN SAVING BY SALES
      * ============================================================
      */
+    
     public function get_saving_by_sales($sales, $plant)
     {
         $sales = trim($sales);
@@ -2332,128 +2333,72 @@ class CashIn_model extends CI_Model {
             return [];
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Saving harus:
-        | - Plant sama
-        | - Belum dihapus
-        | - Remark mengandung SALES
-        |--------------------------------------------------------------------------
-        */
+        $this->db->select("
+            s.SV_NO,
+            s.PLANT,
+            s.SV_DATE,
+            s.CUSTOMER,
+            s.AMOUNT,
+            s.REMARK,
+            s.STATUS,
+            COALESCE(offsets.TOTAL_OFFSET, 0) AS TOTAL_OFFSET
+        ", false);
+
+        $this->db->from('abc_mst_saving s');
+
+        $this->db->join("
+            (
+                SELECT
+                    SV_NO,
+                    PLANT,
+                    SUM(AMOUNT_OFFSET) AS TOTAL_OFFSET
+                FROM abc_mst_cash_in_saving
+                WHERE DELETED IS NULL
+                GROUP BY SV_NO, PLANT
+            ) offsets
+        ", 'offsets.SV_NO = s.SV_NO AND offsets.PLANT = s.PLANT', 'left', false);
+
+        $this->db->where('s.PLANT', $plant);
+        $this->db->where('s.DELETED IS NULL', null, false);
+        $this->db->like('s.REMARK', $sales, 'both');
+
+        $this->db->order_by('s.SV_DATE', 'ASC');
+        $this->db->order_by('s.SV_NO', 'ASC');
 
         return $this->db
-            ->select('
-                s.SV_NO,
-                s.PLANT,
-                s.SV_DATE,
-                s.CUSTOMER,
-                s.AMOUNT,
-                s.REMARK,
-                s.STATUS,
-
-                COALESCE(
-                    (
-                        SELECT SUM(cis.AMOUNT_OFFSET)
-                        FROM abc_mst_cash_in_saving cis
-                        WHERE cis.SV_NO = s.SV_NO
-                        AND cis.PLANT = s.PLANT
-                        AND cis.DELETED IS NULL
-                    ),
-                    0
-                ) AS TOTAL_OFFSET
-
-            ', false)
-
-            ->from('abc_mst_saving s')
-
-            ->where(
-                's.PLANT',
-                $plant
-            )
-
-            ->where(
-                's.DELETED IS NULL',
-                null,
-                false
-            )
-
-            ->like(
-                's.REMARK',
-                $sales,
-                'both'
-            )
-
-            ->order_by(
-                's.SV_DATE',
-                'ASC'
-            )
-
-            ->order_by(
-                's.SV_NO',
-                'ASC'
-            )
-
             ->get()
             ->result_array();
     }
+
 
     /**
      * ============================================================
      * GET SAVING TOTAL BY SALES
      * ============================================================
      */
+    
     public function get_saving_total_by_sales($sales, $plant)
     {
-        $rows = $this->db
-            ->select('
-                SV_NO,
-                PLANT,
-                SV_DATE,
-                CUSTOMER,
-                RELATED,
-                SALES,
-                AMOUNT,
-                REMAIN,
-                REMARK,
-                STATUS,
-                CREATED_AT
-            ')
+        $row = $this->db
+            ->select("
+                COALESCE(SUM(AMOUNT), 0) AS TOTAL_AMOUNT,
+                COALESCE(SUM(REMAIN), 0) AS TOTAL_REMAIN
+            ", false)
             ->from('abc_mst_saving')
             ->where('SALES', $sales)
             ->where('PLANT', $plant)
             ->where('RELATED', 'SALES')
             ->where('DELETED IS NULL', null, false)
-            ->order_by('CREATED_AT', 'ASC')
-            ->order_by('SV_NO', 'ASC')
             ->get()
-            ->result_array();
-
-        if (!is_array($rows)) {
-            $rows = [];
-        }
-
-        $totalAmount = 0;
-        $totalRemain = 0;
-
-        foreach ($rows as $row) {
-
-            $totalAmount += round(
-                (float)($row['AMOUNT'] ?? 0),
-                2
-            );
-
-            $totalRemain += round(
-                (float)($row['REMAIN'] ?? 0),
-                2
-            );
-        }
+            ->row_array();
 
         return [
-            'amount' => round($totalAmount, 2),
-            'remain' => round($totalRemain, 2),
-            'rows'   => $rows
+            'amount' => round((float)($row['TOTAL_AMOUNT'] ?? 0), 2),
+            'remain' => round((float)($row['TOTAL_REMAIN'] ?? 0), 2),
+            'rows'   => []
         ];
     }
+
 
     /**
      * ============================================================
@@ -2472,6 +2417,7 @@ class CashIn_model extends CI_Model {
      *     'remaining' => sisa Cash In setelah saving
      * ]
      */
+    
     public function allocate_saving(
         $cashInNo,
         $plant,
@@ -2480,14 +2426,9 @@ class CashIn_model extends CI_Model {
         $date,
         $user
     ) {
-        $amount =
-            round(
-                (float)$amount,
-                2
-            );
+        $amount = round((float)$amount, 2);
 
         if ($amount <= 0) {
-
             return [
                 'allocated' => 0,
                 'details'   => []
@@ -2496,26 +2437,22 @@ class CashIn_model extends CI_Model {
 
         /*
         |--------------------------------------------------------------------------
-        | Ambil semua Saving milik SALES tersebut
+        | Ambil semua Saving milik SALES
+        | TOTAL_OFFSET sudah dihitung oleh get_saving_by_sales()
         |--------------------------------------------------------------------------
         */
-
-        $savingRows =
-            $this->get_saving_by_sales(
-                $sales,
-                $plant
-            );
+        $savingRows = $this->get_saving_by_sales(
+            $sales,
+            $plant
+        );
 
         if (!is_array($savingRows)) {
             $savingRows = [];
         }
 
-        $remaining =
-            $amount;
-
+        $remaining      = $amount;
         $allocatedTotal = 0;
-
-        $details = [];
+        $details        = [];
 
         foreach ($savingRows as $saving) {
 
@@ -2523,68 +2460,33 @@ class CashIn_model extends CI_Model {
                 break;
             }
 
-            $svNo =
-                $saving['SV_NO'];
+            $svNo = $saving['SV_NO'];
 
-            $savingAmount =
-                round(
-                    (float)$saving['AMOUNT'],
-                    2
-                );
+            $savingAmount = round(
+                (float)$saving['AMOUNT'],
+                2
+            );
 
             /*
             |--------------------------------------------------------------------------
-            | Hitung yang sudah pernah dipakai
+            | Gunakan TOTAL_OFFSET dari query sebelumnya
+            | Tidak perlu SELECT SUM berulang di dalam loop
             |--------------------------------------------------------------------------
             */
-
-            $offsetRow =
-                $this->db
-                    ->select(
-                        'COALESCE(SUM(AMOUNT_OFFSET),0) AS TOTAL_OFFSET',
-                        false
-                    )
-                    ->from(
-                        'abc_mst_cash_in_saving'
-                    )
-                    ->where(
-                        'SV_NO',
-                        $svNo
-                    )
-                    ->where(
-                        'PLANT',
-                        $plant
-                    )
-                    ->where(
-                        'DELETED IS NULL',
-                        null,
-                        false
-                    )
-                    ->get()
-                    ->row_array();
-
-            $alreadyOffset =
-                round(
-                    (float)(
-                        $offsetRow['TOTAL_OFFSET']
-                        ?? 0
-                    ),
-                    2
-                );
+            $alreadyOffset = round(
+                (float)($saving['TOTAL_OFFSET'] ?? 0),
+                2
+            );
 
             /*
             |--------------------------------------------------------------------------
             | Remaining Saving
             |--------------------------------------------------------------------------
             */
-
-            $savingRemain =
-                round(
-                    $savingAmount
-                    -
-                    $alreadyOffset,
-                    2
-                );
+            $savingRemain = round(
+                $savingAmount - $alreadyOffset,
+                2
+            );
 
             if ($savingRemain <= 0) {
                 continue;
@@ -2595,18 +2497,10 @@ class CashIn_model extends CI_Model {
             | Amount yang dibayar ke Saving ini
             |--------------------------------------------------------------------------
             */
-
-            $offset =
-                min(
-                    $remaining,
-                    $savingRemain
-                );
-
-            $offset =
-                round(
-                    $offset,
-                    2
-                );
+            $offset = round(
+                min($remaining, $savingRemain),
+                2
+            );
 
             if ($offset <= 0) {
                 continue;
@@ -2617,49 +2511,26 @@ class CashIn_model extends CI_Model {
             | INSERT HISTORI
             |--------------------------------------------------------------------------
             */
-
-            $inserted =
-                $this->db->insert(
-                    'abc_mst_cash_in_saving',
-                    [
-
-                        'CASH_IN' =>
-                            $cashInNo,
-
-                        'PLANT' =>
-                            $plant,
-
-                        'SALES' =>
-                            $sales,
-
-                        'SV_NO' =>
-                            $svNo,
-
-                        'AMOUNT_OFFSET' =>
-                            $offset,
-
-                        'DATE_OFFSET' =>
-                            date(
-                                'Y-m-d H:i:s',
-                                strtotime($date)
-                            ),
-
-                        'CREATED_AT' =>
-                            date(
-                                'Y-m-d H:i:s'
-                            ),
-
-                        'CREATED_BY' =>
-                            $user
-
-                    ]
-                );
+            $inserted = $this->db->insert(
+                'abc_mst_cash_in_saving',
+                [
+                    'CASH_IN'       => $cashInNo,
+                    'PLANT'         => $plant,
+                    'SALES'         => $sales,
+                    'SV_NO'         => $svNo,
+                    'AMOUNT_OFFSET' => $offset,
+                    'DATE_OFFSET'   => date(
+                        'Y-m-d H:i:s',
+                        strtotime($date)
+                    ),
+                    'CREATED_AT'    => date('Y-m-d H:i:s'),
+                    'CREATED_BY'    => $user
+                ]
+            );
 
             if (!$inserted) {
-
                 throw new Exception(
-                    'Gagal menyimpan allocation Saving '
-                    . $svNo
+                    'Gagal menyimpan allocation Saving ' . $svNo
                 );
             }
 
@@ -2668,37 +2539,24 @@ class CashIn_model extends CI_Model {
             | HITUNG TOTAL
             |--------------------------------------------------------------------------
             */
-
             $allocatedTotal += $offset;
 
-            $remaining -= $offset;
+            $remaining = round(
+                $remaining - $offset,
+                2
+            );
 
-            $remaining =
-                round(
-                    $remaining,
-                    2
-                );
+            $remainAfter = round(
+                $savingRemain - $offset,
+                2
+            );
 
             $details[] = [
-
-                'SV_NO' =>
-                    $svNo,
-
-                'AMOUNT' =>
-                    $savingAmount,
-
-                'PREVIOUS_OFFSET' =>
-                    $alreadyOffset,
-
-                'OFFSET' =>
-                    $offset,
-
-                'REMAIN_AFTER' =>
-                    round(
-                        $savingRemain - $offset,
-                        2
-                    )
-
+                'SV_NO'           => $svNo,
+                'AMOUNT'          => $savingAmount,
+                'PREVIOUS_OFFSET' => $alreadyOffset,
+                'OFFSET'          => $offset,
+                'REMAIN_AFTER'    => $remainAfter
             ];
 
             /*
@@ -2706,22 +2564,12 @@ class CashIn_model extends CI_Model {
             | UPDATE STATUS SAVING
             |--------------------------------------------------------------------------
             */
-
-            $remainAfter =
-                round(
-                    $savingRemain - $offset,
-                    2
-                );
-
             if ($remainAfter <= 0) {
 
                 $remainAfter = 0;
-
                 $savingStatus = 'PAID';
 
-            } elseif (
-                $remainAfter < $savingAmount
-            ) {
+            } elseif ($remainAfter < $savingAmount) {
 
                 $savingStatus = 'PARTIAL';
 
@@ -2733,25 +2581,14 @@ class CashIn_model extends CI_Model {
             $updated = $this->db
                 ->where('SV_NO', $svNo)
                 ->where('PLANT', $plant)
-                ->where(
-                    'DELETED IS NULL',
-                    null,
-                    false
-                )
+                ->where('DELETED IS NULL', null, false)
                 ->update(
                     'abc_mst_saving',
                     [
-                        'REMAIN' =>
-                            $remainAfter,
-
-                        'STATUS' =>
-                            $savingStatus,
-
-                        'UPDATED_AT' =>
-                            date('Y-m-d H:i:s'),
-
-                        'UPDATED_BY' =>
-                            $user
+                        'REMAIN'     => $remainAfter,
+                        'STATUS'     => $savingStatus,
+                        'UPDATED_AT' => date('Y-m-d H:i:s'),
+                        'UPDATED_BY' => $user
                     ]
                 );
 
@@ -2763,23 +2600,9 @@ class CashIn_model extends CI_Model {
         }
 
         return [
-            'allocated' =>
-                round(
-                    $allocatedTotal,
-                    2
-                ),
-
-            'remaining' =>
-                round(
-                    max(
-                        $remaining,
-                        0
-                    ),
-                    2
-                ),
-
-            'details' =>
-                $details
+            'allocated' => round($allocatedTotal, 2),
+            'remaining' => round(max($remaining, 0), 2),
+            'details'   => $details
         ];
     }
 
@@ -2788,6 +2611,7 @@ class CashIn_model extends CI_Model {
      * ALLOCATE SALES
      * ============================================================
      */
+    
     public function allocate_sales(
         $cashInNo,
         $plant,
@@ -2796,16 +2620,12 @@ class CashIn_model extends CI_Model {
         $date,
         $slipNo,
         $user,
-        $seq
+        $seq,
+        $currentRemain = null
     ) {
-        $amount =
-            round(
-                (float)$amount,
-                2
-            );
+        $amount = round((float)$amount, 2);
 
         if ($amount <= 0) {
-
             return [
                 'allocated' => 0
             ];
@@ -2813,57 +2633,37 @@ class CashIn_model extends CI_Model {
 
         /*
         |--------------------------------------------------------------------------
-        | LOCK SALES
+        | CURRENT SALES REMAIN
         |--------------------------------------------------------------------------
+        | Jika controller sudah mengirimkan REMAIN, gunakan data tersebut.
+        | Jika tidak, tetap jalankan mekanisme lock dan SELECT sebagai fallback.
         */
+        if ($currentRemain === null) {
 
-        $this->lock_sales_row(
-            $sales,
-            $plant
-        );
+            $this->lock_sales_row(
+                $sales,
+                $plant
+            );
 
-        /*
-        |--------------------------------------------------------------------------
-        | GET CURRENT SALES
-        |--------------------------------------------------------------------------
-        */
-
-        $row =
-            $this->db
-                ->where(
-                    'SALES',
-                    $sales
-                )
-                ->where(
-                    'PLANT',
-                    $plant
-                )
-                ->where(
-                    'DELETED IS NULL',
-                    null,
-                    false
-                )
-                ->get(
-                    'abc_mst_sales'
-                )
+            $row = $this->db
+                ->where('SALES', $sales)
+                ->where('PLANT', $plant)
+                ->where('DELETED IS NULL', null, false)
+                ->get('abc_mst_sales')
                 ->row_array();
 
-        if (!$row) {
+            if (!$row) {
+                throw new Exception(
+                    'Sales tidak ditemukan: ' . $sales
+                );
+            }
 
-            throw new Exception(
-                'Sales tidak ditemukan: '
-                . $sales
-            );
+            $currentRemain = $row['REMAIN'];
         }
 
-        $remain =
-            round(
-                (float)$row['REMAIN'],
-                2
-            );
+        $remain = round((float)$currentRemain, 2);
 
         if ($remain <= 0) {
-
             return [
                 'allocated' => 0
             ];
@@ -2874,21 +2674,12 @@ class CashIn_model extends CI_Model {
         | MAX PAYMENT
         |--------------------------------------------------------------------------
         */
-
-        $offset =
-            min(
-                $amount,
-                $remain
-            );
-
-        $offset =
-            round(
-                $offset,
-                2
-            );
+        $offset = round(
+            min($amount, $remain),
+            2
+        );
 
         if ($offset <= 0) {
-
             return [
                 'allocated' => 0
             ];
@@ -2899,85 +2690,48 @@ class CashIn_model extends CI_Model {
         | REMAIN AFTER
         |--------------------------------------------------------------------------
         */
-
-        $remainAfter =
-            round(
-                $remain - $offset,
-                2
-            );
+        $remainAfter = round(
+            $remain - $offset,
+            2
+        );
 
         /*
         |--------------------------------------------------------------------------
         | STATUS SALES
         |--------------------------------------------------------------------------
         */
-
-        if ($remainAfter <= 0) {
-
-            $status = 'PAID';
-
-        } else {
-
-            $status = 'PARTIAL';
-        }
+        $status = ($remainAfter <= 0)
+            ? 'PAID'
+            : 'PARTIAL';
 
         /*
         |--------------------------------------------------------------------------
         | INSERT CASH IN DETAIL
         |--------------------------------------------------------------------------
         */
-
-        $inserted =
-            $this->db->insert(
-                'abc_mst_cash_in_detail',
-                [
-
-                    'CASH_IN' =>
-                        $cashInNo,
-
-                    'PLANT' =>
-                        $plant,
-
-                    'SALES' =>
-                        $sales,
-
-                    'SEQ_NO' =>
-                        $seq,
-
-                    'AMOUNT_INVOICE' =>
-                        $remain,
-
-                    'AMOUNT_OFFSET' =>
-                        $offset,
-
-                    'DATE_OFFSET' =>
-                        date(
-                            'Y-m-d H:i:s',
-                            strtotime($date)
-                        ),
-
-                    'ORG_SLIP_NO' =>
-                        $slipNo,
-
-                    'SLIP_NO' =>
-                        $slipNo,
-
-                    'CREATED_AT' =>
-                        date(
-                            'Y-m-d H:i:s'
-                        ),
-
-                    'CREATED_BY' =>
-                        $user
-
-                ]
-            );
+        $inserted = $this->db->insert(
+            'abc_mst_cash_in_detail',
+            [
+                'CASH_IN'        => $cashInNo,
+                'PLANT'          => $plant,
+                'SALES'          => $sales,
+                'SEQ_NO'         => $seq,
+                'AMOUNT_INVOICE' => $remain,
+                'AMOUNT_OFFSET'  => $offset,
+                'DATE_OFFSET'    => date(
+                    'Y-m-d H:i:s',
+                    strtotime($date)
+                ),
+                'ORG_SLIP_NO'    => $slipNo,
+                'SLIP_NO'        => $slipNo,
+                'CREATED_AT'     => date('Y-m-d H:i:s'),
+                'CREATED_BY'     => $user
+            ]
+        );
 
         if (!$inserted) {
-
             throw new Exception(
-                'Gagal menyimpan Cash In Detail untuk Sales '
-                . $sales
+                'Gagal menyimpan Cash In Detail untuk Sales ' . $sales
             );
         }
 
@@ -2986,62 +2740,33 @@ class CashIn_model extends CI_Model {
         | UPDATE SALES REMAIN
         |--------------------------------------------------------------------------
         */
-
-        $updated =
-            $this->db
-                ->where(
-                    'SALES',
-                    $sales
-                )
-                ->where(
-                    'PLANT',
-                    $plant
-                )
-                ->update(
-                    'abc_mst_sales',
-                    [
-
-                        'REMAIN' =>
-                            $remainAfter,
-
-                        'STATUS' =>
-                            $status,
-
-                        'UPDATED_AT' =>
-                            date(
-                                'Y-m-d H:i:s'
-                            ),
-
-                        'UPDATED_BY' =>
-                            $user
-
-                    ]
-                );
+        $updated = $this->db
+            ->where('SALES', $sales)
+            ->where('PLANT', $plant)
+            ->update(
+                'abc_mst_sales',
+                [
+                    'REMAIN'     => $remainAfter,
+                    'STATUS'     => $status,
+                    'UPDATED_AT' => date('Y-m-d H:i:s'),
+                    'UPDATED_BY' => $user
+                ]
+            );
 
         if (!$updated) {
-
             throw new Exception(
-                'Gagal update REMAIN Sales '
-                . $sales
+                'Gagal update REMAIN Sales ' . $sales
             );
         }
 
         return [
-
-            'allocated' =>
-                $offset,
-
-            'remain_before' =>
-                $remain,
-
-            'remain_after' =>
-                $remainAfter,
-
-            'status' =>
-                $status
-
+            'allocated'    => $offset,
+            'remain_before'=> $remain,
+            'remain_after' => $remainAfter,
+            'status'       => $status
         ];
     }
+
 
     /**
      * ============================================================
