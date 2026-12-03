@@ -584,6 +584,49 @@
                                     placeholder="0">
                             </div>
 
+                            <!-- ================= DOWN PAYMENT ================= -->
+                            <div class="col-md-6">
+                                <label class="po-label">Down Payment (DP)</label>
+                                <input
+                                    type="text"
+                                    id="dpAmountAdd"
+                                    name="DP_AMOUNT"
+                                    class="form-control po-input rupiah-input"
+                                    placeholder="0">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="po-label">Tanggal DP</label>
+                                <input
+                                    type="date"
+                                    id="dpDateAdd"
+                                    name="DP_DATE"
+                                    class="form-control po-input">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="po-label">Metode Pembayaran DP</label>
+                                <select
+                                    id="dpPaymentMethodAdd"
+                                    name="DP_PAYMENT_METHOD"
+                                    class="form-control po-input">
+                                    <option value="">Pilih metode pembayaran</option>
+                                    <option value="CASH">CASH</option>
+                                    <option value="TRANSFER">TRANSFER</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="po-label">No. Slip DP</label>
+                                <input
+                                    type="text"
+                                    id="dpSlipNoAdd"
+                                    name="DP_SLIP_NO"
+                                    class="form-control po-input"
+                                    placeholder="Input nomor slip">
+                            </div>
+                            <!-- ================= END DOWN PAYMENT ================= -->
+
                             <div class="col-md-6">
                                 <label class="po-label">No Truck</label>
 
@@ -1152,6 +1195,49 @@
                                     placeholder="0">
 
                             </div>
+
+                            <!-- ================= DOWN PAYMENT ================= -->
+                            <div class="col-md-6">
+                                <label class="po-label">Down Payment (DP)</label>
+                                <input
+                                    type="text"
+                                    id="dpAmountEdit"
+                                    name="DP_AMOUNT"
+                                    class="form-control po-input rupiah-input"
+                                    placeholder="0">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="po-label">Tanggal DP</label>
+                                <input
+                                    type="date"
+                                    id="dpDateEdit"
+                                    name="DP_DATE"
+                                    class="form-control po-input">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="po-label">Metode Pembayaran DP</label>
+                                <select
+                                    id="dpPaymentMethodEdit"
+                                    name="DP_PAYMENT_METHOD"
+                                    class="form-control po-input">
+                                    <option value="">Pilih metode pembayaran</option>
+                                    <option value="CASH">CASH</option>
+                                    <option value="TRANSFER">TRANSFER</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="po-label">No. Slip DP</label>
+                                <input
+                                    type="text"
+                                    id="dpSlipNoEdit"
+                                    name="DP_SLIP_NO"
+                                    class="form-control po-input"
+                                    placeholder="Input nomor slip">
+                            </div>
+                            <!-- ================= END DOWN PAYMENT ================= -->
 
                             <div class="col-md-6">
 
@@ -1844,6 +1930,43 @@
 
                         </div>
 
+
+                        <!-- DOWN PAYMENT & PAYMENT SUMMARY -->
+
+                        <div class="col-md-6">
+                            <label class="po-label">Down Payment (DP)</label>
+                            <input type="text" id="detailDpAmount" class="form-control po-input detail-view-input" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="po-label">Tanggal DP</label>
+                            <input type="text" id="detailDpDate" class="form-control po-input detail-view-input" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="po-label">Metode Pembayaran DP</label>
+                            <input type="text" id="detailDpMethod" class="form-control po-input detail-view-input" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="po-label">No. Slip DP</label>
+                            <input type="text" id="detailDpSlipNo" class="form-control po-input detail-view-input" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="po-label">Paid Amount</label>
+                            <input type="text" id="detailPaidAmount" class="form-control po-input detail-view-input" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="po-label">Remaining</label>
+                            <input type="text" id="detailRemaining" class="form-control po-input detail-view-input" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="po-label">Payment Status</label>
+                            <input type="text" id="detailPaymentStatus" class="form-control po-input detail-view-input" readonly>
+                        </div>
 
                         <!-- TRUCK -->
 
@@ -3448,6 +3571,18 @@
                     $('#masterHarga').val()
                 ),
 
+                // ================= DOWN PAYMENT =================
+
+                DP_AMOUNT: parseRupiah(
+                    $('#dpAmountAdd').val()
+                ),
+
+                DP_DATE: $('#dpDateAdd').val(),
+
+                DP_PAYMENT_METHOD: $('#dpPaymentMethodAdd').val(),
+
+                DP_SLIP_NO: $('#dpSlipNoAdd').val(),
+
                 // ================= ACTUAL =================
 
                 MATI_QTY : parseDecimalID(
@@ -3680,6 +3815,29 @@
                     $('#detailTotal')
                         .val(formatMoneyID(h.TOTAL));
 
+                    // ================= DOWN PAYMENT & PAYMENT SUMMARY =================
+
+                    $('#detailDpAmount')
+                        .val(formatMoneyID(h.DP_AMOUNT));
+
+                    $('#detailDpDate')
+                        .val(h.DP_DATE ? formatTanggalIndo(h.DP_DATE) : '-');
+
+                    $('#detailDpMethod')
+                        .val(h.DP_PAYMENT_METHOD || '-');
+
+                    $('#detailDpSlipNo')
+                        .val(h.DP_SLIP_NO || '-');
+
+                    $('#detailPaidAmount')
+                        .val(formatMoneyID(h.PAID_AMOUNT));
+
+                    $('#detailRemaining')
+                        .val(formatMoneyID(h.REMAINING));
+
+                    $('#detailPaymentStatus')
+                        .val(h.PAYMENT_STATUS || '-');
+
 
                     // =====================================
                     // OTHER
@@ -3871,6 +4029,20 @@
 
                     $('#masterTotalEdit')
                         .val(formatMoneyID(h.TOTAL));
+
+                    // ================= DOWN PAYMENT =================
+
+                    $('#dpAmountEdit')
+                        .val(formatMoneyID(h.DP_AMOUNT));
+
+                    $('#dpDateEdit')
+                        .val(h.DP_DATE || '');
+
+                    $('#dpPaymentMethodEdit')
+                        .val(h.DP_PAYMENT_METHOD || '');
+
+                    $('#dpSlipNoEdit')
+                        .val(h.DP_SLIP_NO || '');
 
                     $('#masterTruckEdit')
                         .val(h.NO_TRUCK);
@@ -4112,6 +4284,18 @@
                     CLAIM_QTY: claimQty,
 
                     HARGA: masterHarga,
+
+                    // ================= DOWN PAYMENT =================
+
+                    DP_AMOUNT: parseRupiah(
+                        $('#dpAmountEdit').val()
+                    ),
+
+                    DP_DATE: $('#dpDateEdit').val(),
+
+                    DP_PAYMENT_METHOD: $('#dpPaymentMethodEdit').val(),
+
+                    DP_SLIP_NO: $('#dpSlipNoEdit').val(),
 
                     NO_TRUCK: $('#masterTruckEdit').val(),
 

@@ -186,9 +186,21 @@
 
         <div class="table-responsive"><table class="table table-bordered align-middle table-modern" id="paymentDetailTable">
 
-            <thead class="table-light"><tr><th>No. PO</th><th>Tanggal PO</th><th>Material</th><th class="text-end">Total PO</th><th class="text-end">Outstanding</th><th class="text-end">Alokasi</th><th class="text-end">Sisa Setelah Bayar</th><th class="text-center">Status</th><th class="text-center">#</th></tr></thead>
+            <thead class="table-light"><tr>
+                <th>No. PO</th>
+                <th>Tanggal PO</th>
+                <th>Material</th>
+                <th class="text-end">Total PO</th>
+                <th class="text-end">DP</th>
+                <th class="text-end">Sudah Dibayar</th>
+                <th class="text-end">Outstanding</th>
+                <th class="text-end">Alokasi</th>
+                <th class="text-end">Sisa Setelah Bayar</th>
+                <th class="text-center">Status</th>
+                <th class="text-center">#</th>
+            </tr></thead>
 
-            <tbody><tr class="empty-row"><td colspan="9" class="text-center text-muted py-5">Pilih plant dan supplier terlebih dahulu.</td></tr></tbody>
+            <tbody><tr class="empty-row"><td colspan="11" class="text-center text-muted py-5">Pilih plant dan supplier terlebih dahulu.</td></tr></tbody>
 
         </table></div>
 
@@ -210,7 +222,11 @@
 
     <div class="modal-body"><div class="row mb-3"><div class="col-md-5"><input type="text" id="searchPO" class="form-control" placeholder="Cari nomor PO / material..."></div></div>
 
-        <div class="table-responsive"><table class="table table-bordered table-hover align-middle"><thead class="table-light"><tr><th>#</th><th>No. PO</th><th>Tanggal</th><th>Material</th><th class="text-end">Total PO</th><th class="text-end">Sudah Dibayar</th><th class="text-end">Outstanding</th></tr></thead><tbody id="poPickerBody"></tbody></table></div>
+        <div class="table-responsive"><table class="table table-bordered table-hover align-middle"><thead class="table-light"><tr>
+            <th>#</th><th>No. PO</th><th>Tanggal</th><th>Material</th>
+            <th class="text-end">Total PO</th><th class="text-end">DP</th>
+            <th class="text-end">Sudah Dibayar</th><th class="text-end">Outstanding</th>
+        </tr></thead><tbody id="poPickerBody"></tbody></table></div>
 
     </div>
 
@@ -508,7 +524,7 @@
 
         $('input[name="PEMBAYARAN"]').prop('checked',false);
 
-        $('#paymentDetailTable tbody').html('<tr class="empty-row"><td colspan="9" class="text-center text-muted py-5">Pilih plant dan supplier terlebih dahulu.</td></tr>');
+        $('#paymentDetailTable tbody').html('<tr class="empty-row"><td colspan="11" class="text-center text-muted py-5">Pilih plant dan supplier terlebih dahulu.</td></tr>');
 
         $('#summaryTotalInput,#summaryAllocated,#summaryRemaining,#summaryDifference').text('Rp 0');$('#grandTotal').val('0');
 
@@ -522,7 +538,7 @@
 
 
 
-    function emptyDetail(msg){$('#paymentDetailTable tbody').html(`<tr class="empty-row"><td colspan="9" class="text-center text-muted py-5">${esc(msg)}</td></tr>`);}
+    function emptyDetail(msg){$('#paymentDetailTable tbody').html(`<tr class="empty-row"><td colspan="11" class="text-center text-muted py-5">${esc(msg)}</td></tr>`);}
 
     function findDetail(po){return detailRows.find(r=>String(r.PO_NO)===String(po));}
 
@@ -533,44 +549,57 @@
     function renderDetails(rows,editable=true){
 
         detailRows=(rows||[]).map(r=>({
-
-            PO_NO:String(r.PO_NO??r.PO??''),PO_DATE:r.PO_DATE||'',MATERIAL:r.MATERIAL||'',MATERIAL_NAME:r.MATERIAL_NAME||'',
-
-            PO_TOTAL:round(r.PO_TOTAL??r.TOTAL??0),PAID_BEFORE:round(r.PAID_BEFORE??r.PAID_AMOUNT_CALC??0),
-
+            PO_NO:String(r.PO_NO??r.PO??''),
+            PO_DATE:r.PO_DATE||'',
+            MATERIAL:r.MATERIAL||'',
+            MATERIAL_NAME:r.MATERIAL_NAME||'',
+            PO_TOTAL:round(r.PO_TOTAL??r.TOTAL??0),
+            DP_AMOUNT:round(r.DP_AMOUNT??0),
+            // PAID_BEFORE hanya mencatat payment sebelumnya, tidak termasuk DP.
+            PAID_BEFORE:round(r.PAID_BEFORE??r.PAID_AMOUNT_CALC??0),
             OUTSTANDING:round(r.OUTSTANDING??r.OUTSTANDING_BEFORE??r.REMAINING_AFTER??0),
-
-            AMOUNT_ALLOCATED:round(r.AMOUNT_ALLOCATED||0),REMARK:r.REMARK||'',LOCKED_BY_LATER_PAYMENT:Number(r.LOCKED_BY_LATER_PAYMENT||0)===1
-
+            AMOUNT_ALLOCATED:round(r.AMOUNT_ALLOCATED||0),
+            REMARK:r.REMARK||'',
+            LOCKED_BY_LATER_PAYMENT:Number(r.LOCKED_BY_LATER_PAYMENT||0)===1
         })).filter(r=>r.PO_NO);
 
-        if(!detailRows.length){emptyDetail('Tidak ada PO outstanding untuk supplier ini.');updateSummary();return;}
+        if(!detailRows.length){
+            emptyDetail('Tidak ada PO outstanding untuk supplier ini.');
+            updateSummary();
+            return;
+        }
 
         $('#paymentDetailTable tbody').html(detailRows.map(r=>{
-
             const rem=Math.max(0,round(r.OUTSTANDING-r.AMOUNT_ALLOCATED));
+            const totalAlreadyPaid=round(r.DP_AMOUNT+r.PAID_BEFORE);
 
             return `<tr data-po="${esc(r.PO_NO)}">
-
-                <td><strong>${esc(r.PO_NO)}</strong></td><td>${esc(dateFmt(r.PO_DATE))}</td><td>${esc(r.MATERIAL_NAME||r.MATERIAL||'-')}</td>
-
-                <td class="text-end">${rupiah(r.PO_TOTAL)}</td><td class="text-end">${rupiah(r.OUTSTANDING)}</td>
-
-                <td><input class="form-control form-control-sm text-end allocation-input" data-po="${esc(r.PO_NO)}" value="${r.AMOUNT_ALLOCATED?money(r.AMOUNT_ALLOCATED):''}" placeholder="0" ${editable&&mode()==='MANUAL'?'':'readonly'}></td>
-
-                <td class="text-end remain-cell">${rupiah(rem)}</td><td class="text-center status-cell">${detailStatus(r.AMOUNT_ALLOCATED,r.OUTSTANDING)}</td>
-
-                <td class="text-center">${editable&&mode()==='MANUAL'?`<button type="button" class="btn btn-danger btn-sm btn-remove-detail" data-po="${esc(r.PO_NO)}"><i class="ti ti-trash"></i></button>`:'-'}</td>
-
+                <td><strong>${esc(r.PO_NO)}</strong></td>
+                <td>${esc(dateFmt(r.PO_DATE))}</td>
+                <td>${esc(r.MATERIAL_NAME||r.MATERIAL||'-')}</td>
+                <td class="text-end">${rupiah(r.PO_TOTAL)}</td>
+                <td class="text-end">${rupiah(r.DP_AMOUNT)}</td>
+                <td class="text-end">${rupiah(totalAlreadyPaid)}</td>
+                <td class="text-end">${rupiah(r.OUTSTANDING)}</td>
+                <td>
+                    <input class="form-control form-control-sm text-end allocation-input"
+                        data-po="${esc(r.PO_NO)}"
+                        value="${r.AMOUNT_ALLOCATED?money(r.AMOUNT_ALLOCATED):''}"
+                        placeholder="0"
+                        ${editable&&mode()==='MANUAL'?'':'readonly'}>
+                </td>
+                <td class="text-end remain-cell">${rupiah(rem)}</td>
+                <td class="text-center status-cell">${detailStatus(r.AMOUNT_ALLOCATED,r.OUTSTANDING)}</td>
+                <td class="text-center">
+                    ${editable&&mode()==='MANUAL'
+                        ? `<button type="button" class="btn btn-danger btn-sm btn-remove-detail" data-po="${esc(r.PO_NO)}"><i class="ti ti-trash"></i></button>`
+                        : '-'}
+                </td>
             </tr>`;
-
         }).join(''));
 
         updateSummary();
-
     }
-
-
 
     function allocatedTotal(){let t=0;$('#paymentDetailTable .allocation-input').each(function(){t+=round($(this).val());});return round(t);}
 
@@ -647,18 +676,21 @@
     function normalizePOs(rows){
 
         return (Array.isArray(rows)?rows:[]).map(r=>({
-
-            PO_NO:String(r.PO||r.PO_NO||''),PO_DATE:r.PO_DATE||'',MATERIAL:r.MATERIAL||'',MATERIAL_NAME:r.MATERIAL_NAME||'',
-
-            PO_TOTAL:round(r.TOTAL??r.PO_TOTAL??0),PAID_BEFORE:round(r.PAID_AMOUNT_CALC??r.PAID_BEFORE??0),
-
-            OUTSTANDING:round(r.OUTSTANDING??0),AMOUNT_ALLOCATED:0,REMARK:'',LOCKED_BY_LATER_PAYMENT:Number(r.LOCKED_BY_LATER_PAYMENT||0)===1
-
+            PO_NO:String(r.PO||r.PO_NO||''),
+            PO_DATE:r.PO_DATE||'',
+            MATERIAL:r.MATERIAL||'',
+            MATERIAL_NAME:r.MATERIAL_NAME||'',
+            PO_TOTAL:round(r.TOTAL??r.PO_TOTAL??0),
+            DP_AMOUNT:round(r.DP_AMOUNT??0),
+            PAID_BEFORE:round(r.PAID_AMOUNT_CALC??r.PAID_BEFORE??0),
+            PAID_TOTAL:round((r.DP_AMOUNT??0)+(r.PAID_AMOUNT_CALC??r.PAID_BEFORE??0)),
+            OUTSTANDING:round(r.OUTSTANDING??0),
+            AMOUNT_ALLOCATED:0,
+            REMARK:'',
+            LOCKED_BY_LATER_PAYMENT:Number(r.LOCKED_BY_LATER_PAYMENT||0)===1
         })).filter(r=>r.PO_NO&&r.OUTSTANDING>0);
 
     }
-
-
 
     function loadOpenPO(){
 
@@ -702,24 +734,31 @@
     function renderPicker(){
 
         const q=String($('#searchPO').val()||'').toLowerCase().trim();
-
         const selected=new Set(detailRows.map(r=>String(r.PO_NO)));
-
         const rows=pickerRows.filter(r=>!q||`${r.PO_NO} ${r.MATERIAL} ${r.MATERIAL_NAME}`.toLowerCase().includes(q));
 
-        if(!rows.length){$('#poPickerBody').html('<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada PO outstanding.</td></tr>');return;}
+        if(!rows.length){
+            $('#poPickerBody').html('<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada PO outstanding.</td></tr>');
+            return;
+        }
 
-        $('#poPickerBody').html(rows.map(r=>`<tr><td class="text-center"><input type="checkbox" class="pickPO" value="${esc(r.PO_NO)}" ${selected.has(r.PO_NO)?'checked':''} ${mode()==='FIFO'?'disabled':''}></td>
-
-            <td><strong>${esc(r.PO_NO)}</strong></td><td>${esc(dateFmt(r.PO_DATE))}</td><td>${esc(r.MATERIAL_NAME||r.MATERIAL||'-')}</td>
-
-            <td class="text-end">${rupiah(r.PO_TOTAL)}</td><td class="text-end">${rupiah(r.PAID_BEFORE)}</td><td class="text-end fw-semibold">${rupiah(r.OUTSTANDING)}</td></tr>`).join(''));
+        $('#poPickerBody').html(rows.map(r=>`<tr>
+            <td class="text-center">
+                <input type="checkbox" class="pickPO" value="${esc(r.PO_NO)}"
+                    ${selected.has(r.PO_NO)?'checked':''}
+                    ${mode()==='FIFO'?'disabled':''}>
+            </td>
+            <td><strong>${esc(r.PO_NO)}</strong></td>
+            <td>${esc(dateFmt(r.PO_DATE))}</td>
+            <td>${esc(r.MATERIAL_NAME||r.MATERIAL||'-')}</td>
+            <td class="text-end">${rupiah(r.PO_TOTAL)}</td>
+            <td class="text-end">${rupiah(r.DP_AMOUNT)}</td>
+            <td class="text-end">${rupiah(r.PAID_TOTAL)}</td>
+            <td class="text-end fw-semibold">${rupiah(r.OUTSTANDING)}</td>
+        </tr>`).join(''));
 
         $('#btnChoosePO').prop('disabled',mode()==='FIFO');
-
     }
-
-
 
     function openPicker(){
 
@@ -860,17 +899,27 @@
 
             loadSuppliers(h.SUPPLIER);
 
-            const rows=(resp.detail||[]).map(d=>({
+            const rows=(resp.detail||[]).map(d=>{
 
-                PO_NO:d.PO_NO,PO_DATE:d.PO_DATE,MATERIAL:d.MATERIAL,MATERIAL_NAME:d.MATERIAL_NAME,
+                const poTotal=round(d.PO_TOTAL||d.CURRENT_PO_TOTAL||0);
+                const dpAmount=round(d.DP_AMOUNT||0);
+                const paidBefore=round(d.PAID_BEFORE||0);
 
-                PO_TOTAL:round(d.PO_TOTAL||d.CURRENT_PO_TOTAL||0),PAID_BEFORE:round(d.PAID_BEFORE||0),
-
-                OUTSTANDING:Math.max(0,round((d.PO_TOTAL||d.CURRENT_PO_TOTAL||0)-(d.PAID_BEFORE||0))),
-
-                AMOUNT_ALLOCATED:round(d.AMOUNT_ALLOCATED||0),REMARK:d.REMARK||'',LOCKED_BY_LATER_PAYMENT:Number(d.LOCKED_BY_LATER_PAYMENT||0)===1
-
-            }));
+                return {
+                    PO_NO:d.PO_NO,
+                    PO_DATE:d.PO_DATE,
+                    MATERIAL:d.MATERIAL,
+                    MATERIAL_NAME:d.MATERIAL_NAME,
+                    PO_TOTAL:poTotal,
+                    DP_AMOUNT:dpAmount,
+                    PAID_BEFORE:paidBefore,
+                    // Saldo sebelum payment ini: Total PO dikurangi DP dan payment sebelumnya.
+                    OUTSTANDING:Math.max(0,round(poTotal-dpAmount-paidBefore)),
+                    AMOUNT_ALLOCATED:round(d.AMOUNT_ALLOCATED||0),
+                    REMARK:d.REMARK||'',
+                    LOCKED_BY_LATER_PAYMENT:Number(d.LOCKED_BY_LATER_PAYMENT||0)===1
+                };
+            });
 
             renderDetails(rows,!!edit);
             const allRowsLocked = rows.length > 0 && rows.every(r=>r.LOCKED_BY_LATER_PAYMENT);

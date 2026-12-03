@@ -1090,7 +1090,7 @@
                             type="text"
                             id="searchInvoice"
                             class="form-control"
-                            placeholder="Cari sales / customer">
+                            placeholder="Cari sales / nota / customer">
 
                     </div>
 
@@ -1103,39 +1103,15 @@
                         class="table table-bordered table-hover align-middle">
 
                         <thead class="table-light">
-
                             <tr>
-
-                                <th width="5%" class="text-center">
-                                    #
-                                </th>
-
-                                <th width="15%">
-                                    Sales
-                                </th>
-
-                                <th>
-                                    Customer
-                                </th>
-
-                                <th width="10%" class="text-end">
-                                    Total
-                                </th>
-
-                                <th width="10%" class="text-end">
-                                    Paid
-                                </th>
-
-                                <th width="10%" class="text-end">
-                                    Outstanding
-                                </th>
-
-                                <th width="10%" class="text-center">
-                                    Date
-                                </th>
-
+                                <th width="5%" class="text-center">#</th>
+                                <th width="20%">No. Sales</th>
+                                <th width="15%" class="text-end">Sales Amount</th>
+                                <th width="12%" class="text-end">Saving</th>
+                                <th width="18%" class="text-end">Grand Outstanding</th>
+                                <th width="15%" class="text-center">Date</th>
+                                <th width="10%" class="text-center">Status</th>
                             </tr>
-
                         </thead>
 
                         <tbody id="invoiceListBody"></tbody>
@@ -1781,6 +1757,9 @@
                         SALES:
                             invoice.SALES,
 
+                        NOTA:
+                            invoice.NOTA || '',
+
                         CUSTOMER_NAME:
                             invoice.CUSTOMER_NAME,
 
@@ -1807,7 +1786,6 @@
 
                         REMARK:
                             invoice.REMARK || ''
-
                     },
                     false
                 );
@@ -1819,8 +1797,9 @@
     
     function addDetailRow(data, autoAllocation) {
 
-        const sales =
-            data.SALES;
+        const sales = data.SALES;
+
+        const nota = data.NOTA || '';
 
         // const salesAmount =
         //     roundMoney(
@@ -1870,11 +1849,15 @@
                 data-sales="${escapeHtml(sales)}"
             >
 
-                <!-- SALES -->
                 <td>
-                    <strong>
+                    <div class="fw-semibold">
                         ${escapeHtml(sales)}
-                    </strong>
+                    </div>
+
+                    <div class="text-muted"
+                        style="font-size:11px; font-style:italic;">
+                        ${escapeHtml(nota || '-')}
+                    </div>
                 </td>
 
                 <!-- SALES AMOUNT -->
@@ -2611,21 +2594,16 @@
                                     class="pickInvoice"
 
                                     data-sales="${escapeHtml(r.SALES)}"
+                                    data-nota="${escapeHtml(r.NOTA || '')}"
 
                                     data-customer="${escapeHtml(r.CUSTOMER || '')}"
-
                                     data-customer-name="${escapeHtml(r.CUSTOMER_NAME || '')}"
 
                                     data-sales-amount="${salesAmount}"
-
                                     data-sales-remain="${salesRemain}"
-
                                     data-saving-amount="${savingAmount}"
-
                                     data-saving-remain="${savingRemain}"
-
                                     data-grand-outstanding="${grandOutstanding}"
-
                                     data-date="${escapeHtml(r.SALES_DATE || '')}"
 
                                     ${selected ? 'disabled' : ''}
@@ -2635,9 +2613,14 @@
 
                             <!-- SALES -->
                             <td>
-                                <strong class="text-primary">
+                                <div class="fw-semibold text-primary">
                                     #${escapeHtml(r.SALES)}
-                                </strong>
+                                </div>
+
+                                <div class="text-muted"
+                                    style="font-size:11px; font-style:italic;">
+                                    ${escapeHtml(r.NOTA || '-')}
+                                </div>
                             </td>
 
                             <!-- SALES AMOUNT -->
@@ -2809,6 +2792,9 @@
 
                     SALES:
                         sales,
+                    
+                    NOTA:
+                        checkbox.data('nota') || '',
 
                     CUSTOMER_NAME:
                         checkbox.data(
@@ -3070,6 +3056,9 @@
                         SALES:
                             invoice.SALES,
 
+                        NOTA:
+                            invoice.NOTA || '',
+
                         CUSTOMER_NAME:
                             invoice.CUSTOMER_NAME,
 
@@ -3096,7 +3085,6 @@
 
                         REMARK:
                             invoice.REMARK || ''
-
                     },
                     true
                 );

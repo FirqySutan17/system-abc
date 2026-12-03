@@ -625,6 +625,7 @@ class CashIn_model extends CI_Model {
 
         $this->db->select("
             s.SALES,
+            s.NOTA,
             s.PLANT,
             s.CUSTOMER,
             s.CUSTOMER_NAME,
@@ -789,6 +790,11 @@ class CashIn_model extends CI_Model {
 
             $this->db->like(
                 's.SALES',
+                $search
+            );
+
+            $this->db->or_like(
+                's.NOTA',
                 $search
             );
 

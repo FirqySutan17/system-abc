@@ -103,8 +103,11 @@
 
                                     <th style="text-align: center; vertical-align: middle">Plant</th>
                                     <th style="text-align: center; vertical-align: middle">Tanggal</th>
+                                    <th style="text-align: center; vertical-align: middle">
+                                        No. Sales / Nota
+                                    </th>
                                     <th style="text-align: center; vertical-align: middle">Kategori</th>
-                                    <th style="text-align: center; vertical-align: middle">Ekor</th>
+                                    <th style="text-align: center; vertical-align: middle">Ekor / Berat</th>
                                     <th style="text-align: center; vertical-align: middle">Harga</th>
                                     <th style="text-align: center; vertical-align: middle">Total</th>
                                     <th style="text-align: center; vertical-align: middle">Keterangan</th>
@@ -369,6 +372,22 @@
 
                             </div>
 
+                            <div class="col-md-12">
+
+                                <label class="form-label">
+                                    Class Out *
+                                </label>
+
+                                <select
+                                    id="classOutAdd"
+                                    name="CLASS_OUT"
+                                    class="form-select"
+                                    required>
+                                </select>
+                                <div id="classOutInfoAdd" class="alert mt-2 mb-0 py-2 small d-none" role="alert"></div>
+
+                            </div>
+
                             <div class="col-md-6">
                                 <label class="form-label">No. Sales *</label>
 
@@ -385,11 +404,13 @@
                                         type="hidden"
                                         id="SALES_ADD"
                                         name="SALES">
+                                    <input type="hidden" id="CALC_BASIS_ADD" value="EKOR">
 
                                     <button
                                         type="button"
                                         class="btn btn-outline-primary"
-                                        id="btnPilihSalesAdd">
+                                        id="btnPilihSalesAdd"
+                                        disabled>
                                         Pilih Sales
                                     </button>
                                 </div>
@@ -430,26 +451,6 @@
                             <div class="col-md-6">
 
                                 <label class="form-label">
-                                    Jumlah *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="JUMLAH_ADD"
-                                    class="form-control text-end decimal-id"
-                                    autocomplete="off"
-                                    readonly>
-
-                                <input
-                                    type="hidden"
-                                    id="JUMLAH_ADD_HIDDEN"
-                                    name="JUMLAH">
-
-                            </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">
                                     Berat *
                                 </label>
 
@@ -466,18 +467,23 @@
 
                             </div>
 
-                            <div class="col-md-12">
+                            <div class="col-md-6">
 
                                 <label class="form-label">
-                                    Class Out *
+                                    Jumlah *
                                 </label>
 
-                                <select
-                                    id="classOutAdd"
-                                    name="CLASS_OUT"
-                                    class="form-select"
-                                    required>
-                                </select>
+                                <input
+                                    type="text"
+                                    id="JUMLAH_ADD"
+                                    class="form-control text-end decimal-id"
+                                    autocomplete="off"
+                                    readonly>
+
+                                <input
+                                    type="hidden"
+                                    id="JUMLAH_ADD_HIDDEN"
+                                    name="JUMLAH">
 
                             </div>
 
@@ -600,6 +606,22 @@
 
                             </div>
 
+                            <div class="col-md-12">
+
+                                <label class="form-label">
+                                    Class Out *
+                                </label>
+
+                                <select
+                                    id="classOutEdit"
+                                    name="CLASS_OUT"
+                                    class="form-select"
+                                    required>
+                                </select>
+                                <div id="classOutInfoEdit" class="alert mt-2 mb-0 py-2 small d-none" role="alert"></div>
+
+                            </div>
+
                             <div class="col-md-6">
                                 <label class="form-label">No. Sales *</label>
 
@@ -616,11 +638,13 @@
                                         type="hidden"
                                         id="SALES_EDIT"
                                         name="SALES">
+                                    <input type="hidden" id="CALC_BASIS_EDIT" value="EKOR">
 
                                     <button
                                         type="button"
                                         class="btn btn-outline-primary"
-                                        id="btnPilihSalesEdit">
+                                        id="btnPilihSalesEdit"
+                                        disabled>
                                         Pilih Sales
                                     </button>
                                 </div>
@@ -660,24 +684,6 @@
                             <div class="col-md-6">
 
                                 <label class="form-label">
-                                    Jumlah *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="JUMLAH_EDIT_DISPLAY"
-                                    class="form-control text-end decimal-id">
-
-                                <input
-                                    type="hidden"
-                                    id="JUMLAH_EDIT"
-                                    name="JUMLAH">
-
-                            </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">
                                     Berat *
                                 </label>
 
@@ -693,18 +699,21 @@
 
                             </div>
 
-                            <div class="col-md-12">
+                            <div class="col-md-6">
 
                                 <label class="form-label">
-                                    Class Out *
+                                    Jumlah *
                                 </label>
 
-                                <select
-                                    id="classOutEdit"
-                                    name="CLASS_OUT"
-                                    class="form-select"
-                                    required>
-                                </select>
+                                <input
+                                    type="text"
+                                    id="JUMLAH_EDIT_DISPLAY"
+                                    class="form-control text-end decimal-id">
+
+                                <input
+                                    type="hidden"
+                                    id="JUMLAH_EDIT"
+                                    name="JUMLAH">
 
                             </div>
 
@@ -783,7 +792,7 @@
                     type="text"
                     id="searchSales"
                     class="form-control mb-3"
-                    placeholder="Cari nomor Sales atau nomor slip...">
+                    placeholder="Cari No. Sales, No. Nota, atau Customer...">
 
                 <div class="table-responsive">
                     <table class="table table-hover table-bordered">
@@ -801,8 +810,8 @@
 
                         <tbody id="salesTableBody">
                             <tr>
-                                <td colspan="5" class="text-center">
-                                    Ketik kata pencarian untuk mencari Sales.
+                                <td colspan="7" class="text-center">
+                                    Menampilkan maksimal 20 Sales terbaru. Gunakan pencarian untuk menemukan Sales lainnya.
                                 </td>
                             </tr>
                         </tbody>
@@ -1157,7 +1166,7 @@
         {
             html += `
                 <tr>
-                    <td colspan="8"
+                    <td colspan="9"
                         class="text-center">
                         Data tidak ditemukan
                     </td>
@@ -1184,11 +1193,25 @@
                 </td>
 
                 <td class="text-center" style="vertical-align: middle">
+                    <div class="fw-semibold">
+                        #${escapeSalesHtml(r.SALES ?? '-')}
+                    </div>
+                    <small class="text-muted">
+                        ${escapeSalesHtml(r.NOTA ?? '-')}
+                    </small>
+                </td>
+
+                <td class="text-center" style="vertical-align: middle">
                     ${r.CLASS_OUT_NAME ?? '-'}
                 </td>
 
-                <td class="text-end">
-                    ${formatIDNumber(r.EKOR)}
+                <td class="text-end" style="vertical-align: middle">
+                    <div class="fw-semibold">
+                        ${formatIDNumber(r.EKOR)}
+                    </div>
+                    <small class="text-muted">
+                        ${formatIDNumber(r.berat)} BW
+                    </small>
                 </td>
 
                 <td class="text-end">
@@ -1313,6 +1336,8 @@
                         .val(null)
                         .trigger('change');
 
+                    $('#btnPilihSalesAdd').prop('disabled', true);
+
                     loadPage();
 
                     Toast.fire({
@@ -1372,6 +1397,7 @@
                 // SALES
                 $('#SALES_EDIT').val(h.SALES || '');
                 $('#SALES_EDIT_DISPLAY').val(h.SALES || '');
+                $('#CALC_BASIS_EDIT').val(h.CALC_BASIS || 'EKOR');
 
                 // HARGA
                 $('#HARGA_EDIT').val(h.HARGA || 0);
@@ -1448,8 +1474,8 @@
                     .append(classOption)
                     .trigger('change');
 
-                $('#cullingEdit')
-                    .modal('show');
+                calculateCullingJumlah('EDIT');
+                $('#cullingEdit').modal('show');
             },
 
             'json'
@@ -1657,7 +1683,7 @@
                 if (!res.status || !res.data || res.data.length === 0) {
                     html = `
                         <tr>
-                            <td colspan="5" class="text-center">
+                            <td colspan="7" class="text-center">
                                 Data Sales tidak ditemukan.
                             </td>
                         </tr>
@@ -1680,7 +1706,7 @@
                                     ${formatIDNumber(sales.TOTAL_BW)}
                                 </td>
                                 <td style="vertical-align: middle" class="text-end">
-                                    ${formatIDNumber(sales.HARGA)}
+                                    ${formatIDNumber(sales.HARGA)} <small class="text-muted">/${escapeSalesHtml(sales.CALC_BASIS || '-')}</small>
                                 </td>
                                 <td style="vertical-align: middle" class="text-center">
                                     <button
@@ -1688,7 +1714,8 @@
                                         class="btn btn-sm btn-primary btnSelectSales"
                                         data-sales="${escapeSalesHtml(sales.SALES)}"
                                         data-plant="${escapeSalesHtml(sales.PLANT)}"
-                                        data-harga="${escapeSalesHtml(sales.HARGA)}">
+                                        data-harga="${escapeSalesHtml(sales.HARGA)}"
+                                        data-basis="${escapeSalesHtml(sales.CALC_BASIS || 'EKOR')}">
                                         Pilih
                                     </button>
                                 </td>
@@ -1703,7 +1730,7 @@
             error: function () {
                 $('#salesTableBody').html(`
                     <tr>
-                        <td colspan="5" class="text-center text-danger">
+                        <td colspan="7" class="text-center text-danger">
                             Gagal mengambil data Sales.
                         </td>
                     </tr>
@@ -1732,16 +1759,23 @@
             .show();
     });
 
+    let salesSearchTimer = null;
     $('#searchSales').on('input', function () {
-        loadSales($(this).val().trim());
+        const keyword = $(this).val().trim();
+        clearTimeout(salesSearchTimer);
+        salesSearchTimer = setTimeout(function () {
+            loadSales(keyword);
+        }, 350);
     });
 
     $(document).on('click', '.btnSelectSales', function () {
         const sales = $(this).attr('data-sales');
         const plant = $(this).attr('data-plant');
         const harga = parseFloat($(this).attr('data-harga')) || 0;
+        const basis = String($(this).attr('data-basis') || 'EKOR').toUpperCase();
 
         const suffix = targetSalesForm === 'add' ? 'ADD' : 'EDIT';
+        $('#CALC_BASIS_' + suffix).val(basis);
 
         $('#SALES_' + suffix).val(sales);
         $('#SALES_' + suffix + '_DISPLAY').val(sales);
@@ -1779,32 +1813,23 @@
     }
 
     function calculateCullingJumlah(suffix) {
-        const ekor = parseIDNumber(
-            $('#EKOR_' + suffix + '_DISPLAY').val()
-        );
-
-        const harga = parseFloat(
-            $('#HARGA_' + suffix).val()
-        ) || 0;
-
-        const jumlah = ekor * harga;
+        const ekor = parseIDNumber($('#EKOR_' + suffix + '_DISPLAY').val());
+        const beratSelector = suffix === 'ADD' ? '#BERAT_ADD' : '#BERAT_EDIT_DISPLAY';
+        const berat = parseIDNumber($(beratSelector).val());
+        const harga = parseFloat($('#HARGA_' + suffix).val()) || 0;
+        const basis = String($('#CALC_BASIS_' + suffix).val() || 'EKOR').toUpperCase();
+        const qtyBasis = basis === 'BERAT' ? berat : ekor;
+        const jumlah = qtyBasis * harga;
 
         $('#EKOR_' + suffix).val(ekor);
-
-        const jumlahHidden = suffix === 'ADD'
-            ? '#JUMLAH_ADD_HIDDEN'
-            : '#JUMLAH_EDIT';
-
-        const jumlahDisplay = suffix === 'ADD'
-            ? '#JUMLAH_ADD'
-            : '#JUMLAH_EDIT_DISPLAY';
-
+        const jumlahHidden = suffix === 'ADD' ? '#JUMLAH_ADD_HIDDEN' : '#JUMLAH_EDIT';
+        const jumlahDisplay = suffix === 'ADD' ? '#JUMLAH_ADD' : '#JUMLAH_EDIT_DISPLAY';
         $(jumlahHidden).val(jumlah);
         $(jumlahDisplay).val(formatIDNumber(jumlah));
     }
 
-    $('#EKOR_ADD_DISPLAY, #EKOR_EDIT_DISPLAY').on('input change', function () {
-        const suffix = this.id.includes('_ADD_') ? 'ADD' : 'EDIT';
+    $('#EKOR_ADD_DISPLAY, #EKOR_EDIT_DISPLAY, #BERAT_ADD, #BERAT_EDIT_DISPLAY').on('input change', function () {
+        const suffix = (this.id === 'EKOR_ADD_DISPLAY' || this.id === 'BERAT_ADD') ? 'ADD' : 'EDIT';
         calculateCullingJumlah(suffix);
     });
 
@@ -1829,6 +1854,51 @@
         initClassOutSelect2(
             '#classOutEdit'
         );
+
+        // Sales hanya dapat dipilih setelah Class Out ditentukan.
+        // Tampilkan dampak transaksi agar user memahami perbedaan DIGANTI dan MATI.
+        function updateClassOutInfo(value, suffix) {
+            const info = $('#classOutInfo' + suffix);
+            const salesButton = $('#btnPilihSales' + suffix);
+            const salesHidden = $('#SALES_' + suffix);
+            const salesDisplay = $('#SALES_' + suffix + '_DISPLAY');
+
+            salesButton.prop('disabled', !value);
+
+            if (!value) {
+                info.addClass('d-none').removeClass('alert-success alert-danger').html('');
+                salesHidden.val('');
+                salesDisplay.val('');
+                return;
+            }
+
+            const selected = ($('#classOut' + suffix + ' option:selected').text() || '').trim().toUpperCase();
+
+            if (selected === 'DIGANTI') {
+                info.removeClass('d-none alert-danger').addClass('alert-success').html(
+                    '<strong>DIGANTI – Pengurangan stok.</strong><br>' +
+                    'Ekor dan berat akan mengurangi Company Stock serta dicatat sebagai transaksi OUT pada Stock Card.'
+                );
+            } else if (selected === 'MATI') {
+                info.removeClass('d-none alert-success').addClass('alert-danger').html(
+                    '<strong>MATI – Pengurangan nilai Sales.</strong><br>' +
+                    'REMAIN pada Sales akan dikurangi sesuai CALC_BASIS. Company Stock dan Stock Card tidak berubah.'
+                );
+            } else {
+                info.addClass('d-none').removeClass('alert-success alert-danger').html('');
+                salesHidden.val('');
+                salesDisplay.val('');
+                salesButton.prop('disabled', true);
+            }
+        }
+
+        $('#classOutAdd').on('change', function () {
+            updateClassOutInfo($(this).val(), 'Add');
+        });
+
+        $('#classOutEdit').on('change', function () {
+            updateClassOutInfo($(this).val(), 'Edit');
+        });
 
         loadPage();
 

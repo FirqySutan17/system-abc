@@ -35,7 +35,6 @@ class Mcost_model extends CI_Model {
         $allowedOrder = [
             'COST',
             'COST_DATE',
-            'PEMBAYARAN',
             'SLIP_NO',
             'PLANT',
             'CREATED_AT'
@@ -58,7 +57,13 @@ class Mcost_model extends CI_Model {
         */
 
         $this->db->select("
-            c.*,
+            c.COST,
+            c.PLANT,
+            c.COST_DATE,
+            c.SLIP_NO,
+            c.REMARK,
+            c.CREATED_AT,
+            c.CREATED_BY,
 
             plant.CODE_NAME AS PLANT_NAME,
 
@@ -72,7 +77,13 @@ class Mcost_model extends CI_Model {
                 AS TOTAL_BERAT,
 
             SUM(d.TOTAL)
-                AS GRAND_TOTAL
+                AS GRAND_TOTAL,
+
+            GROUP_CONCAT(
+                DISTINCT d.PEMBAYARAN
+                ORDER BY d.PEMBAYARAN
+                SEPARATOR ' / '
+            ) AS PEMBAYARAN
         ", false);
 
         /*
@@ -166,7 +177,7 @@ class Mcost_model extends CI_Model {
             );
 
             $this->db->or_like(
-                'c.PEMBAYARAN',
+                'd.PEMBAYARAN',
                 $search
             );
 
@@ -200,13 +211,17 @@ class Mcost_model extends CI_Model {
         |--------------------------------------------------------------------------
         */
 
-        if(!empty($pembayaran)){
-
-            $this->db->where(
-                'c.PEMBAYARAN',
-                $pembayaran
-            );
-
+        if (!empty($pembayaran)) {
+            $this->db->where("
+                EXISTS (
+                    SELECT 1
+                    FROM abc_mst_cost_detail dp
+                    WHERE dp.COST = c.COST
+                      AND dp.PLANT = c.PLANT
+                      AND dp.DELETED IS NULL
+                      AND dp.PEMBAYARAN = " . $this->db->escape($pembayaran) . "
+                )
+            ", null, false);
         }
 
         /*
@@ -368,7 +383,7 @@ class Mcost_model extends CI_Model {
             );
 
             $this->db->or_like(
-                'c.PEMBAYARAN',
+                'd.PEMBAYARAN',
                 $search
             );
 
@@ -402,13 +417,17 @@ class Mcost_model extends CI_Model {
         |--------------------------------------------------------------------------
         */
 
-        if(!empty($pembayaran)){
-
-            $this->db->where(
-                'c.PEMBAYARAN',
-                $pembayaran
-            );
-
+        if (!empty($pembayaran)) {
+            $this->db->where("
+                EXISTS (
+                    SELECT 1
+                    FROM abc_mst_cost_detail dp
+                    WHERE dp.COST = c.COST
+                      AND dp.PLANT = c.PLANT
+                      AND dp.DELETED IS NULL
+                      AND dp.PEMBAYARAN = " . $this->db->escape($pembayaran) . "
+                )
+            ", null, false);
         }
 
         /*
@@ -448,10 +467,56 @@ class Mcost_model extends CI_Model {
             ->num_rows();
     }
 
-    public function get_po_reference()
+    /**
+     * Ambil referensi PO secara server-side.
+     * Maksimal 20 baris per request; pencarian Supplier / Nomor PO.
+     */
+    public function get_po_reference($keyword = '', $limit = 20, $offset = 0)
     {
-        return $this->db
-            ->select("
+        $this->db->reset_query();
+
+        $this->db->from('abc_mst_po po')
+            ->join(
+                'abc_cd_code po_type',
+                "
+                    po_type.CODE COLLATE utf8mb4_unicode_ci =
+                    po.PO_TYPE COLLATE utf8mb4_unicode_ci
+                    AND po_type.HEAD_CODE = 'PO'
+                ",
+                'left',
+                false
+            )
+            ->join(
+                'abc_cd_customer supplier',
+                '
+                    supplier.CUST COLLATE utf8mb4_unicode_ci =
+                    po.SUPPLIER COLLATE utf8mb4_unicode_ci
+                ',
+                'left',
+                false
+            )
+            ->join(
+                'abc_cd_material material',
+                '
+                    material.MATERIAL COLLATE utf8mb4_unicode_ci =
+                    po.MATERIAL COLLATE utf8mb4_unicode_ci
+                ',
+                'left',
+                false
+            );
+
+        if ($keyword !== '') {
+            $this->db->group_start()
+                ->like('po.PO', $keyword)
+                ->or_like('po.SUPPLIER', $keyword)
+                ->or_like('supplier.FULL_NAME', $keyword)
+                ->group_end();
+        }
+
+        $total = (int)$this->db->count_all_results();
+
+        $this->db->reset_query();
+        $this->db->select("
                 po.PO,
                 po.PO_DATE,
                 po.PO_TYPE,
@@ -493,17 +558,53 @@ class Mcost_model extends CI_Model {
                 ',
                 'left',
                 false
-            )
+            );
+
+        if ($keyword !== '') {
+            $this->db->group_start()
+                ->like('po.PO', $keyword)
+                ->or_like('po.SUPPLIER', $keyword)
+                ->or_like('supplier.FULL_NAME', $keyword)
+                ->group_end();
+        }
+
+        $rows = $this->db
             ->order_by('po.PO_DATE', 'DESC')
             ->order_by('po.PO', 'DESC')
+            ->limit((int)$limit, (int)$offset)
             ->get()
             ->result_array();
+
+        return ['rows' => $rows, 'total' => $total];
     }
-    
-    public function get_sales_reference()
+
+    /**
+     * Ambil referensi Sales secara server-side.
+     * Maksimal 20 baris per request; pencarian Customer / Nomor Sales / Nota.
+     */
+    public function get_sales_reference($keyword = '', $limit = 20, $offset = 0)
     {
-        return $this->db
-            ->select("
+        $this->db->reset_query();
+        $this->db->from('abc_mst_sales s')
+            ->join(
+                'abc_cd_customer c',
+                'c.CUST = s.CUSTOMER',
+                'left'
+            );
+
+        if ($keyword !== '') {
+            $this->db->group_start()
+                ->like('s.SALES', $keyword)
+                ->or_like('s.NOTA', $keyword)
+                ->or_like('s.CUSTOMER', $keyword)
+                ->or_like('c.FULL_NAME', $keyword)
+                ->group_end();
+        }
+
+        $total = (int)$this->db->count_all_results();
+
+        $this->db->reset_query();
+        $this->db->select("
                 s.SALES,
                 s.SALES_DATE,
                 s.CUSTOMER,
@@ -515,11 +616,25 @@ class Mcost_model extends CI_Model {
                 'abc_cd_customer c',
                 'c.CUST = s.CUSTOMER',
                 'left'
-            )
+            );
+
+        if ($keyword !== '') {
+            $this->db->group_start()
+                ->like('s.SALES', $keyword)
+                ->or_like('s.NOTA', $keyword)
+                ->or_like('s.CUSTOMER', $keyword)
+                ->or_like('c.FULL_NAME', $keyword)
+                ->group_end();
+        }
+
+        $rows = $this->db
             ->order_by('s.SALES_DATE', 'DESC')
             ->order_by('s.SALES', 'DESC')
+            ->limit((int)$limit, (int)$offset)
             ->get()
             ->result_array();
+
+        return ['rows' => $rows, 'total' => $total];
     }
 
     /* =========================================================

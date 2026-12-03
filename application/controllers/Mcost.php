@@ -27,21 +27,39 @@ class Mcost extends MY_Controller {
 
     public function get_po_reference()
     {
-        $rows = $this->Mcost_model->get_po_reference();
+        $keyword = trim((string)$this->input->get('q', true));
+        $page    = max(1, (int)$this->input->get('page'));
+        $limit   = 20; // Batasi hasil dari database
+        $offset  = ($page - 1) * $limit;
+
+        $result = $this->Mcost_model->get_po_reference($keyword, $limit, $offset);
+        $total  = (int)$result['total'];
 
         echo json_encode([
             'status' => true,
-            'rows'   => $rows
+            'rows'   => $result['rows'],
+            'total'  => $total,
+            'page'   => $page,
+            'pages'  => max(1, (int)ceil($total / $limit))
         ]);
     }
 
     public function get_sales_reference()
     {
-        $rows = $this->Mcost_model->get_sales_reference();
+        $keyword = trim((string)$this->input->get('q', true));
+        $page    = max(1, (int)$this->input->get('page'));
+        $limit   = 20; // Batasi hasil dari database
+        $offset  = ($page - 1) * $limit;
+
+        $result = $this->Mcost_model->get_sales_reference($keyword, $limit, $offset);
+        $total  = (int)$result['total'];
 
         echo json_encode([
             'status' => true,
-            'rows'   => $rows
+            'rows'   => $result['rows'],
+            'total'  => $total,
+            'page'   => $page,
+            'pages'  => max(1, (int)ceil($total / $limit))
         ]);
     }
 
@@ -56,7 +74,6 @@ class Mcost extends MY_Controller {
         $allowedOrder = [
             'COST',
             'COST_DATE',
-            'PEMBAYARAN',
             'SLIP_NO',
             'PLANT'
         ];
@@ -271,32 +288,44 @@ class Mcost extends MY_Controller {
         if ($role_id !== 1 && !$this->Mcost_model->user_has_plant($username,$plant))
             return $this->jsonError('Plant tidak diizinkan');
 
-        if (empty($data['COST_DATE']) || empty($data['PEMBAYARAN']))
-            return $this->jsonError('Data header belum lengkap');
+        if (empty($data['COST_DATE']))
+            return $this->jsonError('Tanggal Cost wajib diisi');
 
         if (empty($data['DETAIL']) || !is_array($data['DETAIL']))
             return $this->jsonError('Detail cost wajib diisi');
 
         $validDetail = false;
+        $slipPayment = null;
+
         foreach ($data['DETAIL'] as $row) {
-            if (!empty($row['TIPE_COST']) && (float)$row['JUMLAH'] > 0) {
-                $validDetail = true; break;
+            $payment = strtoupper(trim($row['PEMBAYARAN'] ?? ''));
+
+            if (!in_array($payment, ['CASH', 'TRANSFER'], true)) {
+                return $this->jsonError('Tipe pembayaran setiap detail wajib dipilih');
+            }
+
+            if (!empty($row['TIPE_COST']) && (float)($row['JUMLAH'] ?? 0) > 0) {
+                $validDetail = true;
+                if ($slipPayment === null) {
+                    $slipPayment = $payment;
+                }
             }
         }
+
         if (!$validDetail)
             return $this->jsonError('Detail cost tidak valid');
 
         $this->db->trans_begin();
 
         $costNo = $this->Mcost_model->generate_cost_no($plant);
-        $slipNo = $this->Mcost_model->generate_slip_no($data['PEMBAYARAN'],$plant);
+        // Nomor slip tetap di Master; prefix mengikuti pembayaran detail pertama.
+        $slipNo = $this->Mcost_model->generate_slip_no($slipPayment, $plant);
 
         $this->Mcost_model->insert_cost_header([
             'PLANT'=>$plant,
             'COST'=>$costNo,
             'COST_DATE'=>date('Y-m-d H:i:s',strtotime($data['COST_DATE'])),
             'RELATION' => $relation,
-            'PEMBAYARAN'=>$data['PEMBAYARAN'],
             'SLIP_NO'=>$slipNo,
             'REMARK'=>$data['REMARK']??null,
             'CREATED_AT'=>date('Y-m-d H:i:s'),
@@ -313,7 +342,9 @@ class Mcost extends MY_Controller {
 
             $detailRows[] = [
                 'PLANT'=>$plant,'COST'=>$costNo,'SEQ_NO'=>$seq,
-                'TIPE_COST'=>$row['TIPE_COST'],'QTY'=>$qty,
+                'TIPE_COST'=>$row['TIPE_COST'],
+                'PEMBAYARAN'=>strtoupper(trim($row['PEMBAYARAN'])),
+                'QTY'=>$qty,
                 'JUMLAH'=>$jumlah,'TOTAL'=>$qty*$jumlah,
                 'REMARK'=>$row['REMARK']??null,
                 'CREATED_AT'=>date('Y-m-d H:i:s'),'CREATED_BY'=>$username
@@ -427,13 +458,19 @@ class Mcost extends MY_Controller {
             return $this->jsonError('Detail tidak ditemukan');
         }
 
+        foreach ($data['DETAIL'] as $row) {
+            $payment = strtoupper(trim($row['PEMBAYARAN'] ?? ''));
+            if (!in_array($payment, ['CASH', 'TRANSFER'], true)) {
+                return $this->jsonError('Tipe pembayaran setiap detail wajib dipilih');
+            }
+        }
+
         $this->db->trans_begin();
 
         /* ================= UPDATE HEADER ================= */
         $this->Mcost_model->update_cost_header($plant,$oldCost,[
             'COST'=>$newCost,
             'COST_DATE'=>date('Y-m-d H:i:s',strtotime($data['COST_DATE'])),
-            'PEMBAYARAN'=>$data['PEMBAYARAN'],
             'REMARK'=>$data['REMARK']??null,
             'RELATION' => !empty($data['RELATION'])
             ? trim($data['RELATION'])
@@ -477,6 +514,7 @@ class Mcost extends MY_Controller {
                 'COST'=>$newCost,
                 'SEQ_NO'=>$seq,
                 'TIPE_COST'=>$row['TIPE_COST'],
+                'PEMBAYARAN'=>strtoupper(trim($row['PEMBAYARAN'])),
                 'QTY'=>$row['QTY'],
                 'JUMLAH'=>$row['JUMLAH'],
                 'TOTAL'=>$row['QTY']*$row['JUMLAH'],
@@ -694,8 +732,6 @@ class Mcost extends MY_Controller {
 
                 c.COST_DATE,
 
-                c.PEMBAYARAN,
-
                 c.SLIP_NO,
 
                 c.REMARK,
@@ -751,6 +787,8 @@ class Mcost extends MY_Controller {
                 d.SEQ_NO,
 
                 d.TIPE_COST,
+
+                d.PEMBAYARAN,
 
                 cost_type.COST_NAME AS TIPE_COST_NAME,
 

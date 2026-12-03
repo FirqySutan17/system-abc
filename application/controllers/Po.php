@@ -6,9 +6,11 @@ class Po extends MY_Controller {
     public function __construct()
     {
         parent::__construct();
+
         if (!has_permission('inventory_po')) {
             show_404();
         }
+
         $this->load->model('Po_model');
         $this->load->library('session');
         $this->load->helper(['url','file','download']);
@@ -21,7 +23,7 @@ class Po extends MY_Controller {
     {
         $this->load->view('templates/header', ['title' => 'Purchase Order']);
         $this->load->view('templates/sidebar');
-        $this->load->view('admin/po/list');   // dynamic content
+        $this->load->view('admin/po/list');
         $this->load->view('templates/footer');
     }
 
@@ -35,56 +37,25 @@ class Po extends MY_Controller {
             'CREATED_AT'
         ];
 
-        $page = max(
-            1,
-            (int)$this->input->get('page')
-        );
+        $page = max(1, (int)$this->input->get('page'));
+        $limit = max(1, (int)$this->input->get('limit'));
 
-        $limit = max(
-            1,
-            (int)$this->input->get('limit')
-        );
+        $search = trim($this->input->get('search', true));
+        $status = trim($this->input->get('status', true));
+        $dateFrom = trim($this->input->get('date_from', true));
+        $dateTo = trim($this->input->get('date_to', true));
 
-        $search = trim(
-            $this->input->get('search', true)
-        );
+        $orderInput = strtoupper($this->input->get('order', true));
 
-        $status = trim(
-            $this->input->get('status', true)
-        );
-
-        $dateFrom = trim(
-            $this->input->get('date_from', true)
-        );
-
-        $dateTo = trim(
-            $this->input->get('date_to', true)
-        );
-
-        $orderInput = strtoupper(
-            $this->input->get('order', true)
-        );
-
-        $order = in_array(
-            $orderInput,
-            $allowedOrder
-        )
+        $order = in_array($orderInput, $allowedOrder)
             ? $orderInput
             : 'PO_DATE';
 
-        $dir = strtoupper(
-            $this->input->get('dir', true)
-        ) === 'ASC'
+        $dir = strtoupper($this->input->get('dir', true)) === 'ASC'
             ? 'ASC'
             : 'DESC';
 
         $start = ($page - 1) * $limit;
-
-        /*
-        |--------------------------------------------------------------------------
-        | DATA
-        |--------------------------------------------------------------------------
-        */
 
         $rows = $this->Po_model->get_data(
             $limit,
@@ -96,10 +67,6 @@ class Po extends MY_Controller {
             $dateFrom,
             $dateTo
         );
-        
-        // echo "<pre>";
-        // print_r($rows);
-        // die();
 
         $total = $this->Po_model->count_data(
             $search,
@@ -108,27 +75,15 @@ class Po extends MY_Controller {
             $dateTo
         );
 
-        $pages = $total > 0
-            ? ceil($total / $limit)
-            : 1;
+        $pages = $total > 0 ? ceil($total / $limit) : 1;
 
         echo json_encode([
-
             'status' => true,
-
             'rows' => $rows,
-
             'total' => (int)$total,
-
             'page' => (int)$page,
-
             'pages' => (int)$pages,
-
-            'pagination' => $this->build_pagination(
-                $pages,
-                $page
-            )
-
+            'pagination' => $this->build_pagination($pages, $page)
         ]);
     }
 
@@ -143,14 +98,7 @@ class Po extends MY_Controller {
 
         $html = '<ul class="pagination pagination-sm mb-0">';
 
-        /*
-        |--------------------------------------------------------------------------
-        | PREVIOUS
-        |--------------------------------------------------------------------------
-        */
-
         if ($current > 1) {
-
             $html .= '
                 <li class="page-item">
                     <a href="javascript:void(0)"
@@ -160,168 +108,89 @@ class Po extends MY_Controller {
                     </a>
                 </li>
             ';
-
         } else {
-
             $html .= '
                 <li class="page-item disabled">
-                    <span class="page-link">
-                        &laquo;
-                    </span>
+                    <span class="page-link">&laquo;</span>
                 </li>
             ';
-
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | PAGE NUMBERS
-        |--------------------------------------------------------------------------
-        */
-
         $showPages = [];
-
-
-        // Selalu tampilkan halaman pertama
         $showPages[] = 1;
 
-
-        // Jika halaman sedang dekat dengan awal
         if ($current <= 4) {
-
             for ($i = 2; $i <= min(5, $pages); $i++) {
                 $showPages[] = $i;
             }
-
-        }
-
-        // Jika halaman sedang di tengah
-        elseif ($current < $pages - 3) {
-
+        } elseif ($current < $pages - 3) {
             for ($i = $current - 1; $i <= $current + 1; $i++) {
                 $showPages[] = $i;
             }
-
-        }
-
-        // Jika halaman sedang dekat dengan akhir
-        else {
-
+        } else {
             for ($i = max(2, $pages - 4); $i < $pages; $i++) {
                 $showPages[] = $i;
             }
-
         }
 
-
-        // Selalu tampilkan halaman terakhir
         if ($pages > 1) {
             $showPages[] = $pages;
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | REMOVE DUPLICATE
-        |--------------------------------------------------------------------------
-        */
-
-        $showPages = array_values(
-            array_unique($showPages)
-        );
-
+        $showPages = array_values(array_unique($showPages));
         sort($showPages);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RENDER PAGE
-        |--------------------------------------------------------------------------
-        */
 
         $previousPage = 0;
 
         foreach ($showPages as $page) {
 
-            // Jika ada gap antar halaman
             if ($previousPage > 0 && $page > $previousPage + 1) {
-
                 $html .= '
                     <li class="page-item disabled">
-                        <span class="page-link">
-                            ...
-                        </span>
+                        <span class="page-link">...</span>
                     </li>
                 ';
-
             }
 
-            $active = ($page == $current)
-                ? 'active'
-                : '';
+            $active = ($page == $current) ? 'active' : '';
 
             $html .= '
                 <li class="page-item '.$active.'">
-
                     <a href="javascript:void(0)"
                     class="page-link"
                     onclick="loadPage('.$page.')">
-
                         '.$page.'
-
                     </a>
-
                 </li>
             ';
 
             $previousPage = $page;
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | NEXT
-        |--------------------------------------------------------------------------
-        */
-
         if ($current < $pages) {
-
             $html .= '
                 <li class="page-item">
-
                     <a href="javascript:void(0)"
                     class="page-link"
                     onclick="loadPage('.($current + 1).')">
-
                         &raquo;
-
                     </a>
-
                 </li>
             ';
-
         } else {
-
             $html .= '
                 <li class="page-item disabled">
-
-                    <span class="page-link">
-                        &raquo;
-                    </span>
-
+                    <span class="page-link">&raquo;</span>
                 </li>
             ';
-
         }
-
 
         $html .= '</ul>';
 
         return $html;
     }
 
-    public function detail()
+        public function detail()
     {
         $po = $this->input->get('po', TRUE);
         $plant = $this->input->get('plant', TRUE);
@@ -358,7 +227,7 @@ class Po extends MY_Controller {
     }
 
     public function get_supplier()
-    {
+        {
         $term = $this->input->get('q');
 
         $this->db->select('CUST, FULL_NAME')
@@ -378,6 +247,7 @@ class Po extends MY_Controller {
         $query = $this->db->get()->result();
 
         $data = [];
+
         foreach ($query as $row) {
             $data[] = [
                 'id'   => $row->CUST,
@@ -475,6 +345,7 @@ class Po extends MY_Controller {
         $query = $this->db->get()->result();
 
         $data = [];
+
         foreach ($query as $row) {
             $data[] = [
                 'id'   => $row->material,
@@ -538,8 +409,7 @@ class Po extends MY_Controller {
             $jumlah    = $this->decimal(
                 $this->input->post('JUMLAH')
             );
-
-            $berat     = $this->decimal(
+                        $berat = $this->decimal(
                 $this->input->post('BERAT')
             );
 
@@ -559,7 +429,7 @@ class Po extends MY_Controller {
                 $this->input->post('BETINA_BW')
             );
 
-            $harga     = $this->decimal(
+            $harga = $this->decimal(
                 $this->input->post('HARGA')
             );
 
@@ -616,6 +486,28 @@ class Po extends MY_Controller {
 
             /*
             |--------------------------------------------------------------------------
+            | DOWN PAYMENT
+            |--------------------------------------------------------------------------
+            */
+
+            $dpAmount = $this->decimal(
+                $this->input->post('DP_AMOUNT')
+            );
+
+            $dpDate = trim(
+                $this->input->post('DP_DATE', true)
+            );
+
+            $dpPaymentMethod = strtoupper(trim(
+                $this->input->post('DP_PAYMENT_METHOD', true)
+            ));
+
+            $dpSlipNo = trim(
+                $this->input->post('DP_SLIP_NO', true)
+            );
+
+            /*
+            |--------------------------------------------------------------------------
             | VALIDATION HEADER
             |--------------------------------------------------------------------------
             */
@@ -626,35 +518,86 @@ class Po extends MY_Controller {
                 empty($material) ||
                 empty($supplier)
             ) {
-
                 throw new Exception(
                     'Header PO belum lengkap'
                 );
-
             }
 
             if (empty($po_date)) {
-
                 throw new Exception(
                     'Tanggal PO wajib diisi'
                 );
-
             }
 
             if ($jumlah <= 0) {
-
                 throw new Exception(
                     'Qty / Ekor harus lebih dari 0'
                 );
-
             }
 
             if ($berat <= 0) {
-
                 throw new Exception(
                     'Weight / BW harus lebih dari 0'
                 );
+            }
 
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATION DOWN PAYMENT
+            |--------------------------------------------------------------------------
+            */
+
+            if ($dpAmount < 0) {
+                throw new Exception(
+                    'Down Payment tidak boleh kurang dari 0'
+                );
+            }
+
+            if ($dpAmount > $total) {
+                throw new Exception(
+                    'Down Payment tidak boleh melebihi Total PO'
+                );
+            }
+
+            if ($dpAmount > 0) {
+
+                if (empty($dpDate)) {
+                    throw new Exception(
+                        'Tanggal Down Payment wajib diisi'
+                    );
+                }
+
+                if (!in_array($dpPaymentMethod, ['CASH', 'TRANSFER'])) {
+                    throw new Exception(
+                        'Payment Method Down Payment tidak valid'
+                    );
+                }
+
+            } else {
+
+                $dpDate = null;
+                $dpPaymentMethod = null;
+                $dpSlipNo = null;
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | REMAINING
+            |--------------------------------------------------------------------------
+            */
+
+            $remaining = round(
+                $total - $dpAmount,
+                2
+            );
+
+            if ($dpAmount <= 0) {
+                $paymentStatus = 'UNPAID';
+            } elseif ($remaining > 0) {
+                $paymentStatus = 'PARTIAL';
+            } else {
+                $paymentStatus = 'PAID';
             }
 
             /*
@@ -682,11 +625,9 @@ class Po extends MY_Controller {
                 ->count_all_results('abc_cd_material');
 
             if (!$materialExists) {
-
                 throw new Exception(
                     'Material tidak valid'
                 );
-
             }
 
             /*
@@ -700,11 +641,9 @@ class Po extends MY_Controller {
                 ->count_all_results('abc_cd_customer');
 
             if (!$supplierExists) {
-
                 throw new Exception(
                     'Supplier tidak valid'
                 );
-
             }
 
             /*
@@ -715,11 +654,9 @@ class Po extends MY_Controller {
             */
 
             if (!empty($detail) && !is_array($detail)) {
-
                 throw new Exception(
                     'Format Customer Detail tidak valid'
                 );
-
             }
 
             /*
@@ -731,9 +668,7 @@ class Po extends MY_Controller {
             if (!empty($detail)) {
 
                 $detailJumlah = 0;
-
                 $detailBerat = 0;
-
                 $customerCheck = [];
 
                 foreach ($detail as $i => $d) {
@@ -762,22 +697,15 @@ class Po extends MY_Controller {
                     );
 
                     if (empty($customer)) {
-
                         throw new Exception(
                             "Customer detail baris ke-{$row} wajib dipilih"
                         );
-
                     }
 
-                    if (in_array(
-                        $customer,
-                        $customerCheck
-                    )) {
-
+                    if (in_array($customer, $customerCheck)) {
                         throw new Exception(
                             "Customer duplicate pada detail baris ke-{$row}"
                         );
-
                     }
 
                     $customerCheck[] = $customer;
@@ -787,75 +715,61 @@ class Po extends MY_Controller {
                         ->count_all_results('abc_cd_customer');
 
                     if (!$customerExists) {
-
                         throw new Exception(
                             "Customer detail baris ke-{$row} tidak valid"
                         );
-
                     }
 
                     if ($dJumlah <= 0) {
-
                         throw new Exception(
                             "Qty detail baris ke-{$row} harus lebih dari 0"
                         );
-
                     }
 
                     if ($dBerat <= 0) {
-
                         throw new Exception(
                             "Weight detail baris ke-{$row} harus lebih dari 0"
                         );
-
                     }
 
                     $detailJumlah += $dJumlah;
-
                     $detailBerat += $dBerat;
-
                 }
 
                 if ($detailJumlah > $jumlah) {
-
                     throw new Exception(
                         'Total Qty detail melebihi Qty master'
                     );
-
                 }
 
                 if ($detailBerat > $berat) {
-
                     throw new Exception(
                         'Total Weight detail melebihi Weight master'
                     );
-
                 }
-
             }
 
             // ================= GENERATE PO =================
-        $prefix = 'PO';
 
-        $dateCode = date('ym');
+            $prefix = 'PO';
+            $dateCode = date('ym');
 
-        $q = $this->db
-            ->query("
-                SELECT MAX(RIGHT(PO,4)) AS seq
-                FROM abc_mst_po
-                WHERE LEFT(PO,6) = ?
-            ", [$prefix . $dateCode])
-            ->row();
+            $q = $this->db
+                ->query("
+                    SELECT MAX(RIGHT(PO,4)) AS seq
+                    FROM abc_mst_po
+                    WHERE LEFT(PO,6) = ?
+                ", [$prefix . $dateCode])
+                ->row();
 
-        $seq = $q && $q->seq
-            ? ((int)$q->seq + 1)
-            : 1;
+            $seq = $q && $q->seq
+                ? ((int)$q->seq + 1)
+                : 1;
 
-        $po = $prefix .
-            $dateCode .
-            str_pad($seq, 4, '0', STR_PAD_LEFT);
-
-        /*
+            $po = $prefix .
+                $dateCode .
+                str_pad($seq, 4, '0', STR_PAD_LEFT);
+                    /*
         |--------------------------------------------------------------------------
         | INSERT HEADER
         |--------------------------------------------------------------------------
@@ -887,22 +801,16 @@ class Po extends MY_Controller {
             |--------------------------------------------------------------------------
             */
 
-            'AVG_BW'                => $actual['AVG_BW'],
-
-            'MATI_QTY'              => $matiQty,
-            'MATI_BW'               => $actual['MATI_BW'],
-
-            'ACTUAL_HASIL_TIMBANG'  => $actualHasilTimbang,
-
-            'SUSUT_BW'              => $actual['SUSUT_BW'],
-
-            'TOTAL_TERIMA_QTY'      => $actual['TOTAL_TERIMA_QTY'],
-            'TOTAL_TERIMA_BW'       => $actual['TOTAL_TERIMA_BW'],
-
-            'CLAIM_QTY'             => $claimQty,
-            'CLAIM_BW'              => $actual['CLAIM_BW'],
-
-            'TOTAL_BAYAR_BW'        => $actual['TOTAL_BAYAR_BW'],
+            'AVG_BW'               => $actual['AVG_BW'],
+            'MATI_QTY'             => $matiQty,
+            'MATI_BW'              => $actual['MATI_BW'],
+            'ACTUAL_HASIL_TIMBANG' => $actualHasilTimbang,
+            'SUSUT_BW'             => $actual['SUSUT_BW'],
+            'TOTAL_TERIMA_QTY'     => $actual['TOTAL_TERIMA_QTY'],
+            'TOTAL_TERIMA_BW'      => $actual['TOTAL_TERIMA_BW'],
+            'CLAIM_QTY'            => $claimQty,
+            'CLAIM_BW'             => $actual['CLAIM_BW'],
+            'TOTAL_BAYAR_BW'       => $actual['TOTAL_BAYAR_BW'],
 
             /*
             |--------------------------------------------------------------------------
@@ -910,19 +818,35 @@ class Po extends MY_Controller {
             |--------------------------------------------------------------------------
             */
 
-            'HARGA'   => $harga,
-            'TOTAL'   => $total,
+            'HARGA' => $harga,
+            'TOTAL' => $total,
 
-            'NO_TRUCK'=> $no_truck,
-            'DRIVER'  => $driver,
+            /*
+            |--------------------------------------------------------------------------
+            | DOWN PAYMENT
+            |--------------------------------------------------------------------------
+            */
 
-            'REMARK'  => $remark,
+            'DP_AMOUNT'         => $dpAmount,
+            'DP_DATE'           => $dpDate,
+            'DP_PAYMENT_METHOD' => $dpPaymentMethod,
+            'DP_SLIP_NO'        => $dpSlipNo,
+
+            /*
+            |--------------------------------------------------------------------------
+            | PAYMENT SUMMARY
+            |--------------------------------------------------------------------------
+            */
 
             'PAID_AMOUNT'    => 0,
-            'REMAINING'      => $total,
-            'PAYMENT_STATUS' => 'UNPAID',
+            'REMAINING'      => $remaining,
+            'PAYMENT_STATUS' => $paymentStatus,
 
-            'STATUS'  => 'OPEN',
+            'NO_TRUCK' => $no_truck,
+            'DRIVER'   => $driver,
+            'REMARK'   => $remark,
+
+            'STATUS' => 'OPEN',
 
             'CREATED_BY' => $this->session->userdata('username'),
             'CREATED_AT' => date('Y-m-d H:i:s')
@@ -1042,8 +966,8 @@ class Po extends MY_Controller {
 
     public function edit()
     {
-        $po       = $this->input->get('po', true);
-        $plant    = $this->input->get('plant', true);
+        $po    = $this->input->get('po', true);
+        $plant = $this->input->get('plant', true);
 
         if (!$po || !$plant) {
 
@@ -1097,6 +1021,15 @@ class Po extends MY_Controller {
             );
         }
 
+        if (!empty($header['DP_DATE'])) {
+
+            $header['DP_DATE'] = date(
+                'Y-m-d',
+                strtotime($header['DP_DATE'])
+            );
+        }
+
+        // ================= RESPONSE =================
         echo json_encode([
             'status' => true,
             'header' => $header,
@@ -1108,8 +1041,7 @@ class Po extends MY_Controller {
     {
         header('Content-Type: application/json');
 
-        $username = $this->session
-            ->userdata('username');
+        $username = $this->session->userdata('username');
 
         $this->db->trans_begin();
 
@@ -1120,99 +1052,50 @@ class Po extends MY_Controller {
             $plant = trim($this->input->post('PLANT', true));
 
             if (empty($po) || empty($plant)) {
-
-                throw new Exception(
-                    'Key PO / PLANT tidak lengkap'
-                );
-
+                throw new Exception('Key PO / PLANT tidak lengkap');
             }
 
             // ================= LOCK RECEIVE =================
-            $current = $this->Po_model->get_header_only(
-                $plant,
-                $po
-            );
+            $current = $this->Po_model->get_header_only($plant, $po);
 
             if (!$current) {
-
-                throw new Exception(
-                    'PO tidak ditemukan'
-                );
-
+                throw new Exception('PO tidak ditemukan');
             }
 
             if ($current->STATUS !== 'OPEN') {
-
-                throw new Exception(
-                    'PO sudah diproses'
-                );
-
+                throw new Exception('PO sudah diproses');
             }
 
             // ================= HEADER =================
-            $type      = trim($this->input->post('TYPE', true));
-            $supplier  = trim($this->input->post('SUPPLIER', true));
-            $material  = trim($this->input->post('MATERIAL', true));
+            $type     = trim($this->input->post('TYPE', true));
+            $supplier = trim($this->input->post('SUPPLIER', true));
+            $material = trim($this->input->post('MATERIAL', true));
+            $po_date  = trim($this->input->post('PO_DATE', true));
+            $remark   = trim($this->input->post('REMARK', true));
+            $no_truck = trim($this->input->post('NO_TRUCK', true));
+            $driver   = trim($this->input->post('DRIVER', true));
 
-            $po_date   = trim($this->input->post('PO_DATE', true));
+            $jumlah = $this->decimal($this->input->post('JUMLAH'));
+            $berat  = $this->decimal($this->input->post('BERAT'));
 
-            $remark    = trim($this->input->post('REMARK', true));
+            $jantanQty = $this->decimal($this->input->post('JANTAN_QTY'));
+            $jantanBw  = $this->decimal($this->input->post('JANTAN_BW'));
 
-            $no_truck  = trim($this->input->post('NO_TRUCK', true));
-            $driver    = trim($this->input->post('DRIVER', true));
+            $betinaQty = $this->decimal($this->input->post('BETINA_QTY'));
+            $betinaBw  = $this->decimal($this->input->post('BETINA_BW'));
 
-            $jumlah = $this->decimal(
-                $this->input->post('JUMLAH')
-            );
+            $harga = $this->decimal($this->input->post('HARGA'));
 
-            $berat = $this->decimal(
-                $this->input->post('BERAT')
-            );
-
-            $jantanQty = $this->decimal(
-                $this->input->post('JANTAN_QTY')
-            );
-
-            $jantanBw = $this->decimal(
-                $this->input->post('JANTAN_BW')
-            );
-
-            $betinaQty = $this->decimal(
-                $this->input->post('BETINA_QTY')
-            );
-
-            $betinaBw = $this->decimal(
-                $this->input->post('BETINA_BW')
-            );
-
-            $harga = $this->decimal(
-                $this->input->post('HARGA')
-            );
-
-            /*
-            |--------------------------------------------------------------------------
-            | ACTUAL
-            |--------------------------------------------------------------------------
-            */
-
-            $matiQty = $this->decimal(
-                $this->input->post('MATI_QTY')
-            );
+            // ================= ACTUAL =================
+            $matiQty = $this->decimal($this->input->post('MATI_QTY'));
 
             $actualHasilTimbang = $this->decimal(
                 $this->input->post('ACTUAL_HASIL_TIMBANG')
             );
 
-            $claimQty = $this->decimal(
-                $this->input->post('CLAIM_QTY')
-            );
+            $claimQty = $this->decimal($this->input->post('CLAIM_QTY'));
 
-            /*
-            |--------------------------------------------------------------------------
-            | TOTAL SERVER SIDE
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= TOTAL SERVER SIDE =================
             $actual = $this->calculateActual(
                 $jumlah,
                 $berat,
@@ -1226,13 +1109,95 @@ class Po extends MY_Controller {
                 2
             );
 
+            // ================= DOWN PAYMENT =================
+            $dpAmount = $this->decimal(
+                $this->input->post('DP_AMOUNT')
+            );
+
+            $dpDate = trim(
+                $this->input->post('DP_DATE', true)
+            );
+
+            $dpPaymentMethod = strtoupper(trim(
+                $this->input->post('DP_PAYMENT_METHOD', true)
+            ));
+
+            $dpSlipNo = trim(
+                $this->input->post('DP_SLIP_NO', true)
+            );
+
+            // Pertahankan nilai PAID_AMOUNT yang sudah tersimpan.
+            // Integrasi Payment tidak diubah pada tahap ini.
             $paidAmount = (float) ($current->PAID_AMOUNT ?? 0);
 
-            $remaining = max(0, (float) $total - $paidAmount);
+            // ================= VALIDATION HEADER =================
+            if (
+                empty($type) ||
+                empty($supplier) ||
+                empty($material)
+            ) {
+                throw new Exception('Header PO belum lengkap');
+            }
 
-            if ($paidAmount <= 0) {
+            if (empty($po_date)) {
+                throw new Exception('Tanggal PO wajib diisi');
+            }
+
+            if ($jumlah <= 0) {
+                throw new Exception('Qty / Ekor harus lebih dari 0');
+            }
+
+            if ($berat <= 0) {
+                throw new Exception('Weight / BW harus lebih dari 0');
+            }
+
+            if ($harga <= 0) {
+                throw new Exception('Harga harus lebih dari 0');
+            }
+
+            // ================= VALIDATION DOWN PAYMENT =================
+            if ($dpAmount < 0) {
+                throw new Exception('Down Payment tidak boleh kurang dari 0');
+            }
+
+            if ($dpAmount > $total) {
+                throw new Exception('Down Payment tidak boleh melebihi Total PO');
+            }
+
+            if ($dpAmount > 0) {
+
+                if (empty($dpDate)) {
+                    throw new Exception('Tanggal Down Payment wajib diisi');
+                }
+
+                if (!in_array($dpPaymentMethod, ['CASH', 'TRANSFER'])) {
+                    throw new Exception('Payment Method Down Payment tidak valid');
+                }
+
+            } else {
+
+                $dpDate = null;
+                $dpPaymentMethod = null;
+                $dpSlipNo = null;
+
+            }
+
+            // Pastikan Total PO tidak lebih kecil dari DP + pembayaran
+            if (($dpAmount + $paidAmount) > $total) {
+                throw new Exception(
+                    'Total PO tidak boleh lebih kecil dari total DP dan pembayaran yang sudah tercatat'
+                );
+            }
+
+            // ================= REMAINING =================
+            $remaining = round(
+                $total - $dpAmount - $paidAmount,
+                2
+            );
+
+            if (($dpAmount + $paidAmount) <= 0) {
                 $paymentStatus = 'UNPAID';
-            } elseif ($paidAmount >= (float) $total) {
+            } elseif ($remaining <= 0) {
                 $paymentStatus = 'PAID';
             } else {
                 $paymentStatus = 'PARTIAL';
@@ -1240,62 +1205,7 @@ class Po extends MY_Controller {
 
             $detail = $this->input->post('DETAIL');
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDATION HEADER
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                empty($type) ||
-                empty($supplier) ||
-                empty($material)
-            ) {
-
-                throw new Exception(
-                    'Header PO belum lengkap'
-                );
-
-            }
-
-            if (empty($po_date)) {
-
-                throw new Exception(
-                    'Tanggal PO wajib diisi'
-                );
-
-            }
-
-            if ($jumlah <= 0) {
-
-                throw new Exception(
-                    'Qty / Ekor harus lebih dari 0'
-                );
-
-            }
-
-            if ($berat <= 0) {
-
-                throw new Exception(
-                    'Weight / BW harus lebih dari 0'
-                );
-
-            }
-
-            if ($harga <= 0) {
-
-                throw new Exception(
-                    'Harga harus lebih dari 0'
-                );
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDATION ACTUAL
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= VALIDATION ACTUAL =================
             $this->validateActual(
                 $jumlah,
                 $berat,
@@ -1304,99 +1214,55 @@ class Po extends MY_Controller {
                 $claimQty
             );
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDATION MATERIAL
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= VALIDATION MATERIAL =================
             $materialExists = $this->db
                 ->where('MATERIAL', $material)
                 ->count_all_results('abc_cd_material');
 
             if (!$materialExists) {
-
-                throw new Exception(
-                    'Material tidak valid'
-                );
-
+                throw new Exception('Material tidak valid');
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDATION SUPPLIER
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= VALIDATION SUPPLIER =================
             $supplierExists = $this->db
                 ->where('CUST', $supplier)
                 ->count_all_results('abc_cd_customer');
 
             if (!$supplierExists) {
-
-                throw new Exception(
-                    'Supplier tidak valid'
-                );
-
+                throw new Exception('Supplier tidak valid');
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | CUSTOMER DETAIL OPTIONAL
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= CUSTOMER DETAIL OPTIONAL =================
             if (!empty($detail) && !is_array($detail)) {
-
-                throw new Exception(
-                    'Format Customer Detail tidak valid'
-                );
-
+                throw new Exception('Format Customer Detail tidak valid');
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDATION DETAIL
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= VALIDATION DETAIL =================
             if (!empty($detail)) {
 
                 $detailJumlah = 0;
                 $detailBerat  = 0;
-
                 $customerCheck = [];
 
                 foreach ($detail as $i => $d) {
 
                     $row = $i + 1;
 
-                    $customer = trim(
-                        $d['CUSTOMER'] ?? ''
-                    );
+                    $customer = trim($d['CUSTOMER'] ?? '');
 
-                    $dJumlah = $this->decimal(
-                        $d['JUMLAH'] ?? 0
-                    );
-
-                    $dBerat = $this->decimal(
-                        $d['BERAT'] ?? 0
-                    );
+                    $dJumlah = $this->decimal($d['JUMLAH'] ?? 0);
+                    $dBerat  = $this->decimal($d['BERAT'] ?? 0);
 
                     if (empty($customer)) {
-
                         throw new Exception(
                             "Customer detail baris ke-{$row} wajib dipilih"
                         );
-
                     }
 
                     if (in_array($customer, $customerCheck)) {
-
                         throw new Exception(
                             "Customer duplicate pada detail baris ke-{$row}"
                         );
-
                     }
 
                     $customerCheck[] = $customer;
@@ -1406,130 +1272,91 @@ class Po extends MY_Controller {
                         ->count_all_results('abc_cd_customer');
 
                     if (!$customerExists) {
-
                         throw new Exception(
                             "Customer detail baris ke-{$row} tidak valid"
                         );
-
                     }
 
                     if ($dJumlah <= 0) {
-
                         throw new Exception(
                             "Qty detail baris ke-{$row} harus lebih dari 0"
                         );
-
                     }
 
                     if ($dBerat <= 0) {
-
                         throw new Exception(
                             "Weight detail baris ke-{$row} harus lebih dari 0"
                         );
-
                     }
 
                     $detailJumlah += $dJumlah;
-                    $detailBerat += $dBerat;
-
+                    $detailBerat  += $dBerat;
                 }
 
                 if ($detailJumlah > $jumlah) {
-
                     throw new Exception(
                         'Total Qty detail melebihi Qty master'
                     );
-
                 }
 
                 if ($detailBerat > $berat) {
-
                     throw new Exception(
                         'Total Weight detail melebihi Weight master'
                     );
-
                 }
-
             }
 
             // ================= UPDATE HEADER =================
-
             $header = [
 
-                'PO_DATE' => $po_date,
-
-                'PO_TYPE' => $type,
-
+                'PO_DATE'  => $po_date,
+                'PO_TYPE'  => $type,
                 'SUPPLIER' => $supplier,
-
                 'MATERIAL' => $material,
 
-                /*
-                |--------------------------------------------------------------------------
-                | MASTER
-                |--------------------------------------------------------------------------
-                */
-
+                // MASTER
                 'JUMLAH' => $jumlah,
-
-                'BERAT' => $berat,
+                'BERAT'  => $berat,
 
                 'JANTAN_QTY' => $jantanQty,
-
-                'JANTAN_BW' => $jantanBw,
+                'JANTAN_BW'  => $jantanBw,
 
                 'BETINA_QTY' => $betinaQty,
+                'BETINA_BW'  => $betinaBw,
 
-                'BETINA_BW' => $betinaBw,
-
-                /*
-                |--------------------------------------------------------------------------
-                | ACTUAL
-                |--------------------------------------------------------------------------
-                */
-
-                'AVG_BW' => $actual['AVG_BW'],
-
-                'MATI_QTY' => $matiQty,
-
-                'MATI_BW' => $actual['MATI_BW'],
-
+                // ACTUAL
+                'AVG_BW'               => $actual['AVG_BW'],
+                'MATI_QTY'             => $matiQty,
+                'MATI_BW'              => $actual['MATI_BW'],
                 'ACTUAL_HASIL_TIMBANG' => $actualHasilTimbang,
+                'SUSUT_BW'             => $actual['SUSUT_BW'],
+                'TOTAL_TERIMA_QTY'     => $actual['TOTAL_TERIMA_QTY'],
+                'TOTAL_TERIMA_BW'      => $actual['TOTAL_TERIMA_BW'],
+                'CLAIM_QTY'            => $claimQty,
+                'CLAIM_BW'             => $actual['CLAIM_BW'],
+                'TOTAL_BAYAR_BW'       => $actual['TOTAL_BAYAR_BW'],
 
-                'SUSUT_BW' => $actual['SUSUT_BW'],
-
-                'TOTAL_TERIMA_QTY' => $actual['TOTAL_TERIMA_QTY'],
-
-                'TOTAL_TERIMA_BW' => $actual['TOTAL_TERIMA_BW'],
-
-                'CLAIM_QTY' => $claimQty,
-
-                'CLAIM_BW' => $actual['CLAIM_BW'],
-
-                'TOTAL_BAYAR_BW' => $actual['TOTAL_BAYAR_BW'],
-
+                // PRICE
                 'HARGA' => $harga,
-
                 'TOTAL' => $total,
 
+                // DOWN PAYMENT
+                'DP_AMOUNT'         => $dpAmount,
+                'DP_DATE'           => $dpDate,
+                'DP_PAYMENT_METHOD' => $dpPaymentMethod,
+                'DP_SLIP_NO'        => $dpSlipNo,
+
+                // PAYMENT SUMMARY
                 'PAID_AMOUNT'    => $paidAmount,
                 'REMAINING'      => $remaining,
                 'PAYMENT_STATUS' => $paymentStatus,
 
-                /*
-                |--------------------------------------------------------------------------
-                | OTHER
-                |--------------------------------------------------------------------------
-                */
-
+                // OTHER
                 'NO_TRUCK' => $no_truck,
-
-                'DRIVER' => $driver,
-
-                'REMARK' => $remark,
+                'DRIVER'   => $driver,
+                'REMARK'   => $remark,
 
                 'UPDATED_BY' => $username,
-
                 'UPDATED_AT' => date('Y-m-d H:i:s')
 
             ];
@@ -1540,40 +1367,22 @@ class Po extends MY_Controller {
                 $header
             );
 
-            /*
-            |--------------------------------------------------------------------------
-            | DELETE DETAIL
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= DELETE OLD DETAIL =================
             $this->db
                 ->where('PLANT', $plant)
                 ->where('PO', $po)
                 ->delete('abc_mst_po_detail');
 
-            /*
-            |--------------------------------------------------------------------------
-            | INSERT DETAIL
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= INSERT DETAIL =================
             if (!empty($detail)) {
 
                 $seqNo = 1;
 
                 foreach ($detail as $d) {
 
-                    $detailJumlah = $this->decimal(
-                        $d['JUMLAH']
-                    );
-
-                    $detailBerat = $this->decimal(
-                        $d['BERAT']
-                    );
-
-                    $detailHarga = $this->decimal(
-                        $d['HARGA']
-                    );
+                    $detailJumlah = $this->decimal($d['JUMLAH']);
+                    $detailBerat  = $this->decimal($d['BERAT']);
+                    $detailHarga  = $this->decimal($d['HARGA']);
 
                     $detailTotal = round(
                         $detailBerat * $detailHarga,
@@ -1582,26 +1391,18 @@ class Po extends MY_Controller {
 
                     $insert = [
 
-                        'PO' => $po,
+                        'PO'       => $po,
+                        'PLANT'    => $plant,
+                        'SEQ_NO'   => $seqNo,
 
-                        'PLANT' => $plant,
-
-                        'SEQ_NO' => $seqNo,
-
-                        'CUSTOMER' => trim(
-                            $d['CUSTOMER']
-                        ),
+                        'CUSTOMER' => trim($d['CUSTOMER']),
 
                         'JUMLAH' => $detailJumlah,
-
-                        'BERAT' => $detailBerat,
-
-                        'HARGA' => $detailHarga,
-
-                        'TOTAL' => $detailTotal,
+                        'BERAT'  => $detailBerat,
+                        'HARGA'  => $detailHarga,
+                        'TOTAL'  => $detailTotal,
 
                         'UPDATED_BY' => $username,
-
                         'UPDATED_AT' => date('Y-m-d H:i:s')
 
                     ];
@@ -1612,54 +1413,36 @@ class Po extends MY_Controller {
                     );
 
                     $seqNo++;
-
                 }
-
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | TRANSACTION
-            |--------------------------------------------------------------------------
-            */
-
+            // ================= TRANSACTION =================
             if ($this->db->trans_status() === false) {
-
-                throw new Exception(
-                    'Transaction failed'
-                );
-
+                throw new Exception('Transaction failed');
             }
 
             $this->db->trans_commit();
 
             echo json_encode([
-
-                'status' => true,
-
+                'status'  => true,
                 'message' => 'PO berhasil diperbarui'
-
             ]);
 
-            } catch (Exception $e) {
+        } catch (Exception $e) {
 
-                $this->db->trans_rollback();
+            $this->db->trans_rollback();
 
-                echo json_encode([
-
-                    'status' => false,
-
-                    'message' => $e->getMessage()
-
-                ]);
-
-            }
+            echo json_encode([
+                'status'  => false,
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 
     public function remove()
     {
-        $po       = $this->input->post('po', TRUE);
-        $plant    = $this->input->post('plant', TRUE); // ← dari JS
+        $po    = $this->input->post('po', TRUE);
+        $plant = $this->input->post('plant', TRUE);
 
         if (!$po || !$plant) {
             echo json_encode([
@@ -1684,14 +1467,11 @@ class Po extends MY_Controller {
 
     public function print_pdf()
     {
-        $po = $this->input->get('po', true);
+        $po    = $this->input->get('po', true);
         $plant = $this->input->get('plant', true);
 
         if (!$po || !$plant) {
-
-            show_error(
-                'Parameter PO / PLANT tidak lengkap'
-            );
+            show_error('Parameter PO / PLANT tidak lengkap');
         }
 
         /*
@@ -1702,69 +1482,45 @@ class Po extends MY_Controller {
 
         $header = $this->db->select("
                 p.PO,
-
                 p.PLANT,
-
                 plant.CODE_NAME AS PLANT_NAME,
-
                 p.PO_DATE,
-
                 p.PO_TYPE,
-
                 type.CODE_NAME AS PO_NAME,
-
                 p.SUPPLIER,
-
                 supplier.FULL_NAME AS SUPPLIER_NAME,
-
                 p.MATERIAL,
-
                 material.MATERIAL_NAME,
-
                 p.NO_TRUCK,
-
                 p.DRIVER,
-
                 p.JUMLAH,
-
                 p.BERAT,
-
                 p.JANTAN_QTY,
-
                 p.JANTAN_BW,
-
                 p.BETINA_QTY,
-
                 p.BETINA_BW,
-
                 p.AVG_BW,
-
                 p.MATI_QTY,
-
                 p.MATI_BW,
-
                 p.ACTUAL_HASIL_TIMBANG,
-
                 p.SUSUT_BW,
-
                 p.TOTAL_TERIMA_QTY,
-
                 p.TOTAL_TERIMA_BW,
-
                 p.CLAIM_QTY,
-
                 p.CLAIM_BW,
-
                 p.TOTAL_BAYAR_BW,
-
                 p.HARGA,
-
                 p.TOTAL,
 
+                p.DP_AMOUNT,
+                p.DP_DATE,
+                p.DP_PAYMENT_METHOD,
+                p.DP_SLIP_NO,
+
+                p.PAID_AMOUNT,
+                p.REMAINING,
                 p.REMARK,
-
                 p.STATUS,
-
                 p.PAYMENT_STATUS
             ", false)
 
@@ -1809,30 +1565,20 @@ class Po extends MY_Controller {
             )
 
             ->where('p.PO', $po)
-
             ->where('p.PLANT', $plant)
-
             ->where('p.DELETED IS NULL', null, false)
 
             ->get()
-
             ->row();
 
         if (!$header) {
-
-            show_error(
-                'PO tidak ditemukan'
-            );
+            show_error('PO tidak ditemukan');
         }
 
         /*
         |--------------------------------------------------------------------------
         | PREPARE DATA
         |--------------------------------------------------------------------------
-        |
-        | PO sudah dianggap actual.
-        | Tidak menggunakan abc_mst_po_detail.
-        |
         */
 
         $data = [
@@ -1875,9 +1621,7 @@ class Po extends MY_Controller {
         */
 
         $this->pdf->stream(
-
             'PO_' . $header->PO . '.pdf',
-
             [
                 'Attachment' => false
             ]
@@ -1886,7 +1630,7 @@ class Po extends MY_Controller {
         exit;
     }
 
-    function format_decimal_id($number, $dec = 2)
+        function format_decimal_id($number, $dec = 2)
     {
         return number_format((float)$number, $dec, ',', '.');
     }
@@ -1962,11 +1706,11 @@ class Po extends MY_Controller {
         $maxTerimaBw = $berat - $matiBw;
 
         // if ($actualHasilTimbang > $maxTerimaBw) {
-
+        //
         //     throw new Exception(
         //         'Actual Hasil Timbang tidak boleh melebihi berat setelah dikurangi Mati BW.'
         //     );
-
+        //
         // }
 
         /*
@@ -2048,19 +1792,19 @@ class Po extends MY_Controller {
 
         return [
 
-            'AVG_BW'             => round($avgBw, 2),
+            'AVG_BW'           => round($avgBw, 2),
 
-            'MATI_BW'            => round($matiBw, 2),
+            'MATI_BW'          => round($matiBw, 2),
 
-            'SUSUT_BW'           => round($susutBw, 2),
+            'SUSUT_BW'         => round($susutBw, 2),
 
-            'TOTAL_TERIMA_QTY'   => round($totalTerimaQty, 2),
+            'TOTAL_TERIMA_QTY' => round($totalTerimaQty, 2),
 
-            'TOTAL_TERIMA_BW'    => round($totalTerimaBw, 2),
+            'TOTAL_TERIMA_BW'  => round($totalTerimaBw, 2),
 
-            'CLAIM_BW'           => round($claimBw, 2),
+            'CLAIM_BW'         => round($claimBw, 2),
 
-            'TOTAL_BAYAR_BW'     => round($totalBayarBw, 2),
+            'TOTAL_BAYAR_BW'   => round($totalBayarBw, 2),
 
         ];
     }

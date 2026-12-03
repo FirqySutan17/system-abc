@@ -187,6 +187,8 @@ class Payment extends MY_Controller
                 'MATERIAL' => $row['MATERIAL'],
                 'MATERIAL_NAME' => $row['MATERIAL_NAME'],
                 'PO_TOTAL' => (float)$row['CURRENT_PO_TOTAL'],
+                'DP_AMOUNT' => (float)($row['DP_AMOUNT'] ?? 0),
+                'PAID_BEFORE' => (float)($row['PAID_BEFORE'] ?? 0),
                 'OUTSTANDING' => (float)$row['REMAINING_AFTER'],
                 'AMOUNT_ALLOCATED' => (float)$row['AMOUNT_ALLOCATED'],
                 'REMARK' => $row['REMARK'],

@@ -336,22 +336,6 @@
                         </div>
 
                         <div class="col-md-6 flex-inline">
-                            <label class="form-label d-block">Tipe Pembayaran *</label>
-                            <div style="padding: 6px 10px; width: 100%">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" 
-                                           name="PEMBAYARAN" value="CASH" required checked>
-                                    <label class="form-check-label">CASH</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" 
-                                           name="PEMBAYARAN" value="TRANSFER" required>
-                                    <label class="form-check-label">TRANSFER</label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6 flex-inline">
                             <label class="form-label">Nomor Slip</label>
                             <input class="form-control" placeholder="Auto Generate" readonly style="background:#efefef">
                         </div>
@@ -422,7 +406,8 @@
                         <table class="table table-bordered" id="costDetailTableAdd">
                             <thead>
                                 <tr>
-                                    <th style="text-align:center;width:25%">Tipe Cost</th>
+                                    <th style="text-align:center;width:22%">Tipe Cost</th>
+                                    <th style="text-align:center;width:13%">Pembayaran</th>
                                     <th style="text-align:center;width:10%">Kuantitas</th>
                                     <th style="text-align:center;width:15%">Biaya</th>
                                     <th style="text-align:center;width:20%">Lampiran</th>
@@ -499,22 +484,6 @@
                         </div>
 
                         <div class="col-md-6 flex-inline">
-                            <label class="form-label d-block">Tipe Pembayaran *</label>
-                            <div style="padding:6px 10px; width: 100%">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input edit-pay" type="radio" 
-                                           name="PEMBAYARAN" value="CASH">
-                                    <label class="form-check-label">CASH</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input edit-pay" type="radio" 
-                                           name="PEMBAYARAN" value="TRANSFER">
-                                    <label class="form-check-label">TRANSFER</label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6 flex-inline">
                             <label class="form-label">Nomor Slip</label>
                             <input name="SLIP_NO" id="SLIP_NO_EDIT" class="form-control" readonly style="background:#efefef">
                         </div>
@@ -585,7 +554,8 @@
                         <table class="table table-bordered" id="costDetailTableEdit">
                             <thead>
                                 <tr>
-                                    <th style="text-align:center;width:25%">Tipe Cost</th>
+                                    <th style="text-align:center;width:22%">Tipe Cost</th>
+                                    <th style="text-align:center;width:13%">Pembayaran</th>
                                     <th style="text-align:center;width:10%">Kuantitas</th>
                                     <th style="text-align:center;width:15%">Biaya</th>
                                     <th style="text-align:center;width:20%">Lampiran</th>
@@ -671,6 +641,11 @@
                         </tbody>
 
                     </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small id="infoRelation" class="text-muted"></small>
+                    <div id="paginationRelation"></div>
                 </div>
 
             </div>
@@ -973,18 +948,13 @@
 
                         <!-- PAYMENT -->
                         <td style="text-align:center;">
-
-                            <span class="
-                                badge
-                                ${row.PEMBAYARAN === 'CASH'
-                                    ? 'bg-primary'
-                                    : 'bg-success'}
-                            ">
-
-                                ${row.PEMBAYARAN ?? '-'}
-
-                            </span>
-
+                            ${row.PEMBAYARAN
+                                ? row.PEMBAYARAN.split(' / ').map(payment => `
+                                    <span class="badge ${payment === 'CASH' ? 'bg-primary' : 'bg-success'} me-1">
+                                        ${payment}
+                                    </span>
+                                `).join('')
+                                : '-'}
                         </td>
 
                         <!-- SLIP -->
@@ -1112,15 +1082,13 @@
         let tbody = $(`${targetTable} tbody`);
         if (!tbody.length) return;
 
-        let qty    = data.QTY ?? 1;
+        let qty = data.QTY ?? 1;
         let jumlah = data.JUMLAH ? formatMoney(data.JUMLAH) : '';
         let remark = data.REMARK ?? '';
+        let pembayaran = data.PEMBAYARAN ?? 'CASH';
 
-        let modalParent = targetTable.includes('Edit')
-            ? '#costEdit'
-            : '#costAdd';
+        let modalParent = targetTable.includes('Edit') ? '#costEdit' : '#costAdd';
 
-        // 🔥 SEQ ANTI TABRAKAN
         let seq;
         if (data.SEQ_NO) {
             seq = parseInt(data.SEQ_NO);
@@ -1135,45 +1103,35 @@
 
         let row = `
             <tr data-seq="${seq}">
-                <td style="vertical-align: middle">
+                <td style="vertical-align:middle">
                     <select class="form-control cost-type-select"></select>
                 </td>
-
-                <td style="vertical-align: middle">
-                    <input type="number" min="1"
-                        class="form-control qty text-end"
-                        value="${qty}">
+                <td style="vertical-align:middle">
+                    <select class="form-control pembayaran-detail" required>
+                        <option value="CASH" ${pembayaran === 'CASH' ? 'selected' : ''}>CASH</option>
+                        <option value="TRANSFER" ${pembayaran === 'TRANSFER' ? 'selected' : ''}>TRANSFER</option>
+                    </select>
                 </td>
-
-                <td style="vertical-align: middle">
-                    <input class="form-control jumlah text-end"
-                        value="${jumlah}">
+                <td style="vertical-align:middle">
+                    <input type="number" min="1" class="form-control qty text-end" value="${qty}">
                 </td>
-
-                <td style="vertical-align: middle">
+                <td style="vertical-align:middle">
+                    <input class="form-control jumlah text-end" value="${jumlah}">
+                </td>
+                <td style="vertical-align:middle">
                     <div class="existing-files"></div>
-                    <input type="file"
-                        class="form-control cost-file"
-                        multiple
-                        accept=".jpg,.jpeg,.png,.pdf">
+                    <input type="file" class="form-control cost-file" multiple accept=".jpg,.jpeg,.png,.pdf">
                 </td>
-
-                <td style="vertical-align: middle">
-                    <input class="form-control remark"
-                        value="${remark}">
+                <td style="vertical-align:middle">
+                    <input class="form-control remark" value="${remark}">
                 </td>
-
-                <td class="text-center" style="vertical-align: middle">
-                    <button class="btn btn-danger btn-sm removeRow">X</button>
+                <td class="text-center" style="vertical-align:middle">
+                    <button type="button" class="btn btn-danger btn-sm removeRow">X</button>
                 </td>
-            </tr>
-        `;
+            </tr>`;
 
         tbody.append(row);
-
         let $lastRow = tbody.find('tr:last');
-
-        /* INIT COST SELECT2 */
         let $select = $lastRow.find('.cost-type-select');
         initCostSelect2($select, modalParent);
 
@@ -1182,34 +1140,20 @@
             $select.append(opt).trigger('change');
         }
 
-        /* EXISTING FILES (EDIT ONLY) */
         if (Array.isArray(data.FILES)) {
             let $filesBox = $lastRow.find('.existing-files');
-
             data.FILES.forEach(f => {
                 if (!f.url || !f.id) return;
-
                 $filesBox.append(`
                     <div class="old-file">
-                        <a href="${f.url}" target="_blank">
-                            ${f.name} <i>(Klik untuk preview)</i>
-                        </a>
-                        <input type="hidden"
-                            name="OLD_ATTACHMENT[${seq}][]"
-                            value="${f.id}">
-                    </div>
-                `);
+                        <a href="${f.url}" target="_blank">${f.name} <i>(Klik untuk preview)</i></a>
+                        <input type="hidden" name="OLD_ATTACHMENT[${seq}][]" value="${f.id}">
+                    </div>`);
             });
         }
 
-        $lastRow.find('.cost-file').val(''); // 🔥 pastikan kosong
-
-        updateFooterTotal(
-            targetTable,
-            targetTable.includes('Edit')
-                ? '#FOOTER_TOTAL_EDIT'
-                : '#FOOTER_TOTAL_ADD'
-        );
+        $lastRow.find('.cost-file').val('');
+        updateFooterTotal(targetTable, targetTable.includes('Edit') ? '#FOOTER_TOTAL_EDIT' : '#FOOTER_TOTAL_ADD');
     }
 
     function updateFooterTotal(targetTable, footerInput){
@@ -1345,27 +1289,17 @@
             });
         }
 
-        function renderRelationRows() {
-            const keyword = ($('#searchRelation').val() || '')
-                .toLowerCase()
-                .trim();
-
+        function renderRelationRows(rows) {
             const $body = $('#bodyRelation');
             $body.empty();
 
-            let filtered = relationRows.filter(function (row) {
-                return Object.values(row).some(function (value) {
-                    return String(value ?? '')
-                        .toLowerCase()
-                        .includes(keyword);
-                });
-            });
+            relationRows = Array.isArray(rows) ? rows : [];
 
-            if (!filtered.length) {
+            if (!relationRows.length) {
+                const colspan = relationType === 'PO' ? 9 : 5;
                 $body.html(`
                     <tr>
-                        <td colspan="${relationType === 'PO' ? 9 : relationColumns.length + 1}"
-                            class="text-center text-muted">
+                        <td colspan="${colspan}" class="text-center text-muted">
                             Data tidak ditemukan
                         </td>
                     </tr>
@@ -1373,72 +1307,39 @@
                 return;
             }
 
-            filtered.forEach(function (row) {
+            relationRows.forEach(function (row, index) {
                 let cells = '';
 
                 if (relationType === 'PO') {
                     cells = `
                         <td>#${escapeRelationHtml(row.PO)}</td>
-
-                        <td class="text-center">${escapeRelationHtml(
-                            formatRelationDate(row.PO_DATE)
-                        )}</td>
-
-                        <td class="text-center">${escapeRelationHtml(
-                            row.PO_TYPE_NAME || row.PO_TYPE || '-'
-                        )}</td>
-
-                        <td class="text-center">${escapeRelationHtml(
-                            row.SUPPLIER_NAME || row.SUPPLIER || '-'
-                        )}</td>
-
-                        <td class="text-center">${escapeRelationHtml(
-                            row.MATERIAL_NAME || row.MATERIAL || '-'
-                        )}</td>
-
+                        <td class="text-center">${escapeRelationHtml(formatRelationDate(row.PO_DATE))}</td>
+                        <td class="text-center">${escapeRelationHtml(row.PO_TYPE_NAME || row.PO_TYPE || '-')}</td>
+                        <td class="text-center">${escapeRelationHtml(row.SUPPLIER_NAME || row.SUPPLIER || '-')}</td>
+                        <td class="text-center">${escapeRelationHtml(row.MATERIAL_NAME || row.MATERIAL || '-')}</td>
                         <td class="text-center">
-                            <div class="text-center">${escapeRelationHtml(row.NO_TRUCK || '-')}</div>
-                            <div class="text-muted text-center small">
-                                ${escapeRelationHtml(row.DRIVER || '-')}
-                            </div>
+                            <div>${escapeRelationHtml(row.NO_TRUCK || '-')}</div>
+                            <div class="text-muted small">${escapeRelationHtml(row.DRIVER || '-')}</div>
                         </td>
-
-                        <td class="text-end">
-                            ${formatRelationDecimal(row.TOTAL_TERIMA_BW)}
-                        </td>
-
-                        <td class="text-end">
-                            ${formatRelationDecimal(row.TOTAL_TERIMA_QTY)}
-                        </td>
+                        <td class="text-end">${formatRelationDecimal(row.TOTAL_TERIMA_BW)}</td>
+                        <td class="text-end">${formatRelationDecimal(row.TOTAL_TERIMA_QTY)}</td>
                     `;
                 } else {
-                    // Kolom khusus Sales
                     cells = `
                         <td>#${escapeRelationHtml(row.SALES || '-')}</td>
-
-                        <td class="text-center">${escapeRelationHtml(
-                            formatRelationDate(row.SALES_DATE)
-                        )}</td>
-
-                        <td class="text-center">${escapeRelationHtml(
-                            row.CUSTOMER_NAME || row.CUSTOMER || '-'
-                        )}</td>
-
+                        <td class="text-center">${escapeRelationHtml(formatRelationDate(row.SALES_DATE))}</td>
+                        <td class="text-center">${escapeRelationHtml(row.CUSTOMER_NAME || row.CUSTOMER || '-')}</td>
                         <td class="text-center">${escapeRelationHtml(row.NOTA || '-')}</td>
                     `;
                 }
 
-                const originalIndex = relationRows.indexOf(row);
-
                 $body.append(`
                     <tr>
                         ${cells}
-
                         <td class="text-center">
-                            <button
-                                type="button"
+                            <button type="button"
                                 class="btn btn-primary btn-sm btnSelectRelation"
-                                data-index="${originalIndex}">
+                                data-index="${index}">
                                 Pilih
                             </button>
                         </td>
@@ -1446,6 +1347,138 @@
                 `);
             });
         }
+
+        let relationRequest = null;
+        let relationSearchTimer = null;
+        let relationPage = 1;
+        let relationTotalPages = 1;
+
+        function loadRelationPage(page = 1) {
+            relationPage = page;
+
+            const url = relationType === 'PO'
+                ? '<?= base_url("mcost/get_po_reference"); ?>'
+                : '<?= base_url("mcost/get_sales_reference"); ?>';
+
+            if (relationRequest) {
+                relationRequest.abort();
+            }
+
+            $('#bodyRelation').html(`
+                <tr><td colspan="${relationType === 'PO' ? 9 : 5}" class="text-center">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Memuat data...
+                </td></tr>
+            `);
+
+            relationRequest = $.getJSON(url, {
+                q: $('#searchRelation').val().trim(),
+                page: relationPage
+            }).done(function (resp) {
+                if (!resp || resp.status !== true) {
+                    $('#bodyRelation').html(`
+                        <tr><td class="text-center text-danger">Gagal memuat data</td></tr>
+                    `);
+                    return;
+                }
+
+                renderRelationRows(resp.rows || []);
+                relationPage = parseInt(resp.page || 1, 10);
+                relationTotalPages = parseInt(resp.pages || 1, 10);
+
+                const total = parseInt(resp.total || 0, 10);
+                const from = total ? ((relationPage - 1) * 20) + 1 : 0;
+                const to = Math.min(relationPage * 20, total);
+
+                $('#infoRelation').text(`Menampilkan ${from}-${to} dari ${total} data`);
+
+                let pagination = '';
+                if (relationTotalPages > 1) {
+                    pagination += `
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary relationPageBtn"
+                                data-page="${relationPage - 1}" ${relationPage <= 1 ? 'disabled' : ''}>
+                                Sebelumnya
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" disabled>
+                                ${relationPage} / ${relationTotalPages}
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary relationPageBtn"
+                                data-page="${relationPage + 1}" ${relationPage >= relationTotalPages ? 'disabled' : ''}>
+                                Berikutnya
+                            </button>
+                        </div>
+                    `;
+                }
+                $('#paginationRelation').html(pagination);
+            }).fail(function (xhr, status) {
+                if (status !== 'abort') {
+                    $('#bodyRelation').html(`
+                        <tr><td class="text-center text-danger">Terjadi kesalahan saat mengambil data</td></tr>
+                    `);
+                }
+            }).always(function () {
+                relationRequest = null;
+            });
+        }
+
+        function openRelationModal(type) {
+            relationType = type;
+
+            const title = type === 'PO'
+                ? 'Pilih Purchase Order (PO)'
+                : 'Pilih Sales';
+
+            $('#judulModalRelation').text(title);
+            $('#searchRelation').attr(
+                'placeholder',
+                type === 'PO'
+                    ? 'Cari Supplier atau Nomor PO...'
+                    : 'Cari Customer, Nomor Sales, atau Nota...'
+            );
+            $('#searchRelation').val('');
+            $('#headRelation').empty();
+            $('#infoRelation').text('');
+            $('#paginationRelation').empty();
+
+            if (type === 'PO') {
+                relationColumns = [
+                    'PO', 'PO_DATE', 'PO_TYPE_NAME', 'SUPPLIER_NAME',
+                    'MATERIAL_NAME', 'NO_TRUCK', 'TOTAL_TERIMA_BW', 'TOTAL_TERIMA_QTY'
+                ];
+
+                [
+                    'PO', 'PO Date', 'PO Type', 'Supplier', 'Material',
+                    'Truck / Driver', 'Total Terima BW', 'Total Terima Qty', 'Aksi'
+                ].forEach(function (header) {
+                    $('#headRelation').append(`<th>${escapeRelationHtml(header)}</th>`);
+                });
+            } else {
+                relationColumns = ['SALES', 'SALES_DATE', 'CUSTOMER_NAME', 'NOTA'];
+
+                ['Sales', 'Sales Date', 'Customer', 'Nota', 'Aksi'].forEach(function (header) {
+                    $('#headRelation').append(`<th>${escapeRelationHtml(header)}</th>`);
+                });
+            }
+
+            const modalElement = document.getElementById('modalPilihRelation');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement, {
+                backdrop: true,
+                keyboard: true,
+                focus: true
+            });
+
+            modal.show();
+            loadRelationPage(1);
+        }
+
+        $('#modalPilihRelation').on('hidden.bs.modal', function () {
+            if (relationRequest) {
+                relationRequest.abort();
+                relationRequest = null;
+            }
+            clearTimeout(relationSearchTimer);
+        });
 
         $('#modalPilihRelation')
         .off('shown.bs.modal.relationBackdrop')
@@ -1455,142 +1488,6 @@
             // Backdrop terakhir adalah milik modal referensi.
             $backdrops.last().addClass('relation-backdrop');
         });
-
-        function openRelationModal(type) {
-            relationType = type;
-
-            const title = type === 'PO'
-                ? 'Pilih Purchase Order (PO)'
-                : 'Pilih Sales';
-
-            const url = type === 'PO'
-                ? '<?= base_url("mcost/get_po_reference"); ?>'
-                : '<?= base_url("mcost/get_sales_reference"); ?>';
-
-            $('#judulModalRelation').text(title);
-            $('#searchRelation').val('');
-            $('#headRelation').empty();
-
-            $('#bodyRelation').html(`
-                <tr>
-                    <td class="text-center">Memuat data...</td>
-                </tr>
-            `);
-
-            const modalElement = document.getElementById('modalPilihRelation');
-
-            const modal = bootstrap.Modal.getOrCreateInstance(modalElement, {
-                backdrop: true,
-                keyboard: true,
-                focus: true
-            });
-
-            modal.show();
-
-            $.getJSON(url)
-                .done(function (resp) {
-                    if (!resp || resp.status !== true) {
-                        $('#bodyRelation').html(`
-                            <tr>
-                                <td class="text-center text-danger">
-                                    Gagal memuat data
-                                </td>
-                            </tr>
-                        `);
-                        return;
-                    }
-
-                    relationRows = Array.isArray(resp.rows)
-                        ? resp.rows
-                        : [];
-
-                    if (!relationRows.length) {
-                        relationColumns = [];
-
-                        const colspan = type === 'PO' ? 9 : 5;
-
-                        $('#bodyRelation').html(`
-                            <tr>
-                                <td colspan="${colspan}"
-                                    class="text-center text-muted">
-                                    Belum ada data ${escapeRelationHtml(type)}
-                                </td>
-                            </tr>
-                        `);
-                        return;
-                    }
-
-                    // =========================================
-                    // HEADER TABEL PO
-                    // =========================================
-                    if (relationType === 'PO') {
-
-                        relationColumns = [
-                            'PO',
-                            'PO_DATE',
-                            'PO_TYPE_NAME',
-                            'SUPPLIER_NAME',
-                            'MATERIAL_NAME',
-                            'NO_TRUCK',
-                            'TOTAL_TERIMA_BW',
-                            'TOTAL_TERIMA_QTY'
-                        ];
-
-                        const headers = [
-                            'PO',
-                            'PO Date',
-                            'PO Type',
-                            'Supplier',
-                            'Material',
-                            'Truck / Driver',
-                            'Total Terima BW',
-                            'Total Terima Qty',
-                            'Aksi'
-                        ];
-
-                        headers.forEach(function (header) {
-                            $('#headRelation').append(`
-                                <th>${escapeRelationHtml(header)}</th>
-                            `);
-                        });
-
-                    } else {
-                        // Header khusus modal Sales
-                        relationColumns = [
-                            'SALES',
-                            'SALES_DATE',
-                            'CUSTOMER_NAME',
-                            'NOTA'
-                        ];
-
-                        const headers = [
-                            'Sales',
-                            'Sales Date',
-                            'Customer',
-                            'Nota',
-                            'Aksi'
-                        ];
-
-                        headers.forEach(function (header) {
-                            $('#headRelation').append(`
-                                <th>${escapeRelationHtml(header)}</th>
-                            `);
-                        });
-                    }
-
-                    // Render data menggunakan fungsi existing.
-                    renderRelationRows();
-                })
-                .fail(function () {
-                    $('#bodyRelation').html(`
-                        <tr>
-                            <td class="text-center text-danger">
-                                Terjadi kesalahan saat mengambil data
-                            </td>
-                        </tr>
-                    `);
-                });
-        }
 
         // Buka modal pilihan
         $('#btnPilihPO').on('click', function () {
@@ -1603,9 +1500,19 @@
             openRelationModal('SALES');
         });
 
-        // Pencarian di tabel modal
+        // Pencarian dilakukan di server, bukan memfilter seluruh data di browser.
         $('#searchRelation').on('input', function () {
-            renderRelationRows();
+            clearTimeout(relationSearchTimer);
+            relationSearchTimer = setTimeout(function () {
+                loadRelationPage(1);
+            }, 400);
+        });
+
+        $(document).on('click', '.relationPageBtn', function () {
+            const page = parseInt($(this).data('page'), 10);
+            if (page >= 1 && page <= relationTotalPages) {
+                loadRelationPage(page);
+            }
         });
 
         // Simpan pilihan ke hidden input form Create
@@ -1707,11 +1614,18 @@
             $('#costDetailTableAdd tbody tr').each(function(){
 
                 let tipe = $(this).find('.cost-type-select').val();
+                let pembayaran = $(this).find('.pembayaran-detail').val();
                 let qty  = parseInt($(this).find('.qty').val()) || 0;
                 let jml  = cleanNumber($(this).find('.jumlah').val());
 
                 if (!tipe) {
                     alert('Tipe cost wajib dipilih');
+                    hasError = true;
+                    return false;
+                }
+
+                if (!['CASH', 'TRANSFER'].includes(pembayaran)) {
+                    alert('Tipe pembayaran wajib dipilih');
                     hasError = true;
                     return false;
                 }
@@ -1725,6 +1639,7 @@
                 // ================= DETAIL =================
                 formData.append(`DETAIL[${seq}][SEQ_NO]`, seq);
                 formData.append(`DETAIL[${seq}][TIPE_COST]`, tipe);
+                formData.append(`DETAIL[${seq}][PEMBAYARAN]`, pembayaran);
                 formData.append(`DETAIL[${seq}][QTY]`, qty);
                 formData.append(`DETAIL[${seq}][JUMLAH]`, jml);
                 formData.append(
@@ -1837,7 +1752,6 @@
                         $('#btnHapusRelationEdit').addClass('d-none');
                     }
 
-                    $('input[name="PEMBAYARAN"][value="'+h.PEMBAYARAN+'"]').prop('checked',true);
 
                     $('#costDetailTableEdit tbody').html(''); // 🔥 reset total
                     d.forEach(row => addDetailRow(row, '#costDetailTableEdit'));
@@ -1867,10 +1781,11 @@
                 let seq = $tr.data('seq');
 
                 let tipe = $tr.find('.cost-type-select').val();
+                let pembayaran = $tr.find('.pembayaran-detail').val();
                 let qty  = parseInt($tr.find('.qty').val()) || 0;
                 let jml  = cleanNumber($tr.find('.jumlah').val());
 
-                if (!tipe || qty <= 0 || jml <= 0) {
+                if (!tipe || qty <= 0 || jml <= 0 || !['CASH', 'TRANSFER'].includes(pembayaran)) {
                     alert('Data detail tidak valid');
                     hasError = true;
                     return false;
@@ -1878,6 +1793,7 @@
 
                 formData.append(`DETAIL[${seq}][SEQ_NO]`, seq);
                 formData.append(`DETAIL[${seq}][TIPE_COST]`, tipe);
+                formData.append(`DETAIL[${seq}][PEMBAYARAN]`, pembayaran);
                 formData.append(`DETAIL[${seq}][QTY]`, qty);
                 formData.append(`DETAIL[${seq}][JUMLAH]`, jml);
                 formData.append(`DETAIL[${seq}][REMARK]`, $tr.find('.remark').val());
@@ -1907,7 +1823,6 @@
             formData.append('OLD_COST', $('#OLD_COST_EDIT').val());
             formData.append('COST', $('#COST_EDIT').val());
             formData.append('COST_DATE', $('#COST_DATE_EDIT').val());
-            formData.append('PEMBAYARAN', $('#fcostEdit input[name="PEMBAYARAN"]:checked').val());
             formData.append('REMARK', $('#REMARK_EDIT').val());
             formData.set('RELATION', $('#RELATION_EDIT').val() || '');
 
