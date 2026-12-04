@@ -945,8 +945,7 @@
                                     mb-3
                                 ">
                                 Masukkan Saving dan pilih basis perhitungannya.
-                                Untuk basis EKOR atau BERAT, total Saving dihitung
-                                otomatis berdasarkan total Sales.
+                                Untuk basis EKOR atau BERAT, Saving dihitung otomatis berdasarkan detail Sales. Khusus CS000058 dengan basis EKOR, perhitungan menggunakan ekor pada detail pertama.
                                 Untuk basis BON, nominal Saving dimasukkan langsung.
                             </p>
 
@@ -2372,16 +2371,19 @@
 
         let totalQty = 0;
         let totalWeight = 0;
+        let firstQty = 0;
 
         $('#salesDetailTableAdd tbody tr')
             .each(function () {
 
-                totalQty +=
-                    parseDecimalID(
-                        $(this)
-                            .find('.jumlah')
-                            .val()
-                    ) || 0;
+                let material = $(this).find('.material-select').val();
+                let jumlah = parseDecimalID($(this).find('.jumlah').val()) || 0;
+
+                if (material && firstQty <= 0 && jumlah > 0) {
+                    firstQty = jumlah;
+                }
+
+                totalQty += jumlah;
 
                 totalWeight +=
                     parseDecimalID(
@@ -2445,11 +2447,10 @@
                             row.rate || 0
                         );
 
-                    amount =
-                        totalQty * rate;
-
-                    amount =
-                        Math.round(amount);
+                    let customerId = $('#hiddenCustomerAdd').val();
+                    let savingQty = customerId === 'CS000058' ? firstQty : totalQty;
+                    amount = savingQty * rate;
+                    amount = Math.round(amount);
 
                 }
 
@@ -2734,6 +2735,7 @@
 
         let totalQty = 0;
         let totalWeight = 0;
+        let firstQty = 0;
 
         /*
         |--------------------------------------------------------------------------
@@ -2744,12 +2746,14 @@
         $('#salesDetailTableEdit tbody tr')
             .each(function () {
 
-                totalQty +=
-                    parseDecimalID(
-                        $(this)
-                            .find('.jumlah')
-                            .val()
-                    ) || 0;
+                let material = $(this).find('.material-select').val();
+                let jumlah = parseDecimalID($(this).find('.jumlah').val()) || 0;
+
+                if (material && firstQty <= 0 && jumlah > 0) {
+                    firstQty = jumlah;
+                }
+
+                totalQty += jumlah;
 
                 totalWeight +=
                     parseDecimalID(
@@ -2819,13 +2823,10 @@
                             row.rate || 0
                         );
 
-                    amount =
-                        totalQty * rate;
-
-                    amount =
-                        Math.round(
-                            amount
-                        );
+                    let customerId = $('#hiddenCustomerEdit').val();
+                    let savingQty = customerId === 'CS000058' ? firstQty : totalQty;
+                    amount = savingQty * rate;
+                    amount = Math.round(amount);
 
                 }
 

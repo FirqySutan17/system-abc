@@ -812,7 +812,10 @@ class Sales extends MY_Controller {
             1;
 
         $baseSales   = 0;
-        $totalQty    = 0;
+        $totalQty = 0;
+
+        $firstQty = 0;
+
         $totalWeight = 0;
 
         foreach (
@@ -949,6 +952,10 @@ class Sales extends MY_Controller {
             | TOTAL QTY & TOTAL WEIGHT
             |--------------------------------------------------------------------------
             */
+
+            if ($firstQty <= 0) {
+                $firstQty = $jumlah;
+            }
 
             $totalQty += $jumlah;
 
@@ -1199,7 +1206,8 @@ class Sales extends MY_Controller {
                     $data['SAVINGS'] ?? '[]',
                     $customer,
                     $totalQty,
-                    $totalWeight
+                    $totalWeight,
+                    $firstQty
                 );
 
             if (!is_array($savings)) {
@@ -1666,6 +1674,7 @@ class Sales extends MY_Controller {
                     $savings,
                     $totalQty,
                     $totalWeight,
+                    $firstQty,
                     $username
                 );
 
@@ -1750,7 +1759,8 @@ class Sales extends MY_Controller {
         $raw,
         $customer,
         $totalQty = 0,
-        $totalWeight = 0
+        $totalWeight = 0,
+        $firstQty = 0
     )
     {
         $rows =
@@ -1872,13 +1882,21 @@ class Sales extends MY_Controller {
                 */
     
                 if ($basis === 'EKOR') {
-    
-                    $amount =
-                        round(
-                            $totalQty * $rate,
-                            2
+
+                    // CS000058 menggunakan JUMLAH detail pertama.
+                    // Customer lain tetap menggunakan total seluruh ekor.
+                    $savingQty = ($customer === 'CS000058')
+                        ? (float) $firstQty
+                        : (float) $totalQty;
+
+                    if ($savingQty <= 0) {
+                        throw new Exception(
+                            'Jumlah ekor tidak valid untuk perhitungan Saving'
                         );
-    
+                    }
+
+                    $amount = round($savingQty * $rate, 2);
+
                 } else {
     
                     // BERAT
@@ -1933,6 +1951,7 @@ class Sales extends MY_Controller {
         array $savings,
         $totalQty,
         $totalWeight,
+        $firstQty,
         $username
     ) {
         if (empty($savings)) {
@@ -1947,6 +1966,7 @@ class Sales extends MY_Controller {
     
         $totalQty = round((float) $totalQty, 2);
         $totalWeight = round((float) $totalWeight, 2);
+        $firstQty = round((float) $firstQty, 2);
     
         /*
         |--------------------------------------------------------------------------
@@ -2014,15 +2034,19 @@ class Sales extends MY_Controller {
             */
     
             if ($basis === 'EKOR') {
-    
-                if ($totalQty <= 0) {
+
+                $savingQty = ($customer === 'CS000058')
+                    ? $firstQty
+                    : $totalQty;
+
+                if ($savingQty <= 0) {
                     throw new Exception(
-                        'Total ekor tidak valid untuk perhitungan Saving'
+                        'Jumlah ekor tidak valid untuk perhitungan Saving'
                     );
                 }
-    
-                $rate = round($amount / $totalQty, 2);
-    
+
+                $rate = round($amount / $savingQty, 2);
+
             } elseif ($basis === 'BERAT') {
     
                 if ($totalWeight <= 0) {
@@ -2555,6 +2579,8 @@ class Sales extends MY_Controller {
 
         $totalQty = 0;
 
+        $firstQty = 0;
+
         $totalWeight = 0;
 
 
@@ -2719,11 +2745,13 @@ class Sales extends MY_Controller {
             |--------------------------------------------------------------------------
             */
 
-            $totalQty +=
-                $jumlah;
+            if ($firstQty <= 0) {
+                $firstQty = $jumlah;
+            }
 
-            $totalWeight +=
-                $berat;
+            $totalQty += $jumlah;
+
+            $totalWeight += $berat;
 
 
             /*
@@ -2913,7 +2941,8 @@ class Sales extends MY_Controller {
                         $data['CUSTOMER']
                     ),
                     $totalQty,
-                    $totalWeight
+                    $totalWeight,
+                    $firstQty
                 );
 
             if (!is_array($savings)) {
@@ -3629,6 +3658,7 @@ class Sales extends MY_Controller {
                     $savings,
                     $totalQty,
                     $totalWeight,
+                    $firstQty,
                     $username
                 );
 
